@@ -1,0 +1,16 @@
+node_modules
+dist
+.DS_Store
+.impeccable/review
+.env
+.env.*
+!.env.example
+.dev.vars
+.data
+.neon
+.next
+next-env.d.ts
+*.tsbuildinfo
+.wrangler
+.impeccable/config.local.json
+.impeccable/hook.cache.json

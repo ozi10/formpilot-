@@ -1,0 +1,184 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Download, Check } from "lucide-react";
+import { Btn, timeAgo } from "@/components/ui";
+import { ConfirmButton, CopyButton, RunButton } from "@/components/Client";
+import { FormEditor } from "@/components/FormEditor";
+import { LabelTag, ScoreRuler } from "@/components/ScoreRuler";
+import { orderedEntries, type FormField } from "@formpilot/shared";
+import { PAGE_SIZE, getForm, listSubmissions, type FormRow } from "@/lib/forms";
+import { embedSnippet, fetchSnippet, htmlSnippet } from "@/lib/snippets";
+import { requireCtx } from "@/lib/session";
+import { deleteForm, deleteSubmission, regenerateKey, sendTest, setDisabled, updateForm } from "../actions";
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params; const ctx = await requireCtx();
+  return { title: (await getForm(ctx.userId, id))?.name ?? "Form" };
+}
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
+
+export default async function FormPage({ params, searchParams }: Props) {
+  const { id } = await params; const sp = await searchParams;
+  const ctx = await requireCtx();
+  const form = await getForm(ctx.userId, id);
+  if (!form) notFound();
+  const tab = sp.tab === "setup" || sp.tab === "settings" ? sp.tab : "submissions";
+
+  return (
+    <div>
+      <div className="mb-1 text-[13px] text-ink-3"><Link href="/forms" className="hover:text-ink">Forms</Link> / </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-[28px] leading-[1.15] tracking-[-0.02em]">{form.name}</h1>
+        {form.disabled && <span className="rounded-md bg-raised px-2 py-0.5 text-[13px] text-ink-3">Disabled</span>}
+      </div>
+
+      <nav aria-label="Form sections" className="mt-6 flex gap-6 border-b border-line text-[14px]">
+        {([["submissions", "Submissions"], ["setup", "Setup"], ["settings", "Settings"]] as const).map(([k, t]) => (
+          <Link key={k} href={`/forms/${id}${k === "submissions" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}
+            className={`-mb-px border-b-2 pb-3 transition-colors duration-150 ${tab === k ? "border-ink font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{t}</Link>
+        ))}
+      </nav>
+
+      <div className="mt-8">
+        {tab === "submissions" && <Submissions id={id} userId={ctx.userId} defs={form.fields} filter={sp.filter === "spam" ? "spam" : "all"} page={Math.max(1, Number(sp.page) || 1)} />}
+        {tab === "setup" && <Setup form={form} fresh={sp.new === "1"} />}
+        {tab === "settings" && <Settings form={form} />}
+      </div>
+    </div>
+  );
+}
+
+async function Submissions({ id, userId, defs, filter, page }: { id: string; userId: string; defs: FormField[]; filter: "all" | "spam"; page: number }) {
+  const { rows, total, spam } = await listSubmissions(userId, id, filter, page);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const q = (o: Record<string, string>) => `/forms/${id}?${new URLSearchParams(o)}`;
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg bg-raised p-0.5 text-[13px]" role="group" aria-label="Filter">
+          <Link href={`/forms/${id}`} aria-current={filter === "all" ? "true" : undefined} className={`rounded-md px-3 py-1.5 transition-colors duration-150 ${filter === "all" ? "bg-card font-medium shadow-sm" : "text-ink-3 hover:text-ink"}`}>Inbox</Link>
+          <Link href={q({ filter: "spam" })} aria-current={filter === "spam" ? "true" : undefined} className={`rounded-md px-3 py-1.5 transition-colors duration-150 ${filter === "spam" ? "bg-card font-medium shadow-sm" : "text-ink-3 hover:text-ink"}`}>Spam review <span className="tnum text-ink-3">{spam}</span></Link>
+        </div>
+        <a href={`/forms/${id}/export`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-[0.97]"><Download size={14} strokeWidth={1.5} />Export CSV</a>
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-ink/20 px-6 py-14 text-center">
+          <p className="font-medium">{filter === "spam" ? "Nothing in spam review" : "No submissions yet"}</p>
+          <p className="mx-auto mt-1.5 max-w-[26rem] text-[14px] text-ink-2">{filter === "spam" ? "Submissions caught by the honeypot appear here. Nothing is deleted automatically." : <>Paste the snippet from the <Link href={`/forms/${id}?tab=setup`} className="font-medium text-ink underline underline-offset-4">Setup tab</Link> into your site, or send a test from there.</>}</p>
+        </div>
+      ) : (
+        <ul className="overflow-hidden rounded-xl border border-line bg-card">
+          {rows.map((s, i) => {
+            const entries = orderedEntries(s.fields, defs);
+            const title = s.fields.name ?? s.fields.email ?? entries[0]?.value ?? "Submission";
+            const preview = s.fields.message ?? entries.find((e) => e.key !== "name" && e.value !== title)?.value ?? "";
+            return (
+              <li key={s.id} className={i > 0 ? "border-t border-line" : ""}>
+                <details className="group">
+                  <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-4 transition-colors duration-150 hover:bg-white sm:grid-cols-[minmax(0,1fr)_112px_88px]">
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-3"><span className="truncate font-medium">{title}</span>{s.label ? <LabelTag label={s.label} /> : <span className="text-[13px] text-ink-3">Not scored</span>}</span>
+                      <span className="block truncate text-[13px] text-ink-2">{preview}</span>
+                    </span>
+                    <span className="hidden sm:block">{s.label && s.score !== null && <ScoreRuler score={s.score} label={s.label} />}</span>
+                    <span className="text-right text-[13px] text-ink-3">{timeAgo(s.created_at)}</span>
+                  </summary>
+                  <div className="border-t border-line bg-bg/60 px-5 py-4">
+                    {s.reason && <p className="mb-3 text-[14px]"><span className="text-ink-3">Why: </span>{s.reason}</p>}
+                    <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-4 gap-y-2 text-[14px]">
+                      {entries.map((e) => <div key={e.key} className="contents"><dt className="text-ink-3" title={e.label}>{e.label}</dt><dd className="whitespace-pre-wrap break-words">{e.value}</dd></div>)}
+                    </dl>
+                    <div className="mt-4 flex items-center justify-between">
+                      <span className="text-[12px] text-ink-3">{new Date(s.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC</span>
+                      <ConfirmButton action={deleteSubmission.bind(null, id, s.id)} confirmLabel="Delete submission">Delete</ConfirmButton>
+                    </div>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {pages > 1 && (
+        <div className="mt-4 flex items-center justify-between text-[13px] text-ink-2">
+          <span className="tnum">Page {page} of {pages}</span>
+          <span className="flex gap-2">
+            {page > 1 && <Link className="rounded-lg border border-line bg-card px-3 py-1.5 hover:bg-white" href={q({ ...(filter === "spam" ? { filter } : {}), page: String(page - 1) })}>Previous</Link>}
+            {page < pages && <Link className="rounded-lg border border-line bg-card px-3 py-1.5 hover:bg-white" href={q({ ...(filter === "spam" ? { filter } : {}), page: String(page + 1) })}>Next</Link>}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Code({ title, code }: { title: string; code: string }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="flex h-11 items-center justify-between border-b border-line pl-4 pr-2"><span className="font-mono text-[12px] text-ink-3">{title}</span><CopyButton text={code} /></div>
+      <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-[20px] text-ink-2"><code>{code}</code></pre>
+    </div>
+  );
+}
+
+function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
+  return (
+    <div className="max-w-[760px] space-y-8">
+      {fresh && <p className="rise flex items-center gap-2 rounded-xl bg-warm-soft px-4 py-3 text-[14px]"><Check size={16} strokeWidth={1.75} className="text-warm" />Form created. Copy the snippet below into your site.</p>}
+      <section>
+        <h2 className="text-[16px]">Access key</h2>
+        <p className="mb-3 mt-1 text-[14px] text-ink-2">Public by design. It only lets people send submissions to this form.</p>
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-2">
+          <code className="min-w-0 truncate font-mono text-[13px]" data-testid="access-key">{form.access_key}</code><CopyButton text={form.access_key} />
+        </div>
+      </section>
+      <section className="space-y-4">
+        <div><h2 className="text-[16px]">Add it to your site</h2><p className="mt-1 text-[14px] text-ink-2">Paste the script where the form should appear. It draws your fields, so changes you make here show up on your site within a minute, with nothing to paste again.</p></div>
+        <Code title="Script embed (recommended)" code={embedSnippet(form.access_key, API)} />
+        <div><p className="text-[14px] text-ink-2">Prefer plain HTML you can style yourself, or your own code? Use one of these instead. They don’t update when you edit fields.</p></div>
+        <Code title="HTML form" code={htmlSnippet(form.fields, form.access_key, API)} />
+        <Code title="JavaScript" code={fetchSnippet(form.fields, form.access_key, API)} />
+      </section>
+      <section>
+        <h2 className="text-[16px]">Try it</h2>
+        <p className="mb-3 mt-1 text-[14px] text-ink-2">Sends a real submission through the public API, the same way a visitor’s browser would.</p>
+        <RunButton action={sendTest.bind(null, form.id)}>Send test submission</RunButton>
+      </section>
+      <section className="rounded-xl border border-line bg-card px-4 py-3 text-[14px] text-ink-2">
+        <p><span className="font-medium text-ink">Email alerts are not live yet.</span> Submissions are saved and appear in the Submissions tab. Notification emails to {form.destination_email} start once email sending is connected and the address is verified.</p>
+      </section>
+    </div>
+  );
+}
+
+function Settings({ form }: { form: FormRow }) {
+  return (
+    <div className="max-w-[640px] space-y-10">
+      <FormEditor action={updateForm.bind(null, form.id)} initial={form} fields={form.fields} submitLabel="Save changes" loadingLabel="Saving" />
+      <section className="space-y-4 border-t border-line pt-8">
+        <h2 className="text-[16px]">Form status</h2>
+        <form action={setDisabled.bind(null, form.id, !form.disabled)}>
+          <p className="mb-3 text-[14px] text-ink-2">{form.disabled ? "This form is disabled. The API answers “not found” and nothing is saved." : "Disable the form to stop accepting submissions. Existing ones are kept."}</p>
+          <Btn type="submit" variant="ghost">{form.disabled ? "Enable form" : "Disable form"}</Btn>
+        </form>
+      </section>
+      <section className="space-y-4 border-t border-line pt-8">
+        <h2 className="text-[16px]">Danger zone</h2>
+        <div>
+          <p className="mb-3 text-[14px] text-ink-2">Generate a new access key. The old one stops working immediately, so update your site first or right after.</p>
+          <ConfirmButton action={regenerateKey.bind(null, form.id)} confirmLabel="Replace key" size="md">Regenerate key</ConfirmButton>
+        </div>
+        <div>
+          <p className="mb-3 text-[14px] text-ink-2">Delete this form and all of its submissions. This can’t be undone.</p>
+          <ConfirmButton action={deleteForm.bind(null, form.id)} confirmLabel="Delete form and submissions" size="md">Delete form</ConfirmButton>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,108 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-bg: #f6f5f2;
+  --color-card: #fcfbf9;
+  --color-raised: #eeece6;
+  --color-ink: #1b1a17;
+  --color-ink-2: #57534b;
+  --color-ink-3: #736e66;
+  --color-line: rgb(27 26 23 / 0.1);
+  --color-warm: #c2410c;
+  --color-warm-soft: #fbe9df;
+  --color-cold: #52627a;
+  --color-cold-soft: #e6ebf2;
+  --color-spam: #7d786f;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html { interpolate-size: allow-keywords; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-warm); color: #fff; }
+:focus-visible { outline: 2px solid var(--color-warm); outline-offset: 3px; border-radius: 6px; }
+a { text-underline-offset: 3px; }
+.tnum { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { text-wrap: balance; font-weight: 500; }
+p { text-wrap: pretty; }
+
+/* ---------- Buttons: label roll, arrow nudge, press ---------- */
+.btn {
+  --h: 44px;
+  position: relative; display: inline-flex; align-items: center; gap: 10px;
+  height: var(--h); padding: 0 20px; border-radius: 10px; font-weight: 500; font-size: 15px;
+  white-space: nowrap; cursor: pointer; border: 1px solid transparent; isolation: isolate; overflow: hidden;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn-sm { --h: 34px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+.btn-primary { background: var(--color-ink); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(27 26 23 / 0.2); }
+.btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+.btn-primary:hover { background: #2e2c27; }
+.btn-ghost { background: var(--color-card); color: var(--color-ink); border-color: var(--color-line); box-shadow: 0 1px 2px rgb(27 26 23 / 0.05); }
+.btn-ghost:hover { background: #fff; border-color: rgb(27 26 23 / 0.2); }
+.btn-warm { background: var(--color-warm); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(27 26 23 / 0.2); }
+.btn-warm:hover { background: #a93608; }
+}
+
+/* a soft ember sweep that travels across the primary button on hover */
+.btn-primary::before, .btn-warm::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-101%);
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.1) 50%, transparent 80%);
+  transition: transform 600ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .btn-primary:hover::before, .btn-warm:hover::before { transform: translateX(101%); } }
+
+.roll { position: relative; display: inline-block; overflow: hidden; height: 1.4em; line-height: 1.4em; }
+.roll > span { display: block; transition: transform 320ms var(--ease-out); }
+.roll > span + span { position: absolute; left: 0; top: 100%; }
+@media (hover: hover) and (pointer: fine) { .btn:hover .roll > span, .link-roll:hover .roll > span { transform: translateY(-100%); } }
+
+.btn .arrow { transition: transform 320ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .btn:hover .arrow { transform: translateX(3px); } }
+
+.link-roll { color: var(--color-ink-2); transition: color 160ms var(--ease-out); }
+.link-roll:hover, .link-roll[aria-current] { color: var(--color-ink); }
+
+/* ---------- Toggle ---------- */
+.seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: var(--color-raised); border-radius: 10px; }
+.seg > .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 7px; background: var(--color-card); box-shadow: 0 1px 2px rgb(27 26 23 / 0.12), 0 0 0 1px var(--color-line); transform: translateX(calc(var(--i) * 100%)); transition: transform 280ms var(--ease-out); }
+.seg button { position: relative; z-index: 1; height: 30px; padding: 0 14px; font-size: 14px; color: var(--color-ink-3); transition: color 160ms var(--ease-out); cursor: pointer; border-radius: 7px; }
+.seg button[aria-pressed="true"] { color: var(--color-ink); }
+
+/* ---------- Entrance: one orchestrated moment ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 520ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 55ms); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+}
+
+section[id] { scroll-margin-top: 64px; }
+
+/* ---------- Navigation ---------- */
+.site-header { transition: box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out); }
+.site-header[data-stuck="true"] { box-shadow: 0 1px 0 var(--color-line), 0 6px 16px rgb(27 26 23 / 0.04); background-color: rgb(246 245 242 / 0.94); }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--color-warm); transform-origin: left; transform: scaleX(0); pointer-events: none; }
+.nav-mark { position: absolute; left: 0; bottom: 0; width: 100px; height: 1px; background: var(--color-ink); transform-origin: left; opacity: 0; transition: transform 280ms var(--ease-out), opacity 160ms var(--ease-out); }
+
+/* Mobile menu stays mounted; transform and opacity transitions retarget cleanly if toggled mid-flight. */
+.mobile-menu { position: absolute; left: 0; right: 0; top: 100%; opacity: 0; transform: translateY(-8px); visibility: hidden; pointer-events: none;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s linear 160ms; }
+.mobile-menu[data-open="true"] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s; }
+.menu-btn:active { transform: scale(0.95); }
+.menu-btn { transition: transform 160ms var(--ease-out); }
+.swap { position: absolute; inset: 0; opacity: 0; transform: scale(0.8) rotate(-45deg); filter: blur(2px); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms var(--ease-out); }
+.swap[data-on="true"] { opacity: 1; transform: none; filter: none; }
+
+/* ---------- FAQ: smooth open without JS, interruptible ---------- */
+details::details-content { block-size: 0; overflow: clip; transition: block-size 240ms var(--ease-out), content-visibility 240ms allow-discrete; }
+details[open]::details-content { block-size: auto; }
+summary { transition: color 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { summary:hover { color: var(--color-warm); } }
