@@ -4,11 +4,11 @@ import { PLANS, type PlanId } from "@formpilot/shared";
 import { Button } from "./Button";
 import { PLAN_EVENT } from "./plan-event";
 import { SIGNUP_URL } from "./app-url";
+import { Mark, Stamp } from "./Sketch";
 
-type Currency = "INR" | "USD";
 type Billing = "monthly" | "yearly";
 
-const n = (v: number) => v.toLocaleString("en-IN");
+const n = (v: number) => v.toLocaleString("en-US");
 
 /** Tween a number toward its target so toggles feel physical. */
 function useTween(target: number) {
@@ -40,63 +40,61 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 }
 
 const copy: Record<PlanId, { name: string; blurb: string; cta: string }> = {
-  free: { name: "Free", blurb: "For a portfolio or a side project.", cta: "Start free" },
+  free: { name: "Free", blurb: "Everything you need to collect and rank leads.", cta: "Start free" },
   pro: { name: "Pro", blurb: "For a business that lives on enquiries.", cta: "Join the waitlist" },
   business: { name: "Business", blurb: "For a team sharing one inbox.", cta: "Join the waitlist" },
 };
 
-function Price({ plan, cur, billing }: { plan: PlanId; cur: Currency; billing: Billing }) {
+function Price({ plan, billing }: { plan: PlanId; billing: Billing }) {
   const p = PLANS[plan];
-  const base = cur === "INR" ? p.priceInr : p.priceUsd;
-  const monthly = billing === "yearly" ? (base * 10) / 12 : base;
-  const shown = useTween(monthly);
-  const sym = cur === "INR" ? "₹" : "$";
-  const text = cur === "INR" ? n(Math.round(shown)) : shown.toFixed(shown % 1 < 0.005 || shown % 1 > 0.995 ? 0 : 2);
+  const base = p.priceUsd;
+  const total = billing === "yearly" ? base * 10 : base;
+  const shown = useTween(total);
+  const sym = "$";
+  const text = shown.toFixed(shown % 1 < 0.005 || shown % 1 > 0.995 ? 0 : 2);
   return (
     <div>
       <div className="flex items-baseline gap-1.5">
         <span className="text-[40px] font-medium leading-none tracking-[-0.03em] tnum">{sym}{text}</span>
-        <span className="text-[14px] text-ink-3">{plan === "free" ? "forever" : "a month"}</span>
+        <span className="text-[14px] text-ink-3">{plan === "free" ? "forever" : billing === "yearly" ? "a year" : "a month"}</span>
       </div>
       <p className="mt-2 h-5 text-[13px] text-ink-3">
-        {plan !== "free" && billing === "yearly" ? `${sym}${cur === "INR" ? n(base * 10) : base * 10} billed yearly, 2 months free` : plan !== "free" ? "Billed monthly" : "No card needed"}
+        {plan !== "free" && billing === "yearly" ? "2 months free compared with paying monthly" : plan !== "free" ? "Billed monthly" : "No card needed"}
       </p>
     </div>
   );
 }
 
 export function Pricing() {
-  const [cur, setCur] = useState<Currency>("INR");
   const [billing, setBilling] = useState<Billing>("yearly");
 
   const rows = (id: PlanId): [string, string, boolean?][] => {
     const p = PLANS[id];
     return [
       ["Forms", "Unlimited"],
-      ["Submissions a month", n(p.limits.submissions)],
-      ["AI-scored leads a month", n(p.limits.aiScores)],
+      ["Submissions", "Unlimited"],
+      ["AI-scored leads a month", n(p.limits.aiScores ?? 0)],
       ["Scoring criteria", p.customCriteria ? "Custom per form" : "Basic"],
       ["Notification email", `${p.recipients} recipient${p.recipients > 1 ? "s" : ""}`],
       ["History", p.historyDays === null ? "Unlimited" : p.historyDays === 365 ? "1 year" : `${p.historyDays} days`],
     ];
   };
   const extras: Record<PlanId, string[]> = {
-    free: ["Spam filter with review folder"],
-    pro: ["Spam filter with review folder", "Webhooks and Google Sheets (soon)", "WhatsApp alerts for warm leads, 200 a month (soon)"],
-    business: ["Everything in Pro", "Team seats and priority support (soon)", "WhatsApp alerts for warm leads, 1,000 a month (soon)"],
+    free: ["Hosted form link and script embed", "Conditional logic and hidden fields", "Spam filter with review folder", "A small “Powered by Fillin” link on your forms"],
+    pro: ["Everything in Free, with no Fillin branding", "Custom domain for form links (soon)", "Webhooks and Google Sheets (soon)", "Slack alerts for warm leads (soon)"],
+    business: ["Everything in Pro", "Team seats and priority support (soon)", "Slack alerts for warm leads (soon)", "Verified visitor emails, data retention controls and EU data processing terms (soon)"],
   };
 
   return (
     <section id="pricing" className="border-t border-line">
-      <div className="mx-auto max-w-[1200px] px-6 py-24">
-        <div data-group className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+      <div className="mx-auto max-w-[1100px] px-6 py-24">
+        <div data-group className="flex flex-col items-center gap-8 text-center">
           <div>
-            <h2 className="text-[32px] leading-[1.1] tracking-[-0.02em] md:text-[40px]">Priced by usage, never by forms</h2>
-            <p className="mt-4 max-w-[34rem] text-[17px] leading-[27px] text-ink-2">Every plan has unlimited forms. Limits sit on submissions and scoring only.</p>
+            <h2 className="text-[38px] leading-[1.05] md:text-[56px]">Free forever. Pay to remove our branding</h2>
+            <p className="mx-auto mt-4 max-w-[34rem] text-[17px] leading-[27px] text-ink-2">Every plan has unlimited forms and submissions. Free forms carry a small “Powered by Fillin” link. Paid plans remove it and add more AI scoring.</p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <Segmented label="Billing" value={billing} onChange={setBilling} options={[{ v: "monthly", t: "Monthly" }, { v: "yearly", t: "Yearly" }]} />
-            <Segmented label="Currency" value={cur} onChange={setCur} options={[{ v: "INR", t: "₹ INR" }, { v: "USD", t: "$ USD" }]} />
           </div>
         </div>
 
@@ -104,14 +102,14 @@ export function Pricing() {
           {(["free", "pro", "business"] as PlanId[]).map((id) => {
             const featured = id === "pro";
             return (
-              <div key={id} className={`flex flex-col rounded-2xl p-7 ${featured ? "border border-ink bg-card shadow-[0_8px_24px_rgb(27_26_23/0.08)]" : "border border-line bg-card"}`}>
+              <div key={id} className={`relative flex flex-col rounded-2xl p-7 ${featured ? "border-2 border-accent bg-card shadow-[0_12px_32px_-8px_rgb(200_70_10/0.22)]" : "border border-ink/12 bg-card"}`}>
                 <div className="flex items-center justify-between">
                   <h3 className="text-[18px]">{copy[id].name}</h3>
-                  {featured && <span className="text-[13px] text-warm">Most chosen for small teams</span>}
+                  {featured && <span className="absolute -top-7 right-5 z-10"><Stamp tone="warm" rotate={-4} size={12}>Most picked</Stamp></span>}
                 </div>
                 <p className="mt-1 text-[14px] text-ink-2">{copy[id].blurb}</p>
-                <div className="mt-7"><Price plan={id} cur={cur} billing={billing} /></div>
-                <div className="mt-6"><Button href={id === "free" ? SIGNUP_URL : "#early-access"} onClick={id === "free" ? undefined : () => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: id }))} variant={featured ? "warm" : "ghost"} arrow className="w-full justify-center">{copy[id].cta}</Button></div>
+                <div className="mt-7"><Price plan={id} billing={billing} /></div>
+                <div className="mt-6"><Button href={id === "free" ? SIGNUP_URL : "#early-access"} onClick={id === "free" ? undefined : () => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: id }))} variant={featured ? "primary" : "ghost"} arrow className="w-full justify-center">{copy[id].cta}</Button></div>
                 <dl className="mt-7 divide-y divide-line border-t border-line text-[14px]">
                   {rows(id).map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-2">{k}</dt><dd className="text-right font-medium tnum">{v}</dd></div>
@@ -126,7 +124,7 @@ export function Pricing() {
         </div>
 
         <p className="mt-8 max-w-[44rem] text-[15px] leading-6 text-ink-2">
-          <span className="font-medium text-ink">Over your limit, leads keep coming.</span> We still save and email every submission. Only AI scoring pauses, and we warn you at 80% and 100% of the quota.
+          <span className="font-medium text-ink">Over your scoring limit, leads keep coming.</span> We still save and email every submission. Only AI scoring pauses, and we warn you at 80% and 100% of the quota.
         </p>
       </div>
     </section>

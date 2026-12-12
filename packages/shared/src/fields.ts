@@ -1,17 +1,43 @@
 /** Custom form fields. Stored on forms.settings.fields. An empty list means the default Name, Email, Message form. */
-export const FIELD_TYPES = ["text", "email", "tel", "number", "date", "url", "textarea", "select", "radio", "checkbox", "checkboxes"] as const;
+export const FIELD_TYPES = ["text", "email", "tel", "number", "date", "url", "textarea", "select", "radio", "checkbox", "checkboxes", "rating", "scale", "smiley"] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export const FIELD_TYPE_LABEL: Record<FieldType, string> = {
   text: "Short text", email: "Email", tel: "Phone", number: "Number", date: "Date", url: "Web address",
   textarea: "Long text", select: "Dropdown", radio: "Choose one", checkbox: "Single tick box", checkboxes: "Choose several",
+  rating: "Star rating", scale: "Opinion scale (0–10)", smiley: "Satisfaction",
 };
+/** Customer satisfaction blocks. Answers are stored as plain text: a number for rating and scale, a word for smiley. */
+export const SCORE_TYPES = new Set<FieldType>(["rating", "scale", "smiley"]);
+export const SMILEYS = ["Very unhappy", "Unhappy", "Neutral", "Happy", "Very happy"] as const;
+export const SMILEY_FACES = ["😞", "🙁", "😐", "🙂", "😄"] as const;
+export interface ScaleSpec { min: number; max: number; low?: string; high?: string }
+/** Defaults: 5 stars; a 0–10 scale (the NPS question). */
+export function scaleOf(f: Pick<FormField, "type" | "scale">): ScaleSpec {
+  if (f.type === "rating") return { min: 1, max: f.scale?.max ?? 5 };
+  if (f.type === "smiley") return { min: 1, max: 5 };
+  return { min: f.scale?.min ?? 0, max: f.scale?.max ?? 10, low: f.scale?.low ?? "Not likely", high: f.scale?.high ?? "Very likely" };
+}
+/** The ordered answers a score block offers. */
+export function scoreChoices(f: Pick<FormField, "type" | "scale">): string[] {
+  if (f.type === "smiley") return [...SMILEYS];
+  const { min, max } = scaleOf(f);
+  return Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
+}
 export const HAS_OPTIONS = new Set<FieldType>(["select", "radio", "checkboxes"]);
 
 export const MAX_FORM_FIELDS = 30;
 export const MAX_OPTIONS = 50;
 const RESERVED = new Set(["access_key", "botcheck", "cf-turnstile-response", "redirect"]);
 
-export interface FormField { name: string; label: string; type: FieldType; required: boolean; options?: string[]; placeholder?: string }
+export const CONDITION_OPS = ["equals", "not_equals", "contains", "is_filled", "gte", "lte"] as const;
+/** Rules that compare numbers: "is at least" and "is at most". Smiley answers compare by position, Very unhappy = 1. */
+export const NUMERIC_OPS = new Set<ConditionOp>(["gte", "lte"]);
+export function answerNumber(v: string): number { const i = (SMILEYS as readonly string[]).indexOf(v); return i > -1 ? i + 1 : v.trim() === "" ? NaN : Number(v); }
+export type ConditionOp = (typeof CONDITION_OPS)[number];
+/** Show a field only when an earlier field's answer matches. Works in the script embed and hosted page, not in pasted HTML. */
+export interface Condition { field: string; op: ConditionOp; value?: string }
+
+export interface FormField { name: string; label: string; type: FieldType; required: boolean; options?: string[]; placeholder?: string; showIf?: Condition; scale?: Partial<ScaleSpec> }
 
 export const DEFAULT_FIELDS: FormField[] = [
   { name: "name", label: "Name", type: "text", required: true, placeholder: "Name" },
@@ -19,7 +45,7 @@ export const DEFAULT_FIELDS: FormField[] = [
   { name: "message", label: "Message", type: "textarea", required: false, placeholder: "Message" },
 ];
 
-const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+export const slugName = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
 
 /** Validates untrusted JSON from the builder. Names stay stable once set so old submissions keep their columns. */
 export function sanitizeFields(input: unknown): { ok: true; fields: FormField[] } | { ok: false; error: string } {
@@ -34,12 +60,20 @@ export function sanitizeFields(input: unknown): { ok: true; fields: FormField[] 
     if (!label) return { ok: false, error: "Every field needs a label." };
     const type = f.type as FieldType;
     if (!FIELD_TYPES.includes(type)) return { ok: false, error: `“${label}” has an unknown type.` };
-    let name = typeof f.name === "string" && /^[a-z0-9_]{1,40}$/.test(f.name) ? f.name : slug(label) || "field";
+    let name = typeof f.name === "string" && /^[a-z0-9_]{1,40}$/.test(f.name) ? f.name : slugName(label) || "field";
     if (RESERVED.has(name)) name = `${name}_field`;
     let n = name, i = 2;
     while (used.has(n)) n = `${name}_${i++}`;
+    const before = new Set(used);
     used.add(n);
     const field: FormField = { name: n, label, type, required: type === "checkboxes" ? false : f.required === true };
+    // A rule may only look at fields above it, so rules can never loop. An invalid rule is dropped, not an error.
+    const c = (f.showIf ?? null) as Record<string, unknown> | null;
+    if (c && typeof c.field === "string" && before.has(c.field) && CONDITION_OPS.includes(c.op as ConditionOp)) {
+      const value = typeof c.value === "string" ? c.value.trim().slice(0, 120) : "";
+      const numericOk = !NUMERIC_OPS.has(c.op as ConditionOp) || Number.isFinite(answerNumber(value));
+      if (numericOk && (c.op === "is_filled" || value)) field.showIf = c.op === "is_filled" ? { field: c.field, op: "is_filled" } : { field: c.field, op: c.op as ConditionOp, value };
+    }
     if (HAS_OPTIONS.has(type)) {
       // Commas would be ambiguous once several ticked values are joined into one cell.
       const opts = [...new Set((Array.isArray(f.options) ? f.options : []).map((o) => String(o).replace(/,/g, " ").replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean))];
@@ -47,7 +81,17 @@ export function sanitizeFields(input: unknown): { ok: true; fields: FormField[] 
       if (opts.length > MAX_OPTIONS) return { ok: false, error: `“${label}” can have up to ${MAX_OPTIONS} options.` };
       field.options = opts;
     }
-    if (typeof f.placeholder === "string" && f.placeholder.trim() && !HAS_OPTIONS.has(type) && type !== "checkbox") field.placeholder = f.placeholder.trim().slice(0, 120);
+    if (type === "rating" || type === "scale") {
+      const s = (f.scale ?? {}) as Record<string, unknown>;
+      const int = (v: unknown, lo: number, hi: number, d: number) => (Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? (v as number) : d);
+      const txt = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 40) : "");
+      if (type === "rating") field.scale = { max: int(s.max, 3, 10, 5) };
+      else {
+        const min = int(s.min, 0, 1, 0), max = int(s.max, 5, 10, 10);
+        field.scale = { min, max, low: txt(s.low) || "Not likely", high: txt(s.high) || "Very likely" };
+      }
+    }
+    if (typeof f.placeholder === "string" && f.placeholder.trim() && !HAS_OPTIONS.has(type) && !SCORE_TYPES.has(type) && type !== "checkbox") field.placeholder = f.placeholder.trim().slice(0, 120);
     out.push(field);
   }
   return { ok: true, fields: out };
@@ -75,6 +119,12 @@ export function buildHtml(fields: FormField[], key: string, api: string): string
       case "radio": return `  <fieldset>\n    <legend>${l}</legend>\n${f.options!.map((o, i) => `    <label><input type="radio" name="${n}" value="${esc(o)}"${i === 0 ? req(f) : ""}> ${esc(o)}</label>`).join("\n")}\n  </fieldset>`;
       case "checkboxes": return `  <fieldset>\n    <legend>${l}</legend>\n${f.options!.map((o) => `    <label><input type="checkbox" name="${n}" value="${esc(o)}"> ${esc(o)}</label>`).join("\n")}\n  </fieldset>`;
       case "checkbox": return `  <label><input type="checkbox" name="${n}" value="Yes"${req(f)}> ${l}</label>`;
+      case "rating": case "scale": case "smiley": {
+        const s = scaleOf(f), choices = scoreChoices(f);
+        const hint = f.type === "scale" ? `\n    <small>${esc(String(s.min))} = ${esc(s.low!)}, ${esc(String(s.max))} = ${esc(s.high!)}</small>` : "";
+        const show = (c: string, i: number) => (f.type === "smiley" ? `${SMILEY_FACES[i]} ${c}` : f.type === "rating" ? `${c} ★` : c);
+        return `  <fieldset>\n    <legend>${l}</legend>${hint}\n${choices.map((c, i) => `    <label><input type="radio" name="${n}" value="${esc(c)}"${i === 0 ? req(f) : ""}> ${esc(show(c, i))}</label>`).join("\n")}\n  </fieldset>`;
+      }
       default: return `  <label for="${id}">${l}</label>\n  <input id="${id}" type="${f.type}" name="${n}"${ph(f)}${req(f)}>`;
     }
   });
@@ -86,6 +136,15 @@ ${rows.join("\n\n")}
 
   <button type="submit">Send</button>
 </form>`;
+}
+
+/** How an answer reads in the inbox: "4 of 5 ★", "9 of 10", "🙂 Happy". Exports keep the raw value. */
+export function displayValue(f: FormField | undefined, v: string): string {
+  if (!f || !v) return v;
+  if (f.type === "rating") return `${v} of ${scaleOf(f).max} ★`;
+  if (f.type === "scale") return `${v} of ${scaleOf(f).max}`;
+  if (f.type === "smiley") { const i = (SMILEYS as readonly string[]).indexOf(v); return i > -1 ? `${SMILEY_FACES[i]} ${v}` : v; }
+  return v;
 }
 
 /** Field values in the owner's order, with labels. Unknown keys (sent through the API) follow. */
@@ -102,10 +161,61 @@ export function sampleSubmission(fields: FormField[], email: string): Record<str
   const out: Record<string, string | string[]> = {};
   for (const f of fields) {
     out[f.name] = ({
-      text: f.name === "name" ? "Priya Raman" : "Sample text", email, tel: "+91 98765 43210", number: "42", date: "2026-12-10", url: "https://example.com",
+      text: f.name === "name" ? "Jordan Ellis" : "Sample text", email, tel: "+1 415 555 0132", number: "42", date: "2026-12-10", url: "https://example.com",
       textarea: "Need a quote for a 12-page site, launch in March", select: f.options?.[0] ?? "", radio: f.options?.[0] ?? "", checkbox: "Yes",
       checkboxes: f.options?.slice(0, 2) ?? [],
+      rating: String(scaleOf(f).max - 1), scale: String(scaleOf(f).max - 1), smiley: "Happy",
     } as Record<string, string | string[]>)[f.type]!;
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Look and page copy. Hosted link and script embed both read this.
+
+export const FONTS = ["inherit", "sans", "serif", "mono"] as const;
+export type FontChoice = (typeof FONTS)[number];
+export const RADII = [0, 8, 16] as const;
+
+export interface FormDesign {
+  theme: { accent: string; bg: string; radius: number; font: FontChoice; logoUrl: string };
+  page: { title: string; description: string; thanks: string };
+  hidden: string[]; // URL parameters to capture with each submission, e.g. utm_source
+}
+
+export const DEFAULT_DESIGN: FormDesign = {
+  theme: { accent: "#1b1a17", bg: "#f6f5f2", radius: 8, font: "inherit", logoUrl: "" },
+  page: { title: "", description: "", thanks: "" },
+  hidden: [],
+};
+export const HIDDEN_SUGGESTIONS = ["utm_source", "utm_medium", "utm_campaign", "ref"];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** Untrusted input from the builder. Anything invalid falls back to the default for that one setting. */
+export function sanitizeDesign(input: unknown, fieldNames: string[] = []): FormDesign {
+  const i = (input ?? {}) as { theme?: Record<string, unknown>; page?: Record<string, unknown>; hidden?: unknown };
+  const t = i.theme ?? {}, p = i.page ?? {}, d = DEFAULT_DESIGN;
+  const logo = str(t.logoUrl, 500);
+  let logoUrl = "";
+  try { if (logo && new URL(logo).protocol === "https:") logoUrl = logo; } catch { /* ignore */ }
+  const taken = new Set([...fieldNames, "access_key", "botcheck", "cf-turnstile-response", "redirect"]);
+  const hidden = [...new Set((Array.isArray(i.hidden) ? i.hidden : []).map((h) => str(h, 40)).filter((h) => /^[a-zA-Z][\w.-]{0,39}$/.test(h) && !taken.has(h)))].slice(0, 10);
+  return {
+    theme: {
+      accent: typeof t.accent === "string" && HEX.test(t.accent) ? t.accent.toLowerCase() : d.theme.accent,
+      bg: typeof t.bg === "string" && HEX.test(t.bg) ? t.bg.toLowerCase() : d.theme.bg,
+      radius: RADII.includes(t.radius as never) ? (t.radius as number) : d.theme.radius,
+      font: FONTS.includes(t.font as FontChoice) ? (t.font as FontChoice) : d.theme.font,
+      logoUrl,
+    },
+    page: { title: str(p.title, 120), description: str(p.description, 500), thanks: str(p.thanks, 300) },
+    hidden,
+  };
+}
+
+export function designFromSettings(settings: unknown): FormDesign {
+  const raw = settings as { fields?: unknown; design?: unknown } | null;
+  const names = Array.isArray(raw?.fields) ? (raw!.fields as { name?: string }[]).map((f) => String(f?.name ?? "")) : [];
+  return sanitizeDesign(raw?.design, names);
 }

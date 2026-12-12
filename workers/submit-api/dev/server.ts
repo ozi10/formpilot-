@@ -9,7 +9,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { embedScript, handleFormConfig } from "../src/config";
+import { embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://postgres:pw@localhost:54329/formpilot";
 const PORT = Number(process.env.PORT ?? 8787);
@@ -57,7 +57,8 @@ http.createServer(async (req, res) => {
 
   const response =
     url.pathname === "/embed.js" ? embedScript()
-    : url.pathname.startsWith("/form/") ? await handleFormConfig(request, makeDeps(q, ports))
+    : url.pathname.startsWith("/f/") ? hostedPage(request)
+    : url.pathname.startsWith("/form/") ? await handleFormConfig(request, makeDeps(q, ports), process.env.SITE_URL ?? "http://localhost:5173")
     : url.pathname === "/submit" ? await handleSubmit(request, makeDeps(q, ports))
     : url.pathname === "/waitlist" ? await handleWaitlist(request, makeWaitlistDeps(q, ports))
     : notFound();

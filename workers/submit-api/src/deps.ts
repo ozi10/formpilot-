@@ -2,9 +2,11 @@ import type { Deps, FormRecord } from "./handler";
 import type { WaitlistDeps } from "./waitlist";
 import { neon } from "@neondatabase/serverless";
 import { sha256Hex } from "./spam";
-import { fieldsFromSettings } from "@formpilot/shared";
+import { designFromSettings, fieldsFromSettings } from "@formpilot/shared";
 
 export interface Env {
+  /** Where the "Powered by Fillin" link points. */
+  SITE_URL?: string;
   /** Neon connection string for the restricted `worker` role. Never the owner role. */
   DATABASE_URL: string;
   TURNSTILE_SECRET: string;
@@ -53,7 +55,7 @@ export function makeDeps(q: Query, ports: Ports): Deps {
     async findForm(accessKey): Promise<FormRecord | null> {
       const rows = await q<{
         id: string; workspace_id: string; destination_verified: boolean; disabled: boolean;
-        redirect_url: string | null; settings: { turnstile_required?: boolean; fields?: unknown } | null; plan: FormRecord["plan"] | null;
+        redirect_url: string | null; settings: { turnstile_required?: boolean; fields?: unknown; design?: unknown } | null; plan: FormRecord["plan"] | null;
       }>(
         `select f.id, f.workspace_id, f.destination_verified, f.disabled, f.redirect_url, f.settings, w.plan
            from forms f join workspaces w on w.id = f.workspace_id
@@ -67,6 +69,7 @@ export function makeDeps(q: Query, ports: Ports): Deps {
         destinationVerified: f.destination_verified, disabled: f.disabled, redirectUrl: f.redirect_url,
         turnstileRequired: f.settings?.turnstile_required === true,
         fields: fieldsFromSettings(f.settings),
+        design: designFromSettings(f.settings),
       };
     },
 

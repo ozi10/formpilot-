@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { Download, Check } from "lucide-react";
 import { Btn, timeAgo } from "@/components/ui";
 import { ConfirmButton, CopyButton, RunButton } from "@/components/Client";
+import { Builder } from "@/components/Builder";
 import { FormEditor } from "@/components/FormEditor";
 import { LabelTag, ScoreRuler } from "@/components/ScoreRuler";
-import { orderedEntries, type FormField } from "@formpilot/shared";
+import { displayValue, orderedEntries, type FormField } from "@formpilot/shared";
 import { PAGE_SIZE, getForm, listSubmissions, type FormRow } from "@/lib/forms";
 import { embedSnippet, fetchSnippet, htmlSnippet } from "@/lib/snippets";
 import { requireCtx } from "@/lib/session";
-import { deleteForm, deleteSubmission, regenerateKey, sendTest, setDisabled, updateForm } from "../actions";
+import { deleteForm, deleteSubmission, regenerateKey, saveBuild, sendTest, setDisabled, updateForm } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
 
@@ -26,25 +27,26 @@ export default async function FormPage({ params, searchParams }: Props) {
   const ctx = await requireCtx();
   const form = await getForm(ctx.userId, id);
   if (!form) notFound();
-  const tab = sp.tab === "setup" || sp.tab === "settings" ? sp.tab : "submissions";
+  const tab = sp.tab === "setup" || sp.tab === "settings" || sp.tab === "build" ? sp.tab : "submissions";
 
   return (
     <div>
-      <div className="mb-1 text-[13px] text-ink-3"><Link href="/forms" className="hover:text-ink">Forms</Link> / </div>
+      <div className="mb-2 text-[13px] text-ink-3"><Link href="/forms" className="[@media(hover:hover)]:hover:text-ink">Forms</Link><span aria-hidden="true" className="mx-1.5">/</span></div>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-[28px] leading-[1.15] tracking-[-0.02em]">{form.name}</h1>
         {form.disabled && <span className="rounded-md bg-raised px-2 py-0.5 text-[13px] text-ink-3">Disabled</span>}
       </div>
 
       <nav aria-label="Form sections" className="mt-6 flex gap-6 border-b border-line text-[14px]">
-        {([["submissions", "Submissions"], ["setup", "Setup"], ["settings", "Settings"]] as const).map(([k, t]) => (
+        {([["submissions", "Submissions"], ["build", "Build"], ["setup", "Share"], ["settings", "Settings"]] as const).map(([k, t]) => (
           <Link key={k} href={`/forms/${id}${k === "submissions" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}
-            className={`-mb-px border-b-2 pb-3 transition-colors duration-150 ${tab === k ? "border-ink font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{t}</Link>
+            className={`-mb-px border-b-2 pb-3 transition-colors duration-150 ${tab === k ? "border-warm font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{t}</Link>
         ))}
       </nav>
 
       <div className="mt-8">
         {tab === "submissions" && <Submissions id={id} userId={ctx.userId} defs={form.fields} filter={sp.filter === "spam" ? "spam" : "all"} page={Math.max(1, Number(sp.page) || 1)} />}
+        {tab === "build" && <Builder action={saveBuild.bind(null, form.id)} initialFields={form.fields} initialDesign={form.design} api={API} fresh={sp.new === "1"} branding={ctx.plan === "free"} />}
         {tab === "setup" && <Setup form={form} fresh={sp.new === "1"} />}
         {tab === "settings" && <Settings form={form} />}
       </div>
@@ -63,7 +65,7 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
           <Link href={`/forms/${id}`} aria-current={filter === "all" ? "true" : undefined} className={`rounded-md px-3 py-1.5 transition-colors duration-150 ${filter === "all" ? "bg-card font-medium shadow-sm" : "text-ink-3 hover:text-ink"}`}>Inbox</Link>
           <Link href={q({ filter: "spam" })} aria-current={filter === "spam" ? "true" : undefined} className={`rounded-md px-3 py-1.5 transition-colors duration-150 ${filter === "spam" ? "bg-card font-medium shadow-sm" : "text-ink-3 hover:text-ink"}`}>Spam review <span className="tnum text-ink-3">{spam}</span></Link>
         </div>
-        <a href={`/forms/${id}/export`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-[0.97]"><Download size={14} strokeWidth={1.5} />Export CSV</a>
+        <a href={`/forms/${id}/export`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-ink active:scale-[0.97]"><Download size={14} strokeWidth={1.5} />Export CSV</a>
       </div>
 
       {rows.length === 0 ? (
@@ -72,7 +74,7 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
           <p className="mx-auto mt-1.5 max-w-[26rem] text-[14px] text-ink-2">{filter === "spam" ? "Submissions caught by the honeypot appear here. Nothing is deleted automatically." : <>Paste the snippet from the <Link href={`/forms/${id}?tab=setup`} className="font-medium text-ink underline underline-offset-4">Setup tab</Link> into your site, or send a test from there.</>}</p>
         </div>
       ) : (
-        <ul className="overflow-hidden rounded-xl border border-line bg-card">
+        <ul className="border-y border-line">
           {rows.map((s, i) => {
             const entries = orderedEntries(s.fields, defs);
             const title = s.fields.name ?? s.fields.email ?? entries[0]?.value ?? "Submission";
@@ -80,7 +82,7 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
             return (
               <li key={s.id} className={i > 0 ? "border-t border-line" : ""}>
                 <details className="group">
-                  <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-4 transition-colors duration-150 hover:bg-white sm:grid-cols-[minmax(0,1fr)_112px_88px]">
+                  <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-4 transition-colors duration-150 [@media(hover:hover)]:hover:bg-card sm:grid-cols-[minmax(0,1fr)_112px_88px]">
                     <span className="min-w-0">
                       <span className="flex items-center gap-3"><span className="truncate font-medium">{title}</span>{s.label ? <LabelTag label={s.label} /> : <span className="text-[13px] text-ink-3">Not scored</span>}</span>
                       <span className="block truncate text-[13px] text-ink-2">{preview}</span>
@@ -88,10 +90,10 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
                     <span className="hidden sm:block">{s.label && s.score !== null && <ScoreRuler score={s.score} label={s.label} />}</span>
                     <span className="text-right text-[13px] text-ink-3">{timeAgo(s.created_at)}</span>
                   </summary>
-                  <div className="border-t border-line bg-bg/60 px-5 py-4">
+                  <div className="border-t border-line bg-card px-2 py-5 sm:px-6">
                     {s.reason && <p className="mb-3 text-[14px]"><span className="text-ink-3">Why: </span>{s.reason}</p>}
                     <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-4 gap-y-2 text-[14px]">
-                      {entries.map((e) => <div key={e.key} className="contents"><dt className="text-ink-3" title={e.label}>{e.label}</dt><dd className="whitespace-pre-wrap break-words">{e.value}</dd></div>)}
+                      {entries.map((e) => <div key={e.key} className="contents"><dt className="text-ink-3" title={e.label}>{e.label}</dt><dd className="whitespace-pre-wrap break-words">{displayValue(defs.find((d) => d.name === e.key), e.value)}</dd></div>)}
                     </dl>
                     <div className="mt-4 flex items-center justify-between">
                       <span className="text-[12px] text-ink-3">{new Date(s.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC</span>
@@ -139,9 +141,13 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
         </div>
       </section>
       <section className="space-y-4">
+        <section className="space-y-3">
+          <div><h2 className="text-[16px]">Share a link</h2><p className="mt-1 text-[14px] text-ink-2">A page for this form with your title, logo and colours. Use it in an Instagram bio, a text message or an email, with no website needed. Add <span className="font-mono">?utm_source=instagram</span> to see where leads come from, once you’ve added that hidden field in Build.</p></div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-2"><code className="min-w-0 truncate font-mono text-[13px]" data-testid="hosted-link">{`${API}/f/${form.access_key}`}</code><CopyButton text={`${API}/f/${form.access_key}`} /></div>
+        </section>
         <div><h2 className="text-[16px]">Add it to your site</h2><p className="mt-1 text-[14px] text-ink-2">Paste the script where the form should appear. It draws your fields, so changes you make here show up on your site within a minute, with nothing to paste again.</p></div>
         <Code title="Script embed (recommended)" code={embedSnippet(form.access_key, API)} />
-        <div><p className="text-[14px] text-ink-2">Prefer plain HTML you can style yourself, or your own code? Use one of these instead. They don’t update when you edit fields.</p></div>
+        <div><p className="text-[14px] text-ink-2">Prefer plain HTML you can style yourself, or your own code? Use one of these instead. They don’t update when you edit fields, and “show only if” rules and themes only work with the link and the script embed.</p></div>
         <Code title="HTML form" code={htmlSnippet(form.fields, form.access_key, API)} />
         <Code title="JavaScript" code={fetchSnippet(form.fields, form.access_key, API)} />
       </section>
@@ -160,7 +166,7 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
 function Settings({ form }: { form: FormRow }) {
   return (
     <div className="max-w-[640px] space-y-10">
-      <FormEditor action={updateForm.bind(null, form.id)} initial={form} fields={form.fields} submitLabel="Save changes" loadingLabel="Saving" />
+      <FormEditor action={updateForm.bind(null, form.id)} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
       <section className="space-y-4 border-t border-line pt-8">
         <h2 className="text-[16px]">Form status</h2>
         <form action={setDisabled.bind(null, form.id, !form.disabled)}>

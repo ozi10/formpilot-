@@ -1,10 +1,10 @@
 export function Logo({ size = 24 }: { size?: number }) {
   return (
-    <span className="inline-flex items-center gap-2.5 text-[16px] font-medium tracking-tight">
+    <span className="inline-flex items-center gap-2.5 text-[16px] font-semibold tracking-[-0.01em]">
       <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#1b1a17" /><path d="M9 22V10h9M9 16h7" stroke="#f6f5f2" strokeWidth="2.4" fill="none" strokeLinecap="round" /><circle cx="22" cy="20" r="2.6" fill="#ea6a2a" />
+        <rect width="32" height="32" rx="8" fill="#c8460a" /><path d="M8 23h16" stroke="#ffffff" strokeWidth="2.4" fill="none" strokeLinecap="round" /><path d="M12 9v9" stroke="#ffffff" strokeWidth="2.4" fill="none" strokeLinecap="round" /><circle cx="19" cy="14.5" r="2.4" fill="#ffd2ad" />
       </svg>
-      FormPilot
+      Fillin
     </span>
   );
 }

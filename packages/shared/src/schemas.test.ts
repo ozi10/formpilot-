@@ -5,8 +5,8 @@ const KEY = "abcd1234abcd1234abcd";
 
 describe("parseSubmission", () => {
   it("returns fields without reserved keys", () => {
-    const r = parseSubmission({ access_key: KEY, name: "Priya", email: "p@x.com", botcheck: "", "cf-turnstile-response": "tok", redirect: "https://x.com/thanks" });
-    expect(r).toEqual({ ok: true, accessKey: KEY, fields: { name: "Priya", email: "p@x.com" }, honeypot: null, turnstileToken: "tok", redirect: "https://x.com/thanks" });
+    const r = parseSubmission({ access_key: KEY, name: "Jordan", email: "p@x.com", botcheck: "", "cf-turnstile-response": "tok", redirect: "https://x.com/thanks" });
+    expect(r).toEqual({ ok: true, accessKey: KEY, fields: { name: "Jordan", email: "p@x.com" }, honeypot: null, turnstileToken: "tok", redirect: "https://x.com/thanks" });
   });
   it("reports a filled honeypot", () => {
     const r = parseSubmission({ access_key: KEY, name: "bot", botcheck: "1" });
@@ -71,7 +71,7 @@ describe("accessKeySchema", () => {
 import { emailSchema, waitlistPlanSchema } from "./schemas";
 describe("emailSchema", () => {
   it("normalizes and validates", () => {
-    expect(emailSchema.parse("  Priya@Example.COM ")).toBe("priya@example.com");
+    expect(emailSchema.parse("  Jordan@Example.COM ")).toBe("jordan@example.com");
     for (const bad of ["", "nope", "a@", "@b.com", "a b@c.com", "a@b.com".padEnd(260, "x")]) expect(emailSchema.safeParse(bad).success).toBe(false);
   });
   it("plan enum", () => {

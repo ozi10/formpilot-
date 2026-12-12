@@ -10,7 +10,7 @@ export const fetchSnippet = (fields: FormField[], key: string, api: string) => `
   headers: { "content-type": "application/json" },
   body: JSON.stringify({
     access_key: "${key}",
-${Object.entries(sampleSubmission(fields, "priya@example.com")).map(([k, v]) => `    ${/^[a-z_]\w*$/i.test(k) ? k : JSON.stringify(k)}: ${JSON.stringify(v)},`).join("\n")}
+${Object.entries(sampleSubmission(fields, "jordan@example.com")).map(([k, v]) => `    ${/^[a-z_]\w*$/i.test(k) ? k : JSON.stringify(k)}: ${JSON.stringify(v)},`).join("\n")}
   }),
 });
 const { success } = await res.json();`;

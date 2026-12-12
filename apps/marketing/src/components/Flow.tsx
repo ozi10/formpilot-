@@ -47,7 +47,7 @@ function Diagram({ nodes, paths, chev, vb, vertical }: { nodes: N[]; paths: { d:
       ))}
       {nodes.map((n) => (
         <g key={n.t} data-step={n.step}>
-          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={10} fill={n.accent ? "var(--color-warm-soft)" : "var(--color-card)"} stroke={n.accent ? "var(--color-warm)" : "var(--color-line)"} strokeWidth={n.accent ? 1.5 : 1} />
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={10} fill={n.accent ? "var(--color-accent-soft)" : "var(--color-card)"} stroke={n.accent ? "var(--color-accent)" : "var(--color-line)"} strokeWidth={n.accent ? 1.5 : 1} />
           <text x={n.x + 16} y={n.y + n.h / 2 - 4} fontSize={vertical ? 15 : 17} fontWeight={500} fill="var(--color-ink)">{n.t}</text>
           <text x={n.x + 16} y={n.y + n.h / 2 + 16} fontSize={vertical ? 11 : 12} fill="var(--color-ink-3)" fontFamily="var(--font-mono)">{n.s}</text>
         </g>

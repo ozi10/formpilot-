@@ -1,1 +1,1 @@
-export const PLAN_EVENT = "formpilot:plan";
+export const PLAN_EVENT = "fillin:plan";

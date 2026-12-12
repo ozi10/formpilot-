@@ -16,7 +16,7 @@ describe("newAccessKey", () => {
 describe("toCsv", () => {
   it("builds a union of field columns and quotes correctly", () => {
     const csv = toCsv([
-      { created_at: "2026-12-10T10:00:00Z", status: "received", label: null, score: null, fields: { name: "Priya", message: 'Say "hi", ok\nline2' } },
+      { created_at: "2026-12-10T10:00:00Z", status: "received", label: null, score: null, fields: { name: "Jordan", message: 'Say "hi", ok\nline2' } },
       { created_at: "2026-12-10T11:00:00Z", status: "spam", label: "spam", score: 3, fields: { name: "bot", url: "x" } },
     ]);
     const [head, ...rest] = csv.trimEnd().split("\r\n");
@@ -37,19 +37,19 @@ describe("toCsv", () => {
 
 describe("snippets", () => {
   it("the embed is one script tag with the key", () => {
-    expect(embedSnippet("K123", "https://api.formpilot.com")).toBe('<script src="https://api.formpilot.com/embed.js" data-key="K123" async></script>');
+    expect(embedSnippet("K123", "https://api.fillin.so")).toBe('<script src="https://api.fillin.so/embed.js" data-key="K123" async></script>');
   });
   it("the fetch snippet includes custom fields, lists as arrays", () => {
     const f = fetchSnippet([{ name: "cover", label: "Cover", type: "checkboxes", required: false, options: ["Health", "Life"] }], "K", "http://a");
     expect(f).toContain('cover: ["Health","Life"]');
   });
   it("embed the key and api url, and escape nothing dangerous", () => {
-    const h = htmlSnippet(DEFAULT_FIELDS, "KEY1234567890123456", "https://api.formpilot.com");
-    expect(h).toContain('action="https://api.formpilot.com/submit"');
+    const h = htmlSnippet(DEFAULT_FIELDS, "KEY1234567890123456", "https://api.fillin.so");
+    expect(h).toContain('action="https://api.fillin.so/submit"');
     expect(h).toContain('name="access_key" value="KEY1234567890123456"');
     expect(h).toContain('name="botcheck"');
-    const f = fetchSnippet(DEFAULT_FIELDS, "KEY1234567890123456", "https://api.formpilot.com");
-    expect(f).toContain("fetch(\"https://api.formpilot.com/submit\"");
+    const f = fetchSnippet(DEFAULT_FIELDS, "KEY1234567890123456", "https://api.fillin.so");
+    expect(f).toContain("fetch(\"https://api.fillin.so/submit\"");
     expect(f).toContain("KEY1234567890123456");
   });
 });

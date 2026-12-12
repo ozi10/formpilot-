@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { emailSchema, isSafeRedirect, sanitizeFields, sampleSubmission, fieldsFromSettings, softFormCap } from "@formpilot/shared";
+import { emailSchema, templateFields, isSafeRedirect, sanitizeDesign, sanitizeFields, sampleSubmission, fieldsFromSettings, softFormCap } from "@formpilot/shared";
 import { withUser } from "@/lib/db";
 import { isUuid } from "@/lib/forms";
 import { newAccessKey } from "@/lib/keys";
@@ -14,15 +14,12 @@ function parse(fd: FormData) {
   const email = emailSchema.safeParse(String(fd.get("destination_email") ?? ""));
   const criteria = String(fd.get("criteria") ?? "").trim();
   const redirect_url = String(fd.get("redirect_url") ?? "").trim();
-  let defs: ReturnType<typeof sanitizeFields>;
-  try { defs = sanitizeFields(JSON.parse(String(fd.get("fields_json") ?? "null"))); } catch { defs = { ok: false, error: "Fields are invalid." }; }
   const fields = { name, destination_email: String(fd.get("destination_email") ?? ""), criteria, redirect_url };
   if (!name || name.length > 120) return { error: "Give the form a name of up to 120 characters.", fields };
   if (!email.success) return { error: "That destination email doesn’t look right.", fields };
   if (criteria.length > 2000) return { error: "Criteria can be up to 2,000 characters.", fields };
   if (redirect_url && !isSafeRedirect(redirect_url)) return { error: "The thank-you URL must start with https://", fields };
-  if (!defs.ok) return { error: defs.error, fields };
-  return { value: { form_fields: defs.fields, name, email: email.data, criteria, redirect_url: redirect_url || null } };
+  return { value: { name, email: email.data, criteria, redirect_url: redirect_url || null } };
 }
 
 export async function createForm(_: FormState, fd: FormData): Promise<FormState> {
@@ -40,7 +37,7 @@ export async function createForm(_: FormState, fd: FormData): Promise<FormState>
       try {
         const r = await c.query<{ id: string }>(
           `insert into forms (workspace_id, access_key, name, destination_email, criteria, redirect_url, settings) values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-          [ctx.workspaceId, newAccessKey(), p.value.name, p.value.email, p.value.criteria, p.value.redirect_url, JSON.stringify({ fields: p.value.form_fields })]);
+          [ctx.workspaceId, newAccessKey(), p.value.name, p.value.email, p.value.criteria, p.value.redirect_url, JSON.stringify({ fields: templateFields(String(fd.get("template") ?? "contact")) })]);
         await c.query("insert into audit_logs (workspace_id, actor, action, meta) values ($1,$2,'form.create',$3)", [ctx.workspaceId, ctx.userId, JSON.stringify({ form: r.rows[0]!.id })]);
         return r.rows[0]!.id;
       } catch (e) { if ((e as { code?: string }).code !== "23505" || i === 1) throw e; await c.query("rollback to savepoint k"); }
@@ -49,7 +46,7 @@ export async function createForm(_: FormState, fd: FormData): Promise<FormState>
   });
   if (id === "cap") return { error: "You’ve reached the fair-use limit for forms on this plan. Contact us if you need more.", fields: p.fields };
   if (!id) return { error: "Couldn’t create the form. Try again." };
-  redirect(`/forms/${id}?tab=setup&new=1`);
+  redirect(`/forms/${id}?tab=build&new=1`);
 }
 
 export async function updateForm(id: string, _: FormState, fd: FormData): Promise<FormState> {
@@ -60,12 +57,30 @@ export async function updateForm(id: string, _: FormState, fd: FormData): Promis
   const n = await withUser(ctx.userId, async (c) => {
     // Changing the destination address invalidates any earlier verification.
     const r = await c.query(
-      `update forms set name=$2, criteria=$4, redirect_url=$5, settings = jsonb_set(coalesce(settings, '{}'::jsonb), '{fields}', $6::jsonb),
+      `update forms set name=$2, criteria=$4, redirect_url=$5,
               destination_verified = case when destination_email = $3 then destination_verified else false end,
               destination_email=$3 where id=$1`,
-      [id, p.value.name, p.value.email, p.value.criteria, p.value.redirect_url, JSON.stringify(p.value.form_fields)]);
+      [id, p.value.name, p.value.email, p.value.criteria, p.value.redirect_url]);
     return r.rowCount;
   });
+  if (!n) return { error: "Form not found." };
+  revalidatePath(`/forms/${id}`);
+  return { fields: { saved: "1" } };
+}
+
+/** Saves the block builder: fields, look, page copy and hidden URL parameters. Everything is validated again here. */
+export async function saveBuild(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  const ctx = await requireCtx();
+  if (!isUuid(id)) return { error: "Form not found." };
+  let raw: { fields?: unknown; design?: unknown };
+  try { raw = JSON.parse(String(fd.get("build_json") ?? "null")) ?? {}; } catch { return { error: "Couldn’t read the form. Reload the page and try again." }; }
+  const fields = sanitizeFields(raw.fields);
+  if (!fields.ok) return { error: fields.error };
+  const design = sanitizeDesign(raw.design, fields.fields.map((f) => f.name));
+  const n = await withUser(ctx.userId, async (c) =>
+    (await c.query(
+      "update forms set settings = coalesce(settings, '{}'::jsonb) || jsonb_build_object('fields', $2::jsonb, 'design', $3::jsonb) where id=$1",
+      [id, JSON.stringify(fields.fields), JSON.stringify(design)])).rowCount);
   if (!n) return { error: "Form not found." };
   revalidatePath(`/forms/${id}`);
   return { fields: { saved: "1" } };

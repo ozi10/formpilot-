@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FIELDS, MAX_FORM_FIELDS, buildHtml, fieldsFromSettings, orderedEntries, sanitizeFields } from "./fields";
+import { DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, type FormField } from "./fields";
 
 const ok = (i: unknown) => { const r = sanitizeFields(i); if (!r.ok) throw new Error(r.error); return r.fields; };
 
@@ -66,5 +66,96 @@ describe("orderedEntries", () => {
   it("orders by definition with labels, then extras", () => {
     const e = orderedEntries({ z: "1", email: "e", name: "n" }, DEFAULT_FIELDS);
     expect(e.map((x) => x.label)).toEqual(["Name", "Email", "z"]);
+  });
+});
+
+import { designFromSettings, sanitizeDesign, DEFAULT_DESIGN } from "./fields";
+describe("conditions", () => {
+  it("keeps a rule that looks at an earlier field", () => {
+    const f = ok([{ label: "Cover", type: "select", options: ["Health", "Motor"] }, { label: "Vehicle number", type: "text", showIf: { field: "cover", op: "equals", value: "Motor" } }]);
+    expect(f[1]!.showIf).toEqual({ field: "cover", op: "equals", value: "Motor" });
+  });
+  it("drops rules that look forward, at themselves, at nothing, or have a bad operator or empty value", () => {
+    const f = ok([
+      { label: "A", type: "text", showIf: { field: "b", op: "equals", value: "x" } },
+      { label: "B", type: "text", showIf: { field: "b", op: "equals", value: "x" } },
+      { label: "C", type: "text", showIf: { field: "zzz", op: "equals", value: "x" } },
+      { label: "D", type: "text", showIf: { field: "a", op: "regex", value: "x" } },
+      { label: "E", type: "text", showIf: { field: "a", op: "equals", value: "  " } },
+      { label: "F", type: "text", showIf: { field: "a", op: "is_filled" } },
+    ]);
+    expect(f.map((x) => x.showIf)).toEqual([undefined, undefined, undefined, undefined, undefined, { field: "a", op: "is_filled" }]);
+  });
+});
+
+describe("sanitizeDesign", () => {
+  it("defaults when empty or junk", () => {
+    expect(sanitizeDesign(undefined)).toEqual(DEFAULT_DESIGN);
+    expect(sanitizeDesign("x")).toEqual(DEFAULT_DESIGN);
+    expect(designFromSettings(null)).toEqual(DEFAULT_DESIGN);
+  });
+  it("accepts good values and fixes bad ones one by one", () => {
+    const d = sanitizeDesign({ theme: { accent: "#C2410C", bg: "red", radius: 99, font: "serif", logoUrl: "http://x.com/a.png" }, page: { title: "  Get a quote  ", description: "d".repeat(900) } });
+    expect(d.theme).toMatchObject({ accent: "#c2410c", bg: DEFAULT_DESIGN.theme.bg, radius: 8, font: "serif", logoUrl: "" });
+    expect(d.page.title).toBe("Get a quote");
+    expect(d.page.description).toHaveLength(500);
+    expect(sanitizeDesign({ theme: { logoUrl: "https://x.com/a.png" } }).theme.logoUrl).toBe("https://x.com/a.png");
+  });
+  it("hidden fields: valid names only, no clashes with fields or reserved keys, deduped, capped", () => {
+    const d = sanitizeDesign({ hidden: ["utm_source", "utm_source", "access_key", "1bad", "has space", "email", "<x>"] }, ["email"]);
+    expect(d.hidden).toEqual(["utm_source"]);
+    expect(sanitizeDesign({ hidden: Array.from({ length: 30 }, (_, i) => `p${i}`) }).hidden).toHaveLength(10);
+  });
+});
+
+describe("satisfaction blocks", () => {
+  const base = [{ label: "Name", type: "text" }];
+  it("rating keeps 3–10 stars and defaults to 5", () => {
+    const r = sanitizeFields([{ label: "Rate us", type: "rating", required: true, scale: { max: 7 } }, { label: "Again", type: "rating", scale: { max: 99 } }]);
+    expect(r.ok && r.fields.map((f) => f.scale)).toEqual([{ max: 7 }, { max: 5 }]);
+    expect(r.ok && r.fields[0]!.required).toBe(true);
+  });
+  it("scale defaults to the 0–10 NPS question with end labels", () => {
+    const r = sanitizeFields([{ label: "How likely are you to recommend us?", type: "scale", scale: { min: 1, max: 5, low: "Never", high: "" } }, { label: "Plain", type: "scale" }]);
+    expect(r.ok && r.fields.map((f) => f.scale)).toEqual([{ min: 1, max: 5, low: "Never", high: "Very likely" }, { min: 0, max: 10, low: "Not likely", high: "Very likely" }]);
+  });
+  it("lists the choices each block offers", () => {
+    expect(scoreChoices({ type: "rating", scale: { max: 3 } })).toEqual(["1", "2", "3"]);
+    expect(scoreChoices({ type: "scale" })).toHaveLength(11);
+    expect(scoreChoices({ type: "smiley" })).toEqual(["Very unhappy", "Unhappy", "Neutral", "Happy", "Very happy"]);
+  });
+  it("keeps 'is at least' and 'is at most' rules only with a number or a smiley answer", () => {
+    const r = sanitizeFields([...base, { label: "Score", type: "scale" },
+      { label: "What went wrong?", type: "textarea", showIf: { field: "score", op: "lte", value: "6" } },
+      { label: "Mood", type: "smiley" },
+      { label: "Tell us more", type: "textarea", showIf: { field: "mood", op: "gte", value: "Happy" } },
+      { label: "Bad rule", type: "text", showIf: { field: "score", op: "gte", value: "lots" } }]);
+    expect(r.ok && r.fields.map((f) => f.showIf?.op ?? null)).toEqual([null, null, "lte", null, "gte", null]);
+    expect(answerNumber("Happy")).toBe(4);
+    expect(answerNumber("9")).toBe(9);
+  });
+  it("reads well in the inbox and in plain HTML", () => {
+    const [rating, scale, smiley] = (sanitizeFields([{ label: "Stars", type: "rating" }, { label: "NPS", type: "scale" }, { label: "Mood", type: "smiley" }]) as { ok: true; fields: FormField[] }).fields;
+    expect(displayValue(rating, "4")).toBe("4 of 5 ★");
+    expect(displayValue(scale, "9")).toBe("9 of 10");
+    expect(displayValue(smiley, "Happy")).toBe("🙂 Happy");
+    const html = buildHtml([rating!, scale!, smiley!], "k", "https://api.example");
+    expect(html).toContain('<input type="radio" name="nps" value="10">');
+    expect(html).toContain("0 = Not likely, 10 = Very likely");
+    expect(html).toContain('value="Very happy"> 😄 Very happy');
+  });
+});
+
+describe("form templates", () => {
+  it("every template is valid and keeps its rules", async () => {
+    const { FORM_TEMPLATES } = await import("./templates");
+    expect(FORM_TEMPLATES.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(FORM_TEMPLATES.map((t) => t.id)).size).toBe(FORM_TEMPLATES.length);
+    expect(FORM_TEMPLATES.slice(0, 3).map((t) => t.id)).toEqual(["contact", "feedback", "quote"]);
+    for (const t of FORM_TEMPLATES) {
+      const r = sanitizeFields(t.fields);
+      expect(r.ok, t.id).toBe(true);
+      if (r.ok) expect(r.fields.map((f) => f.showIf ?? null), t.id).toEqual(t.fields.map((f) => f.showIf ?? null));
+    }
   });
 });

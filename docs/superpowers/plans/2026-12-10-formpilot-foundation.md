@@ -167,7 +167,7 @@
 - Create: `workers/submit-api/test/e2e.smoke.md` (manual steps), `README.md` (setup and commands)
 
 - [ ] **Step 1:** Run `supabase start`, seed one workspace and form via SQL, run `wrangler dev` in `workers/submit-api`.
-- [ ] **Step 2:** `curl -X POST localhost:8787/submit -H 'content-type: application/json' -d '{"access_key":"<key>","name":"Priya","email":"p@x.com","message":"Need a quote"}'`. Expected: `{"success":true}` and one `submissions` row with `status='received'`.
+- [ ] **Step 2:** `curl -X POST localhost:8787/submit -H 'content-type: application/json' -d '{"access_key":"<key>","name":"Jordan","email":"p@x.com","message":"Need a quote"}'`. Expected: `{"success":true}` and one `submissions` row with `status='received'`.
 - [ ] **Step 3:** Repeat with `botcheck=1`. Expected: 200, row with `status='spam'`.
 - [ ] **Step 4:** Commit `docs: local smoke test and README`.
 

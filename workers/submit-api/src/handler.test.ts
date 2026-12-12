@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_FIELDS } from "@formpilot/shared";
+import { DEFAULT_DESIGN, DEFAULT_FIELDS } from "@formpilot/shared";
 import { handleSubmit, type Deps, type FormRecord } from "./handler";
 
 const KEY = "abcd1234abcd1234abcd";
-const FORM: FormRecord = { id: "f1", workspaceId: "w1", plan: "free", destinationVerified: true, disabled: false, redirectUrl: null, turnstileRequired: false, fields: DEFAULT_FIELDS };
+const FORM: FormRecord = { id: "f1", workspaceId: "w1", plan: "free", destinationVerified: true, disabled: false, redirectUrl: null, turnstileRequired: false, fields: DEFAULT_FIELDS, design: DEFAULT_DESIGN };
 
 function fake(over: Partial<Deps> = {}, form: FormRecord | null = FORM) {
   const calls: string[] = [];
@@ -25,10 +25,10 @@ function fake(over: Partial<Deps> = {}, form: FormRecord | null = FORM) {
 }
 
 const json = (body: unknown, init: RequestInit = {}) =>
-  new Request("https://api.formpilot.com/submit", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.4" }, body: JSON.stringify(body), ...init });
+  new Request("https://api.fillin.so/submit", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.4" }, body: JSON.stringify(body), ...init });
 const form = (body: Record<string, string>) =>
-  new Request("https://api.formpilot.com/submit", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "1.2.3.4" }, body: new URLSearchParams(body).toString() });
-const ok = { access_key: KEY, name: "Priya", email: "p@x.com", message: "Need a quote" };
+  new Request("https://api.fillin.so/submit", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "1.2.3.4" }, body: new URLSearchParams(body).toString() });
+const ok = { access_key: KEY, name: "Jordan", email: "p@x.com", message: "Need a quote" };
 
 describe("handleSubmit", () => {
   it("JSON success saves, counts usage, then enqueues, in that order", async () => {
@@ -37,7 +37,7 @@ describe("handleSubmit", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: true });
     expect(calls).toEqual(["save", "usage", "enqueue"]);
-    expect(saved[0]).toMatchObject({ formId: "f1", workspaceId: "w1", status: "received", ipHash: "h(1.2.3.4)", fields: { name: "Priya", email: "p@x.com", message: "Need a quote" } });
+    expect(saved[0]).toMatchObject({ formId: "f1", workspaceId: "w1", status: "received", ipHash: "h(1.2.3.4)", fields: { name: "Jordan", email: "p@x.com", message: "Need a quote" } });
     expect(queued[0]).toEqual({ submissionId: "s1", formId: "f1", notify: true });
   });
 
@@ -110,7 +110,7 @@ describe("handleSubmit", () => {
     const { deps, saved } = fake();
     const big = json({ ...ok, message: "x".repeat(200_000) });
     expect((await handleSubmit(big, deps)).status).toBe(413);
-    const lying = new Request("https://api.formpilot.com/submit", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "9.9.9.9" }, body: JSON.stringify({ ...ok, message: "x".repeat(200_000) }) });
+    const lying = new Request("https://api.fillin.so/submit", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "9.9.9.9" }, body: JSON.stringify({ ...ok, message: "x".repeat(200_000) }) });
     lying.headers.delete("content-length");
     expect((await handleSubmit(lying, deps)).status).toBe(413);
     expect(saved).toHaveLength(0);
@@ -131,7 +131,7 @@ describe("handleSubmit", () => {
 
   it("malformed JSON and non-object JSON return 400", async () => {
     const { deps } = fake();
-    const bad = new Request("https://api.formpilot.com/submit", { method: "POST", headers: { "content-type": "application/json" }, body: "{nope" });
+    const bad = new Request("https://api.fillin.so/submit", { method: "POST", headers: { "content-type": "application/json" }, body: "{nope" });
     expect((await handleSubmit(bad, deps)).status).toBe(400);
     expect((await handleSubmit(json([1, 2]), deps)).status).toBe(400);
   });
@@ -178,9 +178,9 @@ describe("handleSubmit", () => {
 
   it("only POST /submit; others are 404/405; OPTIONS is a CORS preflight", async () => {
     const { deps } = fake();
-    expect((await handleSubmit(new Request("https://api.formpilot.com/other", { method: "POST" }), deps)).status).toBe(404);
-    expect((await handleSubmit(new Request("https://api.formpilot.com/submit", { method: "GET" }), deps)).status).toBe(405);
-    const pre = await handleSubmit(new Request("https://api.formpilot.com/submit", { method: "OPTIONS" }), deps);
+    expect((await handleSubmit(new Request("https://api.fillin.so/other", { method: "POST" }), deps)).status).toBe(404);
+    expect((await handleSubmit(new Request("https://api.fillin.so/submit", { method: "GET" }), deps)).status).toBe(405);
+    const pre = await handleSubmit(new Request("https://api.fillin.so/submit", { method: "OPTIONS" }), deps);
     expect(pre.status).toBe(204);
     expect(pre.headers.get("access-control-allow-origin")).toBe("*");
   });
@@ -194,10 +194,10 @@ describe("handleSubmit", () => {
 
   it("keeps every ticked box sent under one name, and a JSON list", async () => {
     const f = fake();
-    const body = new URLSearchParams([["access_key", KEY], ["cover", "Health"], ["cover", "Life"], ["name", "Asha"], ["constructor", "x"]]).toString();
-    const res = await handleSubmit(new Request("https://api.formpilot.com/submit", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "5.5.5.5" }, body }), f.deps);
+    const body = new URLSearchParams([["access_key", KEY], ["cover", "Health"], ["cover", "Life"], ["name", "Casey"], ["constructor", "x"]]).toString();
+    const res = await handleSubmit(new Request("https://api.fillin.so/submit", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "5.5.5.5" }, body }), f.deps);
     expect(res.status).toBe(200);
-    expect(f.saved[0]!.fields).toMatchObject({ cover: "Health, Life", name: "Asha", constructor: "x" });
+    expect(f.saved[0]!.fields).toMatchObject({ cover: "Health, Life", name: "Casey", constructor: "x" });
     const g = fake();
     await handleSubmit(json({ access_key: KEY, cover: ["Car", "Home"] }), g.deps);
     expect(g.saved[0]!.fields.cover).toBe("Car, Home");
@@ -205,7 +205,7 @@ describe("handleSubmit", () => {
 
   it("a browser form post with no thank-you URL gets a page, fetch and JSON keep JSON, a configured URL still redirects", async () => {
     const body = new URLSearchParams({ access_key: KEY, name: "A" }).toString();
-    const post = (accept: string, ip: string) => new Request("https://api.formpilot.com/submit", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", accept, "cf-connecting-ip": ip }, body });
+    const post = (accept: string, ip: string) => new Request("https://api.fillin.so/submit", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", accept, "cf-connecting-ip": ip }, body });
     const page = await handleSubmit(post("text/html,application/xhtml+xml,*/*;q=0.8", "6.6.6.1"), fake().deps);
     expect(page.headers.get("content-type")).toContain("text/html");
     expect(await page.text()).toContain("Thank you");

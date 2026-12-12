@@ -17,12 +17,14 @@
     "db:verify": "tsx db/scripts/verify-neon.mts",
     "dev:dashboard": "npm run dev -w @formpilot/dashboard",
     "dev:site": "npm run dev -w @formpilot/marketing",
-    "dev": "bash scripts/dev.sh"
+    "dev": "bash scripts/dev.sh",
+    "e2e": "node e2e/advertised.mjs"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
     "embedded-postgres": "^19.0.0-beta.20",
     "pg": "^8.23.1",
+    "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"

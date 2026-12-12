@@ -23,7 +23,7 @@ export function Button({ variant = "primary", size = "md", arrow, children, clas
 }
 
 /** Same roll and press behaviour as Button, for real form submission. */
-export function SubmitButton({ children, loading, variant = "warm", ...rest }: { children: string; loading?: boolean; variant?: "primary" | "warm" } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function SubmitButton({ children, loading, variant = "primary", ...rest }: { children: string; loading?: boolean; variant?: "primary" | "warm" } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="submit" disabled={loading} className={`btn btn-${variant} disabled:cursor-wait disabled:opacity-70`} {...rest}>
       <span className="roll"><span>{loading ? "Sending" : children}</span><span aria-hidden="true">{loading ? "Sending" : children}</span></span>

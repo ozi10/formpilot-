@@ -1,4 +1,4 @@
-# FormPilot: Project Spec and Build Plan
+# Fillin: Project Spec and Build Plan
 
 Context file for Claude Code. Read fully before writing code. Prices and model names were checked in December 2026; re-verify before committing to any provider.
 
@@ -6,11 +6,11 @@ Context file for Claude Code. Read fully before writing code. Prices and model n
 
 ## 1. Product
 
-**FormPilot** is a Web3Forms-style form backend with **AI lead scoring**.
+**Fillin** is a Web3Forms-style form backend with **AI lead scoring**.
 
-A site owner pastes an HTML form (or uses fetch) pointing at our endpoint with a public access key. No server code on their side. Each submission is saved, classified by a small cheap AI model as **spam / warm / cold** (plus a score and a one-line reason), and emailed to the owner with the label in the subject. WhatsApp alerts for warm leads come on paid tiers, later.
+A site owner pastes an HTML form (or uses fetch) pointing at our endpoint with a public access key. No server code on their side. Each submission is saved, classified by a small cheap AI model as **spam / warm / cold** (plus a score and a one-line reason), and emailed to the owner with the label in the subject. Slack alerts for warm leads come on paid tiers, later.
 
-**Differentiator:** Web3Forms delivers submissions. FormPilot tells the owner which ones are worth replying to first.
+**Differentiator:** Web3Forms delivers submissions. Fillin tells the owner which ones are worth replying to first.
 
 **Scope decision:** "Just the form and AI lead scoring." No file uploads, payments-as-a-product, analytics, or full DR program in v1.
 
@@ -19,11 +19,11 @@ A site owner pastes an HTML form (or uses fetch) pointing at our endpoint with a
 ## 2. Core flow
 
 1. Owner signs up, adds a destination email, verifies it, creates a form, gets a **public access key**.
-2. Visitor's site POSTs to `api.formpilot.com/submit` (form-encoded or JSON) with the access key.
+2. Visitor's site POSTs to `api.fillin.so/submit` (form-encoded or JSON) with the access key.
 3. API looks up the key, validates fields, runs spam checks (honeypot, Turnstile, rate limit).
 4. Submission is saved immediately. API returns JSON or redirects to the owner's thank-you URL. **Scoring never blocks the visitor.**
 5. Queue job sends fields plus the form's criteria to the AI model. Model returns structured output: label (spam/warm/cold), score 0-100, one-line reason.
-6. Result saved. Notification email sent to the owner: label in subject (e.g. `[WARM] New lead from Priya`), score and reason at the top, visitor email in **Reply-To**, fixed verified **From** address.
+6. Result saved. Notification email sent to the owner: label in subject (e.g. `[WARM] New lead from Jordan`), score and reason at the top, visitor email in **Reply-To**, fixed verified **From** address.
 7. Spam goes to a **review folder, never deleted**.
 
 Optional: delay the email a few seconds to include the score; send without a score if the model times out.
@@ -40,8 +40,8 @@ Optional: delay the email a few seconds to include the score; send without a sco
 | Dashboard | Next.js | Vercel or Cloudflare Pages (open decision) |
 | AI scoring | Claude Haiku 5.5 (`claude-haiku-5-5`) | Set effort to **low**. Jev (TypeSafe AI) to be A/B tested later |
 | Email | Resend | Verified domain, SPF/DKIM/DMARC, bounce/complaint webhooks |
-| Payments | Razorpay (India), Stripe (USD) | Subscriptions, monthly + yearly |
-| WhatsApp | Business API provider (Gupshup / Twilio / Meta direct) | Phase 5 |
+| Payments | Stripe (USD) | Subscriptions, monthly + yearly |
+| Chat alerts | Slack incoming webhooks | Phase 5 |
 | Monitoring | Sentry + uptime checks | |
 | Captcha | Cloudflare Turnstile | |
 
@@ -50,10 +50,10 @@ Optional: delay the email a few seconds to include the score; send without a sco
 **Keep portable:** PostgreSQL, S3-compatible storage if ever needed, Docker, standard APIs.
 
 ### Domains
-- `formpilot.com` marketing
-- `app.formpilot.com` dashboard
-- `api.formpilot.com` public submit API
-- `docs.formpilot.com`, `status.formpilot.com`
+- `fillin.so` marketing
+- `app.fillin.so` dashboard
+- `api.fillin.so` public submit API
+- `docs.fillin.so`, `status.fillin.so`
 
 ### Environments
 Local (plain Postgres), Staging (separate Neon project or branch), Production. Never use the production DB for dev or testing.
@@ -108,38 +108,39 @@ Starting rate limits: public submit 10 req/min per IP; authenticated API 120/min
 - Bounce/complaint monitoring, suppression lists
 - Do not auto-delete suspected spam; keep a review folder for false positives
 
-**Privacy/compliance:** data export, account deletion, retention controls, privacy policy, terms, subprocessor list (Anthropic, Resend, Neon, Cloudflare), incident response procedure. Assess GDPR (international) and India DPDP Act.
+**Privacy/compliance:** data export, account deletion, retention controls, privacy policy, terms, subprocessor list (Anthropic, Resend, Neon, Cloudflare), incident response procedure. Assess GDPR (EU/UK) and CCPA/CPRA (US). Primary markets: US and Europe.
 
 ---
 
 ## 6. Pricing and limits
 
-Competitor reference (Web3Forms): Free 250 subs/mo; Pro Rs 399/mo (10k subs); Agency Rs 999/mo (20k subs); Starter Rs 1,999/yr (5k subs). Pausing submissions at the limit is their behavior; we will not copy that.
+Competitor reference (Web3Forms): Free 250 subs/mo; paid plans from about $5/mo. Pausing submissions at the limit is their behavior; we will not copy that.
 
 **Forms are unlimited on every tier** (a form is just a DB row). Limits sit on usage. Soft fair-use cap of about 50 forms on Free, enforced in terms and not advertised.
 
 | | Free | Pro | Business |
 |---|---|---|---|
-| Price | Rs 0 | Rs 499/mo | Rs 1,299/mo |
+| Price | $0 | $9/mo | $19/mo |
 | USD equivalent | $0 | ~$9 | ~$19 |
 | Forms | Unlimited | Unlimited | Unlimited |
-| Submissions/mo | 250 | 5,000 | 25,000 |
+| Submissions/mo | Unlimited | Unlimited | Unlimited |
 | AI-scored leads/mo | 50 | 2,000 | 10,000 |
 | Scoring criteria | Basic | Custom per form | Custom per form |
-| Notifications | Email | Email + WhatsApp (200/mo) | Email + WhatsApp (1,000/mo) |
+| Notifications | Email | Email + Slack | Email + Slack |
 | Recipients | 1 | up to 5 | up to 10 |
-| Extras | Spam filter | Webhooks, Sheets | Team seats, priority support |
+| Branding | "Powered by Fillin" link on forms (free advertising) | Removed | Removed |
+| Extras | Spam filter, hosted link, conditional logic | Custom domain, webhooks, Sheets | Team seats, priority support, data retention |
 | History | 30 days | 1 year | Unlimited |
 
-Yearly billing: 2 months free. Consider testing Pro at Rs 399 to win on price at launch.
+Yearly billing: 2 months free. Prices are in USD.
 
 **Limit behavior (important):**
 - **Never lose a lead.** Over quota, keep storing and emailing; pause **only AI scoring**; show an upgrade banner.
 - Warn at 80% and 100% of the AI quota.
-- WhatsApp: warm leads only, capped per plan, sold as add-on packs if usage is heavy.
+- Slack: warm leads only, capped per plan, sold as add-on packs if usage is heavy.
 - Enforce all plan limits in **one central module** so every feature checks the same rules.
 
-**Unit costs (approx.):** Haiku scoring under Rs 0.01 per lead; Resend about Rs 0.04 per email ($20/mo for 50k); a full free user costs about Rs 2/mo. WhatsApp is the real variable cost (per-template fees from Meta); verify current India rates before finalizing prices.
+**Unit costs (approx.):** Haiku scoring under $0.001 per lead; Resend about $0.0004 per email ($20/mo for 50k); a full free user costs about $0.02/mo. Slack alerts have no per-message fee.
 
 ---
 
@@ -163,10 +164,10 @@ Yearly billing: 2 months free. Consider testing Pro at Rs 399 to win on price at
 - Owner label correction stored for tuning
 
 ### Phase 3: Plans, limits, billing (week 4)
-- Monthly usage counters per account: submissions, AI scores, WhatsApp messages
+- Monthly usage counters per account: submissions, AI scores, Slack alerts
 - Central limit enforcement; over-quota behavior as in section 6
 - 80% / 100% warnings
-- Razorpay + Stripe subscriptions (monthly/yearly) with webhooks updating the plan
+- Stripe subscriptions (monthly/yearly) with webhooks updating the plan
 - Cancel/refund flow
 
 ### Phase 4: Paid features (weeks 5-6)
@@ -176,7 +177,7 @@ Yearly billing: 2 months free. Consider testing Pro at Rs 399 to win on price at
 - Team seats and invites (Business)
 - Domain restrictions (soft control)
 
-### Phase 5: WhatsApp (weeks 7-8)
+### Phase 5: Slack alerts (weeks 7-8)
 - Provider account, Meta business verification, template approval (slow; start early)
 - Owner opt-in with phone verification
 - Warm leads only, per-plan caps, usage metering
@@ -190,8 +191,8 @@ Yearly billing: 2 months free. Consider testing Pro at Rs 399 to win on price at
 
 ### Start now (long lead times)
 1. Domain + Resend sender verification (SPF, DKIM, DMARC)
-2. WhatsApp Business verification
-3. Razorpay business KYC
+2. Slack app setup
+3. Stripe account verification
 
 ---
 
@@ -204,7 +205,7 @@ Yearly billing: 2 months free. Consider testing Pro at Rs 399 to win on price at
 - Scale triggers: API p95 latency above 300 ms, CPU above 70%, queue delay above 60 s, DB connections or storage above 70%, backup job failure alerts immediately
 - Scale by load, not user count. Keep API traffic, email processing and AI processing independently scalable.
 - CI/CD: GitHub Actions (lint, tests, security checks) to staging (integration/smoke tests) to manual production approval to deploy (migrations included)
-- Budget guidance from the original plan: around Rs 18,000/mo for the full stack; the slimmed stack should be well below that.
+- Budget guidance from the original plan: around $200/mo for the full stack; the slimmed stack should be well below that.
 
 ---
 
@@ -235,9 +236,9 @@ formpilot/
 ## 10. Open decisions
 
 1. Dashboard hosting: Vercel or Cloudflare Pages?
-2. WhatsApp in v1, or email-only first? (Recommendation: email-only first.)
+2. Slack alerts in v1, or email-only first? (Recommendation: email-only first.)
 3. Solo build or team? (Affects timeline.)
-4. Pro price: Rs 499 vs Rs 399 at launch.
+4. Pro price: $9 a month at launch.
 5. Haiku vs Jev vs GPT-6 Luna for scoring, decided after the 100-lead test.
 
 ---

@@ -44,6 +44,33 @@ export function initMotion(): () => void {
       .from('[data-hero="row"]', { y: 8, opacity: 0, duration: 0.5, stagger: { amount: 0.3, ease: "power2.out" } }, 0.4);
     $$('[data-marker="hero"]').forEach((m) => tl.fromTo(m, { left: "0%" }, { left: `${m.dataset.score}%`, duration: 0.9 }, 0.55));
 
+    // Sketches are drawn stroke by stroke, like a pen. The hero's draw with the entrance; the rest when they scroll in.
+    const draw = (svg: Element, delay = 0) => {
+      const strokes = $$<SVGPathElement>("path", svg), words = $$("[data-sketch-text]", svg);
+      const t = gsap.timeline({ delay, paused: true });
+      t.fromTo(strokes, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.12 });
+      if (words.length) t.from(words, { opacity: 0, duration: 0.4 }, "-=0.2");
+      gsap.set(strokes, { strokeDashoffset: 1 });
+      return t;
+    };
+    const hero = document.getElementById("top");
+    $$("[data-sketch]").forEach((svg, i) => {
+      if (hero?.contains(svg)) { draw(svg, 0.5 + (i % 8) * 0.09).play(); return; }
+      const t = draw(svg);
+      ScrollTrigger.create({ trigger: svg, start: "top 88%", once: true, onEnter: () => t.play() });
+    });
+    // Rubber stamps thump down: big and faint, then pressed flat. Hero stamps land after their ticket.
+    $$("[data-stamp]").forEach((s, i) => {
+      const inHero = hero?.contains(s);
+      const t = gsap.fromTo(s, { scale: 1.9, opacity: 0 }, { scale: 1, opacity: 0.92, duration: 0.42, ease: "back.out(2.2)", paused: !inHero, delay: inHero ? 0.9 + i * 0.28 : 0.15 });
+      if (!inHero) ScrollTrigger.create({ trigger: s, start: "top 88%", once: true, onEnter: () => t.play() });
+    });
+    // Marker highlights sweep in left to right.
+    $$("[data-mark]").forEach((m) => {
+      m.dataset.on = "false";
+      ScrollTrigger.create({ trigger: m, start: "top 85%", once: true, onEnter: () => setTimeout(() => (m.dataset.on = "true"), 250) });
+    });
+
     // Sections: each group enters once, the first child travels furthest, delays are not uniform.
     $$("[data-group]").forEach((g) => {
       gsap.from(Array.from(g.children), {

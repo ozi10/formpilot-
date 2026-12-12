@@ -12,15 +12,15 @@ function fake(over: Partial<WaitlistDeps> = {}) {
   return { deps, saved };
 }
 const post = (body: unknown, ip = "1.2.3.4") =>
-  new Request("https://api.formpilot.com/waitlist", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  new Request("https://api.fillin.so/waitlist", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: typeof body === "string" ? body : JSON.stringify(body) });
 
 describe("handleWaitlist", () => {
   it("stores a normalized email and plan", async () => {
     const { deps, saved } = fake();
-    const res = await handleWaitlist(post({ email: "  Priya@Example.com ", plan: "pro" }), deps);
+    const res = await handleWaitlist(post({ email: "  Jordan@Example.com ", plan: "pro" }), deps);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: true });
-    expect(saved).toEqual([{ email: "priya@example.com", plan: "pro" }]);
+    expect(saved).toEqual([{ email: "jordan@example.com", plan: "pro" }]);
   });
   it("unknown plan is stored as null, not rejected", async () => {
     const { deps, saved } = fake();
@@ -65,9 +65,9 @@ describe("handleWaitlist", () => {
   });
   it("preflight, method check and CORS", async () => {
     const { deps } = fake();
-    const pre = await handleWaitlist(new Request("https://api.formpilot.com/waitlist", { method: "OPTIONS" }), deps);
+    const pre = await handleWaitlist(new Request("https://api.fillin.so/waitlist", { method: "OPTIONS" }), deps);
     expect(pre.status).toBe(204);
-    expect((await handleWaitlist(new Request("https://api.formpilot.com/waitlist", { method: "GET" }), deps)).status).toBe(405);
+    expect((await handleWaitlist(new Request("https://api.fillin.so/waitlist", { method: "GET" }), deps)).status).toBe(405);
     expect((await handleWaitlist(post({ email: "a@b.co" }), deps)).headers.get("access-control-allow-origin")).toBe("*");
   });
 });

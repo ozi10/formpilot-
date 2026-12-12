@@ -1,4 +1,4 @@
-import { MAX_BODY_BYTES, isSafeRedirect, parseSubmission, type FormField, type PlanId } from "@formpilot/shared";
+import { MAX_BODY_BYTES, isSafeRedirect, parseSubmission, type FormDesign, type FormField, type PlanId } from "@formpilot/shared";
 import * as r from "./respond";
 import { fieldsHash, readCapped } from "./spam";
 
@@ -11,6 +11,7 @@ export interface FormRecord {
   redirectUrl: string | null;
   turnstileRequired: boolean;
   fields: FormField[];
+  design: FormDesign;
 }
 
 export interface Deps {

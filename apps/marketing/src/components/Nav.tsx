@@ -6,18 +6,16 @@ import { ScrollTrigger } from "../motion";
 
 export function Logo() {
   return (
-    <a href="#top" className="flex items-center gap-2.5 text-[17px] font-medium tracking-tight">
+    <a href="#top" className="flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.02em]">
       <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#1b1a17" />
-        <path d="M9 22V10h9M9 16h7" stroke="#f6f5f2" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        <circle cx="22" cy="20" r="2.6" fill="#ea6a2a" />
+        <rect width="32" height="32" rx="8" fill="#c8460a" /><path d="M8 23h16" stroke="#ffffff" strokeWidth="2.4" fill="none" strokeLinecap="round" /><path d="M12 9v9" stroke="#ffffff" strokeWidth="2.4" fill="none" strokeLinecap="round" /><circle cx="19" cy="14.5" r="2.4" fill="#ffd2ad" />
       </svg>
-      FormPilot
+      Fillin
     </a>
   );
 }
 
-const links = [["How it works", "#how"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] as const;
+const links = [["Features", "#features"], ["How it works", "#how"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] as const;
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -54,8 +52,8 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header ref={header} data-stuck="false" className="site-header sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
+    <header ref={header} data-stuck="false" className="site-header sticky top-0 z-30 border-b border-transparent bg-bg/85 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-6">
         <Logo />
         <nav ref={list} className="relative hidden items-center gap-8 md:flex" aria-label="Main">
           {links.map(([t, h]) => (
@@ -65,7 +63,7 @@ export function Nav() {
         </nav>
         <div className="hidden items-center gap-5 md:flex">
           <a href={LOGIN_URL} className="link-roll text-[14px]"><span className="roll"><span>Log in</span><span aria-hidden="true">Log in</span></span></a>
-          <Button size="sm" href={SIGNUP_URL}>Start free</Button>
+          <Button size="sm" href={SIGNUP_URL}>Create form</Button>
         </div>
         <button className="menu-btn grid size-10 place-items-center rounded-lg md:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
           <span className="relative block size-5">
@@ -75,7 +73,7 @@ export function Nav() {
         </button>
       </div>
       <div id="mobile-menu" data-open={open} inert={!open} className="mobile-menu border-b border-line bg-bg px-6 pb-6 pt-2 md:hidden">
-        {links.map(([t, h]) => <a key={h} href={h} onClick={() => setOpen(false)} aria-current={active === h ? "location" : undefined} className="block py-3 text-[16px] aria-[current]:text-warm">{t}</a>)}
+        {links.map(([t, h]) => <a key={h} href={h} onClick={() => setOpen(false)} aria-current={active === h ? "location" : undefined} className="block py-3 text-[16px] aria-[current]:text-accent">{t}</a>)}
         <div className="mt-3 flex items-center gap-4"><Button href={SIGNUP_URL}>Start free</Button><a href={LOGIN_URL} className="text-ink-2">Log in</a></div>
       </div>
       <span ref={bar} aria-hidden="true" className="progress" />

@@ -14,8 +14,6 @@ export function ScoreRuler({ score, label }: { score: number; label: Label }) {
 
 export function LabelTag({ label }: { label: Label }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
-      <span className="size-1.5 rounded-full" style={{ background: tone[label] }} />{{ warm: "Warm", cold: "Cold", spam: "Spam" }[label]}
-    </span>
+    <span className="stamp" style={{ color: tone[label] }}>{{ warm: "Warm", cold: "Cold", spam: "Spam" }[label]}</span>
   );
 }

@@ -1,12 +1,15 @@
-name = "formpilot-submit-api"
+name = "fillin-submit-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://fillin.so"
 
 # Secrets (set with `wrangler secret put`): DATABASE_URL, TURNSTILE_SECRET
 
 [[queues.producers]]
 binding = "SCORE_QUEUE"
-queue = "formpilot-score"
+queue = "fillin-score"
 
 # 10 requests per 60 seconds per key (spec: public submit 10 req/min per IP)
 [[unsafe.bindings]]

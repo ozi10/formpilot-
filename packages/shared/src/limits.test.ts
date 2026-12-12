@@ -5,11 +5,17 @@ const u = (o: Partial<Usage> = {}): Usage => ({ submissions: 0, aiScores: 0, wha
 
 describe("plans", () => {
   it("matches the spec", () => {
-    expect(PLANS.free.limits).toEqual({ submissions: 250, aiScores: 50, whatsapp: 0 });
-    expect(PLANS.pro.limits).toEqual({ submissions: 5000, aiScores: 2000, whatsapp: 200 });
-    expect(PLANS.business.limits).toEqual({ submissions: 25000, aiScores: 10000, whatsapp: 1000 });
+    expect(PLANS.free.limits).toEqual({ submissions: null, aiScores: 50, whatsapp: 0 });
+    expect(PLANS.pro.limits).toEqual({ submissions: null, aiScores: 2000, whatsapp: 200 });
+    expect(PLANS.business.limits).toEqual({ submissions: null, aiScores: 10000, whatsapp: 1000 });
     expect([PLANS.free, PLANS.pro, PLANS.business].map((p) => p.recipients)).toEqual([1, 5, 10]);
     expect([PLANS.free, PLANS.pro, PLANS.business].map((p) => p.historyDays)).toEqual([30, 365, null]);
+  });
+  it("only the free plan shows our branding", () => {
+    expect([PLANS.free, PLANS.pro, PLANS.business].map((p) => p.branding)).toEqual([true, false, false]);
+  });
+  it("submissions are unlimited on every plan", () => {
+    for (const p of ["free", "pro", "business"] as const) expect(checkLimit(p, "submissions", u({ submissions: 10_000_000 }))).toEqual({ allowed: true, remaining: null, warning: null });
   });
   it("warns at 80% and 100%", () => {
     expect(checkLimit("free", "aiScores", u({ aiScores: 39 })).warning).toBeNull();

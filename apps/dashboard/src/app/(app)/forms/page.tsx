@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Forms" };
 export default async function FormsPage() {
   const ctx = await requireCtx();
   const [forms, usage] = await Promise.all([listForms(ctx.userId), monthUsage(ctx.userId, ctx.workspaceId)]);
-  const limit = PLANS[ctx.plan].limits.submissions;
-  const d = checkLimit(ctx.plan, "submissions", { submissions: usage.submissions, aiScores: usage.ai_scores, whatsapp: 0 });
+  const limit = PLANS[ctx.plan].limits.aiScores ?? 0;
+  const d = checkLimit(ctx.plan, "aiScores", { submissions: usage.submissions, aiScores: usage.ai_scores, whatsapp: 0 });
 
   return (
     <div>
@@ -21,15 +21,20 @@ export default async function FormsPage() {
         {forms.length > 0 && <BtnLink href="/forms/new" size="sm" arrow>New form</BtnLink>}
       </div>
 
-      <section aria-label="Usage this month" className="mt-6 rounded-xl border border-line bg-card p-4">
+      <section aria-label="Usage this month" className="mt-8 border-y border-line py-4">
         <div className="flex items-baseline justify-between text-[13px]">
           <span className="text-ink-2">Submissions this month</span>
-          <span className="tnum text-ink-3"><span className="font-medium text-ink">{usage.submissions.toLocaleString("en-IN")}</span> of {limit.toLocaleString("en-IN")}</span>
+          <span className="tnum text-ink-3"><span className="font-medium text-ink">{usage.submissions.toLocaleString("en-US")}</span> · unlimited</span>
         </div>
-        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuenow={usage.submissions} aria-valuemin={0} aria-valuemax={limit} aria-label="Submissions used">
-          <div className="h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out)]" style={{ width: `${Math.min(100, (usage.submissions / limit) * 100)}%`, background: d.warning ? "var(--color-warm)" : "var(--color-ink)" }} />
+        <div className="mt-4 flex items-baseline justify-between text-[13px]">
+          <span className="text-ink-2">AI-scored leads this month</span>
+          <span className="tnum text-ink-3"><span className="font-medium text-ink">{usage.ai_scores.toLocaleString("en-US")}</span> of {limit.toLocaleString("en-US")}</span>
         </div>
-        {d.warning && <p className="mt-3 text-[13px] text-ink-2">You’ve used {d.warning === "100%" ? "all" : "80%"} of this month’s submissions. Nothing is lost: every submission is still saved and shown here. Only AI scoring pauses at the limit.</p>}
+        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuenow={usage.ai_scores} aria-valuemin={0} aria-valuemax={limit} aria-label="AI scores used">
+          <div className="h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out)]" style={{ width: `${Math.min(100, (usage.ai_scores / limit) * 100)}%`, background: d.warning ? "var(--color-warm)" : "var(--color-ink)" }} />
+        </div>
+        {d.warning && <p className="mt-3 text-[13px] text-ink-2">You’ve used {d.warning === "100%" ? "all" : "80%"} of this month’s AI scoring. Nothing is lost: every lead is still saved and shown here. Only scoring pauses until the month resets or you upgrade.</p>}
+        {ctx.plan === "free" && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-3">Your forms show a small “Powered by Fillin” link. Paid plans remove it.</p>}
       </section>
 
       {forms.length === 0 ? (
