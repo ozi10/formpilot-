@@ -1,3 +1,4 @@
+import { API_URL } from "./api-url";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { SubmitButton } from "./Button";
@@ -7,7 +8,7 @@ import { PLAN_EVENT } from "./plan-event";
 type Plan = "pro" | "business";
 type Status = "idle" | "sending" | "done" | "error";
 
-const API = import.meta.env.VITE_API_URL ?? "https://api.fillin.so";
+const API = API_URL;
 
 export function EarlyAccess() {
   const [email, setEmail] = useState("");

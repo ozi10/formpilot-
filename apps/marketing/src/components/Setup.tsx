@@ -1,3 +1,4 @@
+import { API_URL } from "./api-url";
 import { Flow } from "./Flow";
 import { Stamp } from "./Sketch";
 
@@ -31,7 +32,7 @@ export function Setup() {
         <div className="overflow-hidden rounded-2xl border border-line bg-card">
           <div className="flex h-11 items-center border-b border-line px-5 font-mono text-[12px] text-ink-3">contact.html</div>
           <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-[22px] text-ink-2"><code>
-<Tok c="#8a857c">{`<form action="https://api.fillin.so/submit" method="POST">`}</Tok>{"\n"}
+<Tok c="#8a857c">{`<form action="${API_URL}/submit" method="POST">`}</Tok>{"\n"}
 {"  "}<Tok c="#8a857c">{`<input type="hidden" name="access_key" value=`}</Tok><Tok c="#c2410c">{`"YOUR_ACCESS_KEY"`}</Tok><Tok c="#8a857c">{`>`}</Tok>{"\n"}
 {"  "}<Tok c="#8a857c">{`<input type="text" name="name" required>`}</Tok>{"\n"}
 {"  "}<Tok c="#8a857c">{`<input type="email" name="email" required>`}</Tok>{"\n"}
