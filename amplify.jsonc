@@ -1,0 +1,12 @@
+{
+  "name": "fillin-marketing",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm install",
+    "build": "npm run build -w @formpilot/marketing",
+    "output_directory": "apps/marketing/dist"
+  }
+}
