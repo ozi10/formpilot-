@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, KeyRound } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SignOut } from "@/components/SignOut";
 import { requireCtx } from "@/lib/session";
@@ -13,6 +13,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <nav aria-label="Main" className="hidden md:block">
           <Link href="/forms" className="flex h-9 items-center gap-2.5 rounded-lg bg-raised px-2.5 text-[14px] font-medium">
             <FileText size={16} strokeWidth={1.5} className="text-ink-3" />Forms
+          </Link>
+          <Link href="/settings" className="mt-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] text-ink-2 transition-colors duration-150 [@media(hover:hover)]:hover:bg-raised [@media(hover:hover)]:hover:text-ink">
+            <KeyRound size={16} strokeWidth={1.5} className="text-ink-3" />API access
           </Link>
           <a href={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:5173"} className="mt-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] text-ink-2 transition-colors duration-150 [@media(hover:hover)]:hover:bg-raised [@media(hover:hover)]:hover:text-ink">
             <ExternalLink size={16} strokeWidth={1.5} className="text-ink-3" />Website

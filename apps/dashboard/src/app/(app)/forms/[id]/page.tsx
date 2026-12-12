@@ -11,7 +11,7 @@ import { displayValue, orderedEntries, type FormField } from "@formpilot/shared"
 import { PAGE_SIZE, getForm, listSubmissions, type FormRow } from "@/lib/forms";
 import { embedSnippet, fetchSnippet, htmlSnippet } from "@/lib/snippets";
 import { requireCtx } from "@/lib/session";
-import { deleteForm, deleteSubmission, regenerateKey, saveBuild, sendTest, setDisabled, updateForm } from "../actions";
+import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, updateForm } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
 
@@ -157,7 +157,9 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
         <RunButton action={sendTest.bind(null, form.id)}>Send test submission</RunButton>
       </section>
       <section className="rounded-xl border border-line bg-card px-4 py-3 text-[14px] text-ink-2">
-        <p><span className="font-medium text-ink">Email alerts are not live yet.</span> Submissions are saved and appear in the Submissions tab. Notification emails to {form.destination_email} start once email sending is connected and the address is verified.</p>
+        {form.destination_verified
+          ? <p><span className="font-medium text-ink">Email alerts are on.</span> New submissions are emailed to {form.destination_email}, with the visitor’s address in Reply-To.</p>
+          : <div className="space-y-3"><p><span className="font-medium text-ink">Confirm {form.destination_email} to start receiving alerts.</span> Submissions are saved either way. We emailed a confirm link when you created the form.</p><RunButton action={resendVerification.bind(null, form.id)}>Send confirmation email</RunButton></div>}
       </section>
     </div>
   );

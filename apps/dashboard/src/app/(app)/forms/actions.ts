@@ -5,6 +5,7 @@ import { emailSchema, templateFields, isSafeRedirect, sanitizeDesign, sanitizeFi
 import { withUser } from "@/lib/db";
 import { isUuid } from "@/lib/forms";
 import { newAccessKey } from "@/lib/keys";
+import { sendVerification } from "@/lib/mail";
 import { requireCtx } from "@/lib/session";
 
 export type FormState = { error?: string; fields?: Record<string, string> } | undefined;
@@ -46,6 +47,7 @@ export async function createForm(_: FormState, fd: FormData): Promise<FormState>
   });
   if (id === "cap") return { error: "You’ve reached the fair-use limit for forms on this plan. Contact us if you need more.", fields: p.fields };
   if (!id) return { error: "Couldn’t create the form. Try again." };
+  await sendVerification(id, p.value.email, p.value.name);
   redirect(`/forms/${id}?tab=build&new=1`);
 }
 
@@ -61,9 +63,11 @@ export async function updateForm(id: string, _: FormState, fd: FormData): Promis
               destination_verified = case when destination_email = $3 then destination_verified else false end,
               destination_email=$3 where id=$1`,
       [id, p.value.name, p.value.email, p.value.criteria, p.value.redirect_url]);
-    return r.rowCount;
+    const v = await c.query<{ destination_verified: boolean }>("select destination_verified from forms where id=$1", [id]);
+    return r.rowCount ? { verified: v.rows[0]?.destination_verified === true } : null;
   });
   if (!n) return { error: "Form not found." };
+  if (!n.verified) await sendVerification(id, p.value.email, p.value.name);
   revalidatePath(`/forms/${id}`);
   return { fields: { saved: "1" } };
 }
@@ -142,4 +146,16 @@ export async function sendTest(formId: string): Promise<{ ok: boolean; message: 
   } catch {
     return { ok: false, message: `Couldn’t reach the API at ${api}. Is it running?` };
   }
+}
+
+/** Sends the confirm link again, for a form whose notification address is not verified yet. */
+export async function resendVerification(formId: string): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireCtx();
+  if (!isUuid(formId)) return { ok: false, message: "Form not found." };
+  const f = await withUser(ctx.userId, async (c) => (await c.query<{ name: string; destination_email: string; destination_verified: boolean }>("select name, destination_email, destination_verified from forms where id=$1", [formId])).rows[0]);
+  if (!f) return { ok: false, message: "Form not found." };
+  if (f.destination_verified) return { ok: true, message: "This address is already confirmed." };
+  return (await sendVerification(formId, f.destination_email, f.name))
+    ? { ok: true, message: `Confirmation email sent to ${f.destination_email}.` }
+    : { ok: false, message: "Couldn’t send the email. Email sending isn’t connected yet." };
 }

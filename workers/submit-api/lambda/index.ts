@@ -7,6 +7,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
+import { fieldsFromSettings, leadEmail, sendMail } from "@formpilot/shared";
 import { embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -20,6 +21,19 @@ interface UrlEvent {
 
 const sql = neon(process.env.DATABASE_URL ?? "");
 const q: Query = <T>(text: string, params: unknown[] = []) => sql.query(text, params) as Promise<T[]>;
+
+async function notifyOwner(submissionId: string) {
+  const rows = await q<{ fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null; name: string; destination_email: string; settings: unknown }>(
+    "select s.fields, s.label, s.score, s.reason, f.name, f.destination_email, f.settings from submissions s join forms f on f.id = s.form_id where s.id = $1",
+    [submissionId],
+  );
+  const r = rows[0];
+  if (!r || r.label === "spam") return;
+  const defs = fieldsFromSettings(r.settings as never);
+  const labelOf = new Map(defs.map((d) => [d.name, d.label]));
+  const entries = Object.entries(r.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
+  await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason }));
+}
 
 const ports: Ports = {
   async verifyTurnstile(token, ip) {
@@ -41,8 +55,8 @@ const ports: Ports = {
     if (Math.random() < 0.02) await q("delete from rate_limits where window_start < $1", [window - 2]).catch(() => {});
     return (rows[0]?.count ?? 1) <= limit;
   },
-  // AI scoring is not built yet; the submission is already saved and the owner emailed when scoring lands.
-  enqueue: async (m) => console.log("score later", m.submissionId),
+  // AI scoring is not built yet, so the alert goes out unscored. Scoring will fill label, score and reason in the same email.
+  enqueue: async (m) => { if (m.notify) await notifyOwner(m.submissionId); },
 };
 
 export const handler = async (event: UrlEvent) => {
