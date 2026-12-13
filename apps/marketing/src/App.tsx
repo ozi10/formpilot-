@@ -11,8 +11,9 @@ import { Pricing } from "./components/Pricing";
 import { Faq } from "./components/Faq";
 import { EarlyAccess } from "./components/EarlyAccess";
 import { Footer } from "./components/Footer";
+import { CookieBanner } from "./components/CookieBanner";
 
 export default function App() {
   useLayoutEffect(() => initMotion(), []);
-  return (<><InkFilter /><Nav /><main><Hero /><Features /><Setup /><Connect /><UseCases /><Pricing /><Faq /><EarlyAccess /></main><Footer /></>);
+  return (<><InkFilter /><Nav /><main><Hero /><Features /><Setup /><Connect /><UseCases /><Pricing /><Faq /><EarlyAccess /></main><Footer /><CookieBanner /></>);
 }

@@ -7,6 +7,17 @@ import { SIGNUP_URL } from "./app-url";
 import { Mark, Stamp } from "./Sketch";
 
 type Billing = "monthly" | "yearly";
+type Currency = "USD" | "EUR" | "INR" | "SAR" | "JPY";
+
+/** Monthly prices, hand-rounded to tidy numbers. Yearly is ten months, as in USD. Reference only: billing is in USD. */
+const MONTHLY: Record<Currency, Record<PlanId, number>> = {
+  USD: { free: 0, pro: 9, business: 19 },
+  EUR: { free: 0, pro: 8, business: 17 },
+  INR: { free: 0, pro: 749, business: 1599 },
+  SAR: { free: 0, pro: 34, business: 71 },
+  JPY: { free: 0, pro: 1350, business: 2850 },
+};
+const money = (v: number, c: Currency) => new Intl.NumberFormat("en-US", { style: "currency", currency: c, maximumFractionDigits: 0, currencyDisplay: c === "SAR" ? "code" : "narrowSymbol" }).format(Math.round(v)).replace(/\u00a0/g, " ");
 
 const n = (v: number) => v.toLocaleString("en-US");
 
@@ -45,17 +56,14 @@ const copy: Record<PlanId, { name: string; blurb: string; cta: string }> = {
   business: { name: "Business", blurb: "For a team sharing one inbox.", cta: "Join the waitlist" },
 };
 
-function Price({ plan, billing }: { plan: PlanId; billing: Billing }) {
-  const p = PLANS[plan];
-  const base = p.priceUsd;
+function Price({ plan, billing, currency }: { plan: PlanId; billing: Billing; currency: Currency }) {
+  const base = MONTHLY[currency][plan];
   const total = billing === "yearly" ? base * 10 : base;
   const shown = useTween(total);
-  const sym = "$";
-  const text = shown.toFixed(shown % 1 < 0.005 || shown % 1 > 0.995 ? 0 : 2);
   return (
     <div>
       <div className="flex items-baseline gap-1.5">
-        <span className="text-[40px] font-medium leading-none tracking-[-0.03em] tnum">{sym}{text}</span>
+        <span className="text-[40px] font-medium leading-none tracking-[-0.03em] tnum">{money(shown, currency)}</span>
         <span className="text-[14px] text-ink-3">{plan === "free" ? "forever" : billing === "yearly" ? "a year" : "a month"}</span>
       </div>
       <p className="mt-2 h-5 text-[13px] text-ink-3">
@@ -67,6 +75,7 @@ function Price({ plan, billing }: { plan: PlanId; billing: Billing }) {
 
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("yearly");
+  const [currency, setCurrency] = useState<Currency>("USD");
 
   const rows = (id: PlanId): [string, string, boolean?][] => {
     const p = PLANS[id];
@@ -95,7 +104,9 @@ export function Pricing() {
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Segmented label="Billing" value={billing} onChange={setBilling} options={[{ v: "monthly", t: "Monthly" }, { v: "yearly", t: "Yearly" }]} />
+            <Segmented label="Currency" value={currency} onChange={setCurrency} options={[{ v: "USD", t: "USD" }, { v: "EUR", t: "EUR" }, { v: "INR", t: "INR" }, { v: "SAR", t: "SAR" }, { v: "JPY", t: "JPY" }]} />
           </div>
+          {currency !== "USD" && <p className="-mt-4 text-[13px] text-ink-3">{currency} prices are approximate, for reference. You’re billed in USD.</p>}
         </div>
 
         <div data-group className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -108,7 +119,7 @@ export function Pricing() {
                   {featured && <span className="absolute -top-7 right-5 z-10"><Stamp tone="warm" rotate={-4} size={12}>Most picked</Stamp></span>}
                 </div>
                 <p className="mt-1 text-[14px] text-ink-2">{copy[id].blurb}</p>
-                <div className="mt-7"><Price plan={id} billing={billing} /></div>
+                <div className="mt-7"><Price plan={id} billing={billing} currency={currency} /></div>
                 <div className="mt-6"><Button href={id === "free" ? SIGNUP_URL : "#early-access"} onClick={id === "free" ? undefined : () => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: id }))} variant={featured ? "primary" : "ghost"} arrow className="w-full justify-center">{copy[id].cta}</Button></div>
                 <dl className="mt-7 divide-y divide-line border-t border-line text-[14px]">
                   {rows(id).map(([k, v]) => (

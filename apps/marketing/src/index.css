@@ -146,3 +146,17 @@ summary { transition: color 160ms var(--ease-out); }
 /* Postage stamp: perforations are dots in the surface colour around the edge; the face covers the middle. */
 .postage { --hole: var(--color-bg); padding: 9px; background: radial-gradient(circle, var(--hole) 3.6px, transparent 4.1px) -6px -6px / 12px 12px, #fff; }
 .grain { background-image: radial-gradient(rgb(27 26 23 / 0.05) 1px, transparent 1px); background-size: 4px 4px; }
+
+/* Hero entrance. Pure CSS so it starts at first paint, while the page is still plain prerendered HTML. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero] { animation: hero-in 0.7s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) backwards; }
+  [data-hero="p"] { animation-delay: 80ms; }
+  [data-hero="cta"] { animation-delay: 160ms; }
+  [data-hero="card"] { animation-delay: 120ms; animation-duration: 0.8s; }
+  [data-hero="row"]:nth-child(1) { animation-delay: 400ms; }
+  [data-hero="row"]:nth-child(2) { animation-delay: 460ms; }
+  [data-hero="row"]:nth-child(3) { animation-delay: 520ms; }
+  [data-hero="row"]:nth-child(4) { animation-delay: 580ms; }
+  [data-hero="row"]:nth-child(n+5) { animation-delay: 640ms; }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }

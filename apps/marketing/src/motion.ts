@@ -35,13 +35,8 @@ export function initMotion(): () => void {
 
   mm.add("(prefers-reduced-motion: no-preference)", () => {
     // Hero: one entrance. Headline leads, the rest follow; the card's rows overlap in a wave.
+    // The hero's text and card fade in with CSS (see index.css), so they run from the first paint, before this script loads.
     const tl = gsap.timeline({ defaults: { ease: OUT } });
-    tl.from('[data-hero="h1"]', { y: 16, opacity: 0, duration: 0.7 })
-      .from('[data-hero="p"]', { y: 10, opacity: 0, duration: 0.6 }, 0.08)
-      .from('[data-hero="cta"]', { y: 8, opacity: 0, duration: 0.55 }, 0.16)
-      .from('[data-hero="note"]', { opacity: 0, duration: 0.5 }, 0.26)
-      .from('[data-hero="card"]', { y: 20, opacity: 0, duration: 0.8 }, 0.12)
-      .from('[data-hero="row"]', { y: 8, opacity: 0, duration: 0.5, stagger: { amount: 0.3, ease: "power2.out" } }, 0.4);
     $$('[data-marker="hero"]').forEach((m) => tl.fromTo(m, { left: "0%" }, { left: `${m.dataset.score}%`, duration: 0.9 }, 0.55));
 
     // Sketches are drawn stroke by stroke, like a pen. The hero's draw with the entrance; the rest when they scroll in.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink, FileText, KeyRound } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SignOut } from "@/components/SignOut";
+import { CookieSettingsButton } from "@/components/CookieBanner";
 import { VerifyEmailBanner } from "@/components/VerifyEmailBanner";
 import { requireCtx } from "@/lib/session";
 
@@ -28,6 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <p className="truncate text-[13px] text-ink-3" title={ctx.email}>{ctx.email}</p>
             <p className="mt-1 text-[12px] capitalize text-ink-3">{ctx.plan} plan</p>
           </div>
+          <div className="hidden md:block"><CookieSettingsButton /></div>
           <SignOut />
         </div>
       </aside>
