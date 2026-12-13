@@ -7,7 +7,7 @@ const HELD_LIMIT = 20;
 
 /**
  * Marks the form's address confirmed and emails the leads that arrived before that, oldest first.
- * Returns how many were sent, or null when nothing changed (already confirmed, deleted, or the address moved on).
+ * Also confirms the workspace's other forms that send to the same address. Returns how many leads were sent, or null when nothing changed (already confirmed, deleted, or the address moved on).
  */
 export async function confirmDestination(formId: string, email: string): Promise<number | null> {
   const r = await pool.query<{ name: string; settings: unknown }>(
@@ -21,7 +21,12 @@ export async function confirmDestination(formId: string, email: string): Promise
     const entries = Object.entries(h.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
     await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: form.name, to: email, entries, label: h.label, score: h.score, reason: h.reason, note: "Received before you confirmed this address." }));
   }
-  return held.rows.length;
+  // The address is now proven for this workspace, so its other forms stop waiting too.
+  const siblings = await pool.query<{ id: string }>(
+    "select o.id from forms o join forms f on f.workspace_id = o.workspace_id where f.id = $1 and o.id <> f.id and not o.destination_verified and lower(o.destination_email) = lower($2)", [formId, email]);
+  let sent = held.rows.length;
+  for (const o of siblings.rows) sent += (await confirmDestination(o.id, email)) ?? 0;
+  return sent;
 }
 
 /** After a user confirms their account email, every form of theirs that sends to that address is confirmed too. */
