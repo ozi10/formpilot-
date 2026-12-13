@@ -16,7 +16,7 @@ export function AuthForm({ mode, next = "/forms" }: { mode: "login" | "signup"; 
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email")), password = String(fd.get("password")), name = String(fd.get("name") ?? "").trim();
     setError(""); setPending(true);
-    const { error } = signup ? await authClient.signUp.email({ email, password, name: name || email.split("@")[0]! }) : await authClient.signIn.email({ email, password });
+    const { error } = signup ? await authClient.signUp.email({ email, password, name: name || email.split("@")[0]!, callbackURL: "/forms" }) : await authClient.signIn.email({ email, password });
     if (error) { setPending(false); setError(error.message ?? "Something went wrong. Try again."); return; }
     router.push(next); router.refresh();
   }

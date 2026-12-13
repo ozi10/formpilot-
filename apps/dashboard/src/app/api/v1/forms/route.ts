@@ -43,5 +43,5 @@ export async function POST(req: Request) {
   });
   if (!out) return json({ error: "limit", message: "Fair-use limit for forms on this plan reached." }, 403);
   const sent = await sendVerification(out.id, email.data, name);
-  return json({ form: { id: out.id, name, destination_email: email.data, destination_verified: false, questions: fields.length, ...(await import("@/lib/api-forms")).shareInfo(out.access_key) }, verification_email_sent: sent }, 201);
+  return json({ form: { id: out.id, name, destination_email: email.data, destination_verified: sent === "verified", questions: fields.length, ...(await import("@/lib/api-forms")).shareInfo(out.access_key) }, verification_email_sent: sent === "sent", destination_verified: sent === "verified" }, 201);
 }

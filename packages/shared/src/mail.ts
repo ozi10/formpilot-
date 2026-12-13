@@ -85,3 +85,10 @@ export async function sendMail(apiKey: string | undefined, from: string | undefi
     return false;
   }
 }
+
+export function accountVerificationEmail(to: string, link: string): Mail {
+  const subject = "Confirm your email for Fillin";
+  const text = `Confirm your email to finish setting up Fillin:\n\n${link}\n\nForms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.\n`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Confirm your email to finish setting up Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Confirm email</a></p><p style="color:#6f6a62;font-size:13px">Forms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.</p></div>`;
+  return { to, subject, text, html };
+}

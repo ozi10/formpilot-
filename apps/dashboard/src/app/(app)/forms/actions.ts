@@ -155,7 +155,8 @@ export async function resendVerification(formId: string): Promise<{ ok: boolean;
   const f = await withUser(ctx.userId, async (c) => (await c.query<{ name: string; destination_email: string; destination_verified: boolean }>("select name, destination_email, destination_verified from forms where id=$1", [formId])).rows[0]);
   if (!f) return { ok: false, message: "Form not found." };
   if (f.destination_verified) return { ok: true, message: "This address is already confirmed." };
-  return (await sendVerification(formId, f.destination_email, f.name))
-    ? { ok: true, message: `Confirmation email sent to ${f.destination_email}.` }
-    : { ok: false, message: "Couldn’t send the email. Email sending isn’t connected yet." };
+  const r = await sendVerification(formId, f.destination_email, f.name);
+  revalidatePath(`/forms/${formId}`);
+  if (r === "verified") return { ok: true, message: "Confirmed, since it’s your account email." };
+  return r === "sent" ? { ok: true, message: `Confirmation email sent to ${f.destination_email}.` } : { ok: false, message: "Couldn’t send the email. Try again in a minute." };
 }

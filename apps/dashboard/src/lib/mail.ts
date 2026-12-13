@@ -1,12 +1,48 @@
 import "server-only";
-import { sendMail, signToken, verificationEmail } from "@formpilot/shared";
+import { fieldsFromSettings, leadEmail, sendMail, signToken, verificationEmail } from "@formpilot/shared";
+import { pool } from "./db";
 
 export const authSecret = () => process.env.BETTER_AUTH_SECRET ?? "";
+const HELD_LIMIT = 20;
 
-/** Emails a signed confirm link to the address. Never throws; the caller reports whether it went out. */
-export async function sendVerification(formId: string, email: string, formName: string): Promise<boolean> {
-  if (!authSecret()) return false;
+/**
+ * Marks the form's address confirmed and emails the leads that arrived before that, oldest first.
+ * Returns how many were sent, or null when nothing changed (already confirmed, deleted, or the address moved on).
+ */
+export async function confirmDestination(formId: string, email: string): Promise<number | null> {
+  const r = await pool.query<{ name: string; settings: unknown }>(
+    "update forms set destination_verified = true where id = $1 and lower(destination_email) = lower($2) and destination_verified = false returning name, settings", [formId, email]);
+  const form = r.rows[0];
+  if (!form) return null;
+  const held = await pool.query<{ fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null }>(
+    "select fields, label, score, reason from (select * from submissions where form_id = $1 and status <> 'spam' order by created_at desc limit $2) s order by created_at asc", [formId, HELD_LIMIT]);
+  const labelOf = new Map(fieldsFromSettings(form.settings as never).map((d) => [d.name, d.label]));
+  for (const h of held.rows) {
+    const entries = Object.entries(h.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
+    await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: form.name, to: email, entries, label: h.label, score: h.score, reason: h.reason, note: "Received before you confirmed this address." }));
+  }
+  return held.rows.length;
+}
+
+/** After a user confirms their account email, every form of theirs that sends to that address is confirmed too. */
+export async function confirmFormsFor(userId: string, email: string) {
+  const f = await pool.query<{ id: string }>(
+    "select f.id from forms f join members m on m.workspace_id = f.workspace_id where m.user_id = $1 and lower(f.destination_email) = lower($2) and not f.destination_verified", [userId, email]);
+  for (const row of f.rows) await confirmDestination(row.id, email);
+}
+
+/**
+ * Makes sure the form's address gets confirmed.
+ * "verified": it is the confirmed account email of a workspace member, so no second step is needed.
+ * "sent": a confirm link was emailed. "failed": it could not be sent.
+ */
+export async function sendVerification(formId: string, email: string, formName: string): Promise<"verified" | "sent" | "failed"> {
+  const own = await pool.query(
+    `select 1 from forms f join members m on m.workspace_id = f.workspace_id join "user" u on u.id = m.user_id
+      where f.id = $1 and lower(u.email) = lower($2) and u."emailVerified" limit 1`, [formId, email]);
+  if (own.rowCount) { await confirmDestination(formId, email); return "verified"; }
+  if (!authSecret()) return "failed";
   const token = await signToken(authSecret(), { f: formId, e: email.toLowerCase() });
   const base = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, verificationEmail(email, formName, `${base}/verify/${token}`));
+  return (await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, verificationEmail(email, formName, `${base}/verify/${token}`))) ? "sent" : "failed";
 }
