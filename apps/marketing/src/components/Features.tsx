@@ -2,6 +2,8 @@ import { Code2, GitBranch, Link2, Sparkles, SquareMousePointer, Tag } from "luci
 import { LabelTag, ScoreRuler } from "./ScoreRuler";
 import { ChevronDown, ChevronsRight, GripVertical, Plus } from "lucide-react";
 import { Bin, Mark, Stamp } from "./Sketch";
+import { Qr } from "./Qr";
+import { SIGNUP_URL } from "./app-url";
 
 const blocks: [string, string][] = [
   ["Short answer", "b"], ["Long answer", "g"], ["Email", "a"], ["Phone number", "p"], ["Dropdown", "v"], ["Multiple choice", "t"],
@@ -70,11 +72,14 @@ export function Features() {
             </div>
           </Card>
 
-          <Card icon={<Link2 size={20} strokeWidth={1.75} />} title="Share it anywhere" body="A link for your Instagram bio or a text message, one script tag for your website, or plain HTML you style yourself.">
-            <div className="mt-6 grid grid-cols-3 gap-2 text-center text-[13px]">
-              {([["Link", <Link2 key="l" size={18} strokeWidth={1.5} />], ["Embed", <Code2 key="c" size={18} strokeWidth={1.5} />], ["HTML", <span key="h" className="font-mono text-[13px]">&lt;/&gt;</span>]] as const).map(([t, i]) => (
-                <div key={t} className="rounded-xl border border-line bg-card px-2 py-4"><div className="mx-auto grid size-8 place-items-center rounded-lg bg-accent-soft text-accent">{i}</div><p className="mt-2 font-medium">{t}</p></div>
-              ))}
+          <Card icon={<Link2 size={20} strokeWidth={1.75} />} title="Share it anywhere" body="A link for your Instagram bio or a text message, a QR code for a flyer or shop window, one script tag for your website, or plain HTML you style yourself.">
+            <div className="mt-6 grid grid-cols-[1fr_auto] gap-2 text-[13px]">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {([["Link", <Link2 key="l" size={18} strokeWidth={1.5} />], ["Embed", <Code2 key="c" size={18} strokeWidth={1.5} />], ["HTML", <span key="h" className="font-mono text-[13px]">&lt;/&gt;</span>]] as const).map(([t, i]) => (
+                  <div key={t} className="rounded-xl border border-line bg-card px-2 py-4"><div className="mx-auto grid size-8 place-items-center rounded-lg bg-accent-soft text-accent">{i}</div><p className="mt-2 font-medium">{t}</p></div>
+                ))}
+              </div>
+              <div className="rounded-xl border border-line bg-card p-3 text-center"><Qr value={SIGNUP_URL} className="mx-auto size-[72px]" /><p className="mt-2 font-medium">QR code</p></div>
             </div>
           </Card>
 

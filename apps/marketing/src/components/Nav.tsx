@@ -15,7 +15,7 @@ export function Logo() {
   );
 }
 
-const links = [["Features", "#features"], ["How it works", "#how"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] as const;
+const links = [["Features", "#features"], ["How it works", "#how"], ["For AI", "#connect"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] as const;
 
 export function Nav() {
   const [open, setOpen] = useState(false);

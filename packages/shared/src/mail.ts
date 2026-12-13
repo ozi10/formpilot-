@@ -42,6 +42,8 @@ export interface LeadInput {
   label?: "warm" | "cold" | "spam" | null;
   score?: number | null;
   reason?: string | null;
+  /** Shown above the answers, for example when a lead is sent late. */
+  note?: string;
 }
 
 /** The lead alert. Subject carries the label when there is one; the visitor's address goes in Reply-To. */
@@ -50,10 +52,12 @@ export function leadEmail(l: LeadInput): Mail {
   const tag = l.label ? `[${l.label.toUpperCase()}] ` : "";
   const subject = oneLine(`${tag}New lead from ${nameEntry}`, 120);
   const replyTo = l.entries.map((e) => e.value.trim()).find((v) => EMAIL.test(v));
-  const top = l.label && l.score != null ? `${l.label.toUpperCase()} · score ${l.score}${l.reason ? `\n${l.reason}` : ""}\n\n` : "";
+  const noteTxt = l.note ? `${l.note}\n\n` : "";
+  const top = noteTxt + (l.label && l.score != null ? `${l.label.toUpperCase()} · score ${l.score}${l.reason ? `\n${l.reason}` : ""}\n\n` : "");
   const text = `${top}${l.entries.map((e) => `${e.label}: ${e.value}`).join("\n")}\n\nForm: ${l.formName}\n`;
   const rows = l.entries.map((e) => `<tr><td style="padding:6px 16px 6px 0;color:#6f6a62;vertical-align:top">${esc(e.label)}</td><td style="padding:6px 0;white-space:pre-wrap">${esc(e.value)}</td></tr>`).join("");
-  const head = l.label && l.score != null ? `<p style="margin:0 0 16px"><strong style="color:#c8460a">${esc(l.label.toUpperCase())}</strong> · score ${l.score}${l.reason ? `<br>${esc(l.reason)}` : ""}</p>` : "";
+  const noteHtml = l.note ? `<p style="margin:0 0 16px;color:#6f6a62">${esc(l.note)}</p>` : "";
+  const head = noteHtml + (l.label && l.score != null ? `<p style="margin:0 0 16px"><strong style="color:#c8460a">${esc(l.label.toUpperCase())}</strong> · score ${l.score}${l.reason ? `<br>${esc(l.reason)}` : ""}</p>` : "");
   const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:560px">${head}<table style="border-collapse:collapse">${rows}</table><p style="margin:24px 0 0;color:#6f6a62;font-size:13px">Form: ${esc(l.formName)}</p></div>`;
   return { to: l.to, subject, text, html, replyTo };
 }

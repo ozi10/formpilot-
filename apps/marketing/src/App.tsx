@@ -5,6 +5,7 @@ import { Hero } from "./components/Hero";
 import { Setup } from "./components/Setup";
 import { Features } from "./components/Features";
 import { InkFilter } from "./components/Sketch";
+import { Connect } from "./components/Connect";
 import { UseCases } from "./components/UseCases";
 import { Pricing } from "./components/Pricing";
 import { Faq } from "./components/Faq";
@@ -13,5 +14,5 @@ import { Footer } from "./components/Footer";
 
 export default function App() {
   useLayoutEffect(() => initMotion(), []);
-  return (<><InkFilter /><Nav /><main><Hero /><Features /><Setup /><UseCases /><Pricing /><Faq /><EarlyAccess /></main><Footer /></>);
+  return (<><InkFilter /><Nav /><main><Hero /><Features /><Setup /><Connect /><UseCases /><Pricing /><Faq /><EarlyAccess /></main><Footer /></>);
 }

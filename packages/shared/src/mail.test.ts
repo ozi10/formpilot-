@@ -41,3 +41,11 @@ describe("sendMail", () => {
     expect(await sendMail(undefined, "f", mail)).toBe(false);
   });
 });
+
+describe("late lead note", () => {
+  it("shows the note in text and html", () => {
+    const m = leadEmail({ formName: "F", to: "o@x.co", entries: [{ label: "Name", value: "A" }], note: "Received before you confirmed this address." });
+    expect(m.text.startsWith("Received before")).toBe(true);
+    expect(m.html).toContain("Received before you confirmed");
+  });
+});

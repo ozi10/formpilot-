@@ -11,6 +11,7 @@ import { displayValue, orderedEntries, type FormField } from "@formpilot/shared"
 import { PAGE_SIZE, getForm, listSubmissions, type FormRow } from "@/lib/forms";
 import { embedSnippet, fetchSnippet, htmlSnippet } from "@/lib/snippets";
 import { requireCtx } from "@/lib/session";
+import { QrCode } from "@/components/QrCode";
 import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, updateForm } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
@@ -144,6 +145,10 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
         <section className="space-y-3">
           <div><h2 className="text-[16px]">Share a link</h2><p className="mt-1 text-[14px] text-ink-2">A page for this form with your title, logo and colours. Use it in an Instagram bio, a text message or an email, with no website needed. Add <span className="font-mono">?utm_source=instagram</span> to see where leads come from, once you’ve added that hidden field in Build.</p></div>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-2"><code className="min-w-0 truncate font-mono text-[13px]" data-testid="hosted-link">{`${API}/f/${form.access_key}`}</code><CopyButton text={`${API}/f/${form.access_key}`} /></div>
+        </section>
+        <section className="space-y-3">
+          <div><h2 className="text-[16px]">Share a QR code</h2><p className="mt-1 text-[14px] text-ink-2">The same hosted page, as a code people can scan.</p></div>
+          <QrCode url={`${API}/f/${form.access_key}`} name={form.name} />
         </section>
         <div><h2 className="text-[16px]">Add it to your site</h2><p className="mt-1 text-[14px] text-ink-2">Paste the script where the form should appear. It draws your fields, so changes you make here show up on your site within a minute, with nothing to paste again.</p></div>
         <Code title="Script embed (recommended)" code={embedSnippet(form.access_key, API)} />
