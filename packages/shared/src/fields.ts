@@ -177,20 +177,75 @@ export const FONTS = ["inherit", "sans", "serif", "mono"] as const;
 export type FontChoice = (typeof FONTS)[number];
 export const RADII = [0, 8, 16] as const;
 
+export const WALL_KINDS = ["solid", "linear", "radial", "mesh", "aurora", "flow"] as const;
+export type WallKind = (typeof WALL_KINDS)[number];
+export const WALL_LABEL: Record<WallKind, string> = { solid: "Solid", linear: "Gradient", radial: "Glow", mesh: "Mesh", aurora: "Aurora", flow: "Flow (moves)" };
+/** The page behind a hosted form: up to four colours mixed in one of several styles. */
+export interface Wall { kind: WallKind; colors: string[]; angle: number; grain: boolean }
+/** The form card itself. Glass shows the wallpaper through a frosted pane. */
+export interface Glass { on: boolean; blur: number; opacity: number }
+
 export interface FormDesign {
-  theme: { accent: string; bg: string; radius: number; font: FontChoice; logoUrl: string };
+  theme: { accent: string; bg: string; radius: number; font: FontChoice; logoUrl: string; wall: Wall; glass: Glass };
   page: { title: string; description: string; thanks: string };
   hidden: string[]; // URL parameters to capture with each submission, e.g. utm_source
 }
 
 export const DEFAULT_DESIGN: FormDesign = {
-  theme: { accent: "#1b1a17", bg: "#f6f5f2", radius: 8, font: "inherit", logoUrl: "" },
+  theme: { accent: "#1b1a17", bg: "#f6f5f2", radius: 8, font: "inherit", logoUrl: "", wall: { kind: "solid", colors: ["#fde68a", "#fca5a5", "#c4b5fd"], angle: 135, grain: false }, glass: { on: false, blur: 18, opacity: 65 } },
   page: { title: "", description: "", thanks: "" },
   hidden: [],
 };
+export const WALL_PRESETS: { name: string; wall: Wall; glass: boolean }[] = [
+  { name: "Peach", wall: { kind: "linear", colors: ["#ffecd2", "#fcb69f", "#ff9a9e"], angle: 135, grain: false }, glass: false },
+  { name: "Lagoon", wall: { kind: "mesh", colors: ["#e0f7fa", "#67e8f9", "#a5b4fc", "#f0abfc"], angle: 20, grain: true }, glass: true },
+  { name: "Aurora", wall: { kind: "aurora", colors: ["#0b1020", "#22d3ee", "#a78bfa", "#34d399"], angle: 0, grain: true }, glass: true },
+  { name: "Dusk", wall: { kind: "flow", colors: ["#312e81", "#7c3aed", "#db2777", "#f59e0b"], angle: 120, grain: false }, glass: true },
+  { name: "Mint", wall: { kind: "radial", colors: ["#ecfdf5", "#6ee7b7", "#a7f3d0"], angle: 0, grain: false }, glass: false },
+  { name: "Candy", wall: { kind: "mesh", colors: ["#fff1f2", "#fbcfe8", "#c4b5fd", "#bae6fd"], angle: 60, grain: false }, glass: true },
+  { name: "Ink", wall: { kind: "linear", colors: ["#0f172a", "#1e293b", "#334155"], angle: 160, grain: true }, glass: true },
+  { name: "Paper", wall: { kind: "solid", colors: ["#f6f5f2", "#e7e5e4", "#d6d3d1"], angle: 0, grain: false }, glass: false },
+];
+
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E")`;
+
+/** Pure CSS for a design, built only from validated hex colours and numbers, so it is safe to hand to a style property. */
+export function themeCss(theme: FormDesign["theme"]): { wall: string; size: string; animate: boolean; card: string } {
+  const { wall, glass } = theme, c = wall.colors, a = wall.angle;
+  const at = (i: number) => { const r = ((a + i * 90) * Math.PI) / 180; return `${Math.round(50 + 42 * Math.cos(r))}% ${Math.round(50 + 42 * Math.sin(r))}%`; };
+  let layers: string; let size = "auto"; let animate = false;
+  switch (wall.kind) {
+    case "linear": layers = `linear-gradient(${a}deg, ${c.join(", ")})`; break;
+    case "radial": layers = `radial-gradient(circle at 50% 28%, ${c.join(", ")})`; break;
+    case "mesh": layers = [...c.slice(1).map((col, i) => `radial-gradient(at ${at(i)}, ${col} 0px, transparent 58%)`), c[0]].join(", "); break;
+    case "aurora": layers = [...c.slice(1).map((col, i) => `radial-gradient(ellipse 70% 50% at ${at(i)}, ${col}cc 0px, transparent 70%)`), c[0]].join(", "); break;
+    case "flow": layers = `linear-gradient(${a}deg, ${[...c, c[0]].join(", ")})`; size = "300% 300%"; animate = true; break;
+    default: layers = theme.bg;
+  }
+  const withGrain = wall.grain && wall.kind !== "solid" ? `${GRAIN}, ${layers}` : layers;
+  const g = glass;
+  const card = g.on
+    ? `background:rgba(255,255,255,${g.opacity / 100});backdrop-filter:blur(${g.blur}px) saturate(160%);-webkit-backdrop-filter:blur(${g.blur}px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 40px rgba(0,0,0,.12)`
+    : "";
+  return { wall: withGrain, size: wall.grain && wall.kind !== "solid" ? `auto, ${size}` : size, animate, card };
+}
+
 export const HIDDEN_SUGGESTIONS = ["utm_source", "utm_medium", "utm_campaign", "ref"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+const clamp = (v: unknown, lo: number, hi: number, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : fallback);
+function sanitizeWall(input: unknown, fallback: Wall): Wall {
+  const w = (input ?? {}) as { kind?: unknown; colors?: unknown; angle?: unknown; grain?: unknown };
+  const colors = (Array.isArray(w.colors) ? w.colors : []).filter((x): x is string => typeof x === "string" && HEX.test(x)).map((x) => x.toLowerCase()).slice(0, 4);
+  if (colors.length === 0) colors.push(...fallback.colors);
+  while (colors.length < 2) colors.push(fallback.colors[colors.length] ?? "#ffffff");
+  return { kind: WALL_KINDS.includes(w.kind as WallKind) ? (w.kind as WallKind) : fallback.kind, colors, angle: clamp(w.angle, 0, 360, fallback.angle), grain: w.grain === true };
+}
+function sanitizeGlass(input: unknown): Glass {
+  const g = (input ?? {}) as { on?: unknown; blur?: unknown; opacity?: unknown };
+  return { on: g.on === true, blur: clamp(g.blur, 0, 40, 18), opacity: clamp(g.opacity, 40, 95, 65) };
+}
 
 /** Untrusted input from the builder. Anything invalid falls back to the default for that one setting. */
 export function sanitizeDesign(input: unknown, fieldNames: string[] = []): FormDesign {
@@ -208,6 +263,8 @@ export function sanitizeDesign(input: unknown, fieldNames: string[] = []): FormD
       radius: RADII.includes(t.radius as never) ? (t.radius as number) : d.theme.radius,
       font: FONTS.includes(t.font as FontChoice) ? (t.font as FontChoice) : d.theme.font,
       logoUrl,
+      wall: sanitizeWall(t.wall, d.theme.wall),
+      glass: sanitizeGlass(t.glass),
     },
     page: { title: str(p.title, 120), description: str(p.description, 500), thanks: str(p.thanks, 300) },
     hidden,

@@ -1,4 +1,4 @@
-import { PLANS, accessKeySchema, type FormField } from "@formpilot/shared";
+import { PLANS, accessKeySchema, themeCss, type FormField } from "@formpilot/shared";
 import type { FormRecord } from "./handler";
 import * as r from "./respond";
 import { EMBED_JS } from "./embed-js";
@@ -16,7 +16,7 @@ export async function handleFormConfig(req: Request, deps: { findForm(key: strin
     const form = parsed.success ? await deps.findForm(parsed.data) : null;
     if (!form || form.disabled) return r.notFound();
     const fields: FormField[] = form.fields;
-    return new Response(JSON.stringify({ success: true, fields, hidden: form.design.hidden, theme: form.design.theme, page: form.design.page, redirectUrl: form.redirectUrl, branding: PLANS[form.plan].branding ? { text: "Powered by Fillin", url: `${siteUrl}/?ref=powered-by` } : null }), {
+    return new Response(JSON.stringify({ success: true, fields, hidden: form.design.hidden, theme: { ...form.design.theme, css: themeCss(form.design.theme) }, page: form.design.page, redirectUrl: form.redirectUrl, branding: PLANS[form.plan].branding ? { text: "Powered by Fillin", url: `${siteUrl}/?ref=powered-by` } : null }), {
       status: 200,
       // Short cache so edits in the dashboard appear within a minute without a database read per page view.
       headers: { ...CORS, "content-type": "application/json", "cache-control": "public, max-age=30" },

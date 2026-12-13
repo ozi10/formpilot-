@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, type FormField } from "./fields";
+import { DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, themeCss, WALL_KINDS, type FormField } from "./fields";
 
 const ok = (i: unknown) => { const r = sanitizeFields(i); if (!r.ok) throw new Error(r.error); return r.fields; };
 
@@ -157,5 +157,25 @@ describe("form templates", () => {
       expect(r.ok, t.id).toBe(true);
       if (r.ok) expect(r.fields.map((f) => f.showIf ?? null), t.id).toEqual(t.fields.map((f) => f.showIf ?? null));
     }
+  });
+});
+
+describe("wallpaper and glass", () => {
+  it("clamps and cleans untrusted wall input", () => {
+    const d = sanitizeDesign({ theme: { wall: { kind: "mesh", colors: ["#FFAA00", "red", "javascript:x", "#00ff00", "#0000ff", "#111111", "#222222"], angle: 9999, grain: true }, glass: { on: true, blur: 500, opacity: 1 } } });
+    expect(d.theme.wall.colors).toEqual(["#ffaa00", "#00ff00", "#0000ff", "#111111"]);
+    expect(d.theme.wall.angle).toBe(360);
+    expect(d.theme.glass).toEqual({ on: true, blur: 40, opacity: 40 });
+    expect(sanitizeDesign({ theme: { wall: { kind: "evil" } } }).theme.wall.kind).toBe("solid");
+  });
+  it("builds css only from validated values, for every kind", () => {
+    for (const kind of WALL_KINDS) {
+      const t = sanitizeDesign({ theme: { wall: { kind, colors: ["#112233", "#445566", "#778899"], grain: true }, glass: { on: true } } }).theme;
+      const css = themeCss(t);
+      expect(css.wall).toMatch(/#112233|#f6f5f2/);
+      expect(css.wall).not.toMatch(/[;{}<>]/);
+      expect(css.card).toContain("backdrop-filter");
+    }
+    expect(themeCss(sanitizeDesign({ theme: { wall: { kind: "flow" } } }).theme).animate).toBe(true);
   });
 });

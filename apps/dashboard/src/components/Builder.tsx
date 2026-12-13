@@ -2,8 +2,8 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GitBranch, GripVertical, Plus, SlidersHorizontal, X } from "lucide-react";
 import {
-  CONDITION_OPS, FIELD_TYPES, FIELD_TYPE_LABEL, FONTS, HAS_OPTIONS, HIDDEN_SUGGESTIONS, MAX_FORM_FIELDS, NUMERIC_OPS, RADII, SCORE_TYPES, sanitizeFields, scaleOf, scoreChoices, slugName,
-  type ConditionOp, type FieldType, type FontChoice, type FormDesign, type FormField,
+  CONDITION_OPS, FIELD_TYPES, FIELD_TYPE_LABEL, FONTS, HAS_OPTIONS, HIDDEN_SUGGESTIONS, MAX_FORM_FIELDS, NUMERIC_OPS, RADII, SCORE_TYPES, WALL_KINDS, WALL_LABEL, WALL_PRESETS, sanitizeFields, scaleOf, scoreChoices, slugName, themeCss,
+  type ConditionOp, type FieldType, type FontChoice, type FormDesign, type FormField, type Wall, type WallKind,
 } from "@formpilot/shared";
 import { Btn } from "./ui";
 import type { FormState } from "@/app/(app)/forms/actions";
@@ -88,7 +88,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
   }, [api]);
   useEffect(() => {
     if (!ready || !previewHost.current || !window.FillinEmbed) return;
-    window.FillinEmbed.render(previewHost.current, { fields: lastGood.current, hidden: design.hidden, theme: design.theme, page: design.page, branding: branding ? { text: "Powered by Fillin", url: "#" } : null }, { preview: true, hosted: mode === "page" });
+    window.FillinEmbed.render(previewHost.current, { fields: lastGood.current, hidden: design.hidden, theme: { ...design.theme, css: themeCss(design.theme) }, page: design.page, branding: branding ? { text: "Powered by Fillin", url: "#" } : null }, { preview: true, hosted: mode === "page" });
   }, [ready, build, mode, design, branding]);
   useEffect(() => { if (focusKey !== null) { document.querySelector<HTMLInputElement>(`[data-label="${focusKey}"]`)?.focus(); setFocusKey(null); } }, [focusKey]);
 
@@ -98,6 +98,17 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
   const remove = (key: number) => setRows((r) => r.filter((x) => x.key !== key).map((x) => (x.cond.field === String(key) ? { ...x, cond: { ...x.cond, on: false, field: "" } } : x)));
 
   const matches = cmd.startsWith("/") ? FIELD_TYPES.filter((t) => `${FIELD_TYPE_LABEL[t]} ${t}`.toLowerCase().includes(cmd.slice(1).toLowerCase())) : [];
+  const css = useMemo(() => themeCss(design.theme), [design.theme]);
+  const setWall = (p: Partial<Wall>) => setDesign((d) => ({ ...d, theme: { ...d.theme, wall: { ...d.theme.wall, ...p } } }));
+  const setGlass = (p: Partial<FormDesign["theme"]["glass"]>) => setDesign((d) => ({ ...d, theme: { ...d.theme, glass: { ...d.theme.glass, ...p } } }));
+  /** A random palette from one base hue plus neighbours, so a shuffle always lands on colours that belong together. */
+  const shuffle = () => {
+    const h = Math.floor(Math.random() * 360), dark = Math.random() < 0.3, spread = 30 + Math.random() * 60;
+    const hsl = (hh: number, sat: number, l: number) => { const a = (sat / 100) * Math.min(l / 100, 1 - l / 100); const f = (n: number) => { const k = (n + hh / 30) % 12; return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }; return `#${f(0)}${f(8)}${f(4)}`; };
+    const colors = [hsl(h, 60, dark ? 10 : 94), hsl(h + spread, 80, dark ? 55 : 78), hsl(h + spread * 2, 80, dark ? 60 : 80), hsl(h - spread, 75, dark ? 55 : 82)];
+    const kinds: WallKind[] = ["mesh", "aurora", "linear", "flow", "radial"];
+    setWall({ kind: kinds[Math.floor(Math.random() * kinds.length)]!, colors, angle: Math.floor(Math.random() * 360), grain: Math.random() < 0.5 });
+  };
   const setTheme = (p: Partial<FormDesign["theme"]>) => setDesign((d) => ({ ...d, theme: { ...d.theme, ...p } }));
   const setPage = (p: Partial<FormDesign["page"]>) => setDesign((d) => ({ ...d, page: { ...d.page, ...p } }));
   const toggleHidden = (h: string) => setDesign((d) => ({ ...d, hidden: d.hidden.includes(h) ? d.hidden.filter((x) => x !== h) : [...d.hidden, h].slice(0, 10) }));
@@ -235,7 +246,39 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
             <div className="grid gap-4 sm:grid-cols-3">
               <Lbl l="Corners"><div className="inline-flex rounded-lg bg-raised p-0.5">{RADII.map((r) => <button key={r} type="button" aria-pressed={design.theme.radius === r} onClick={() => setTheme({ radius: r })} className={`rounded-md px-3 py-1.5 text-[13px] transition-colors duration-150 ${design.theme.radius === r ? "bg-card font-medium shadow-sm" : "text-ink-3"}`}>{RADIUS_LABEL[r]}</button>)}</div></Lbl>
               <Lbl l="Font"><select className="input" value={design.theme.font} onChange={(e) => setTheme({ font: e.target.value as FontChoice })}>{FONTS.map((f) => <option key={f} value={f}>{FONT_LABEL[f]}</option>)}</select></Lbl>
-              <Lbl l="Page background"><input type="color" value={design.theme.bg} onChange={(e) => setTheme({ bg: e.target.value })} className="h-10 w-full cursor-pointer rounded-[10px] border border-line bg-card p-1" aria-label="Page background colour" /></Lbl>
+              <Lbl l="Page colour"><input type="color" value={design.theme.bg} onChange={(e) => setTheme({ bg: e.target.value })} className="h-10 w-full cursor-pointer rounded-[10px] border border-line bg-card p-1" aria-label="Page background colour" /></Lbl>
+            </div>
+            <div className="space-y-4 border-t border-line pt-5">
+              <div className="flex items-center justify-between"><span className="text-[13px] font-medium">Page background</span><button type="button" onClick={shuffle} className="rounded-md px-2 py-1 text-[13px] text-ink-2 underline underline-offset-4 [@media(hover:hover)]:hover:text-ink">Shuffle colours</button></div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Background presets">
+                {WALL_PRESETS.map((p) => { const t = { ...design.theme, wall: p.wall, glass: { ...design.theme.glass, on: p.glass } }; const c = themeCss(t); return (
+                  <button key={p.name} type="button" aria-label={`${p.name} background`} title={p.name} onClick={() => setDesign((d) => ({ ...d, theme: { ...d.theme, wall: p.wall, glass: { ...d.theme.glass, on: p.glass }, bg: p.wall.kind === "solid" ? p.wall.colors[0]! : d.theme.bg } }))}
+                    style={{ background: c.wall, backgroundSize: c.size }} className="h-10 w-14 rounded-lg border border-ink/10 transition-transform duration-150 active:scale-95" />
+                ); })}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Lbl l="Style"><select className="input" value={design.theme.wall.kind} onChange={(e) => setWall({ kind: e.target.value as WallKind })}>{WALL_KINDS.map((k) => <option key={k} value={k}>{WALL_LABEL[k]}</option>)}</select></Lbl>
+                {design.theme.wall.kind !== "solid" && design.theme.wall.kind !== "radial" && <Lbl l={`Direction ${design.theme.wall.angle}°`}><input type="range" min={0} max={360} value={design.theme.wall.angle} onChange={(e) => setWall({ angle: Number(e.target.value) })} className="w-full accent-[#1b1a17]" /></Lbl>}
+              </div>
+              {design.theme.wall.kind === "solid"
+                ? <p className="text-[12px] text-ink-3">Solid uses the page colour below. Pick a style above to mix colours.</p>
+                : <div className="flex flex-wrap items-center gap-2"><span className="text-[13px] text-ink-2">Colours</span>
+                    {design.theme.wall.colors.map((c, i) => (
+                      <span key={i} className="inline-flex items-center gap-1">
+                        <input type="color" aria-label={`Colour ${i + 1}`} value={c} onChange={(e) => setWall({ colors: design.theme.wall.colors.map((x, j) => (j === i ? e.target.value : x)) })} className="size-8 cursor-pointer rounded-full border border-line bg-transparent p-0" />
+                        {design.theme.wall.colors.length > 2 && <button type="button" aria-label={`Remove colour ${i + 1}`} onClick={() => setWall({ colors: design.theme.wall.colors.filter((_, j) => j !== i) })} className="text-ink-3 [@media(hover:hover)]:hover:text-ink"><X size={14} strokeWidth={1.5} /></button>}
+                      </span>
+                    ))}
+                    {design.theme.wall.colors.length < 4 && <button type="button" aria-label="Add a colour" onClick={() => setWall({ colors: [...design.theme.wall.colors, "#ffffff"] })} className="grid size-8 place-items-center rounded-full border border-dashed border-ink/30 text-ink-2"><Plus size={14} strokeWidth={1.5} /></button>}
+                  </div>}
+              {design.theme.wall.kind !== "solid" && <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={design.theme.wall.grain} onChange={(e) => setWall({ grain: e.target.checked })} />Soft film grain</label>}
+              <div className="rounded-lg bg-raised p-3">
+                <label className="flex cursor-pointer items-center gap-2 font-medium"><input type="checkbox" checked={design.theme.glass.on} onChange={(e) => setGlass({ on: e.target.checked })} />Glass form card</label>
+                {design.theme.glass.on && <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <Lbl l={`Blur ${design.theme.glass.blur}px`}><input type="range" min={0} max={40} value={design.theme.glass.blur} onChange={(e) => setGlass({ blur: Number(e.target.value) })} className="w-full accent-[#1b1a17]" /></Lbl>
+                  <Lbl l={`Frost ${design.theme.glass.opacity}%`}><input type="range" min={40} max={95} value={design.theme.glass.opacity} onChange={(e) => setGlass({ opacity: Number(e.target.value) })} className="w-full accent-[#1b1a17]" /></Lbl>
+                </div>}
+              </div>
             </div>
             {branding && <p className="rounded-lg bg-raised px-3 py-2 text-[12px] text-ink-2">Forms on the Free plan show a small “Powered by Fillin” link under the form. Paid plans remove it.</p>}
             <p className="text-[12px] text-ink-3">The font and colour apply to the hosted link and the script embed. “Match my site” uses your page’s own font. Background and title show on the hosted link only.</p>
@@ -267,7 +310,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
             {(["form", "page"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`rounded-md px-3 py-1 transition-colors duration-150 ${mode === m ? "bg-card font-medium shadow-sm" : "text-ink-3"}`}>{m === "form" ? "Form" : "Hosted page"}</button>)}
           </div>
         </div>
-        <div className="overflow-hidden rounded-xl border border-line" style={{ background: mode === "page" ? design.theme.bg : "#fff" }}>
+        <div className="overflow-hidden rounded-xl border border-line" style={mode === "page" ? { background: css.wall, backgroundSize: css.size, animation: css.animate ? "fp-drift 22s ease-in-out infinite" : undefined } : { background: "#fff" }}>
           <div className={mode === "page" ? "p-6" : "p-5"}><div ref={previewHost} data-testid="preview" />{!ready && <p className="text-[13px] text-ink-3">Loading preview. It needs the API running at {api}.</p>}</div>
         </div>
         <p className="mt-2 text-[12px] text-ink-3">Nothing is sent from the preview. Conditional blocks appear and disappear as you answer.</p>

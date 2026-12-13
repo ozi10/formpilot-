@@ -68,6 +68,7 @@ export const EMBED_JS = String.raw`(function () {
     var wrap = el("div", { class: o.hosted ? "wrap card" : "wrap" });
     wrap.style.setProperty("--fp-accent", accent);
     wrap.style.setProperty("--fp-accent-text", contrast(accent));
+    if (o.hosted && theme.css && theme.css.card) wrap.style.cssText += ";" + theme.css.card;
     wrap.style.setProperty("--fp-radius", (theme.radius == null ? 8 : theme.radius) + "px");
     // "Match my site" needs a site. On the hosted page there is none, so it falls back to a clean sans font.
     var font = theme.font && theme.font !== "inherit" ? theme.font : (o.hosted ? "sans" : "inherit");
@@ -257,7 +258,16 @@ export const EMBED_JS = String.raw`(function () {
     .then(function (cfg) {
       if (hosted) {
         document.title = (cfg.page && cfg.page.title) || "Form";
-        if (cfg.theme && cfg.theme.bg) document.body.style.background = cfg.theme.bg;
+        var th = cfg.theme || {}, css = th.css;
+        if (css && css.wall) {
+          var b = document.body.style;
+          b.background = css.wall; b.backgroundSize = css.size; b.backgroundAttachment = "fixed"; b.backgroundRepeat = css.size === "auto" ? "no-repeat" : "repeat";
+          if (css.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            var st = document.createElement("style");
+            st.textContent = "@keyframes fpdrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}";
+            document.head.appendChild(st); b.animation = "fpdrift 22s ease-in-out infinite";
+          }
+        } else if (th.bg) document.body.style.background = th.bg;
       }
       render(host, cfg, { key: key, hosted: hosted, accent: script.getAttribute("data-accent"), button: script.getAttribute("data-button"), success: script.getAttribute("data-success") });
     })
