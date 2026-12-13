@@ -19,7 +19,7 @@ A site owner pastes an HTML form (or uses fetch) pointing at our endpoint with a
 ## 2. Core flow
 
 1. Owner signs up, adds a destination email, verifies it, creates a form, gets a **public access key**.
-2. Visitor's site POSTs to `api.fillin.so/submit` (form-encoded or JSON) with the access key.
+2. Visitor's site POSTs to `api.fillinn.in/submit` (form-encoded or JSON) with the access key.
 3. API looks up the key, validates fields, runs spam checks (honeypot, Turnstile, rate limit).
 4. Submission is saved immediately. API returns JSON or redirects to the owner's thank-you URL. **Scoring never blocks the visitor.**
 5. Queue job sends fields plus the form's criteria to the AI model. Model returns structured output: label (spam/warm/cold), score 0-100, one-line reason.
@@ -50,10 +50,10 @@ Optional: delay the email a few seconds to include the score; send without a sco
 **Keep portable:** PostgreSQL, S3-compatible storage if ever needed, Docker, standard APIs.
 
 ### Domains
-- `fillin.so` marketing
-- `app.fillin.so` dashboard
-- `api.fillin.so` public submit API
-- `docs.fillin.so`, `status.fillin.so`
+- `www.fillinn.in` marketing
+- `app.fillinn.in` dashboard
+- `api.fillinn.in` public submit API
+- `docs.fillinn.in`, `status.fillinn.in`
 
 ### Environments
 Local (plain Postgres), Staging (separate Neon project or branch), Production. Never use the production DB for dev or testing.

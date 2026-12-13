@@ -27,6 +27,8 @@ export const auth = betterAuth({
   database: pool,
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  // The Amplify address keeps working next to the custom domain, so existing links, sessions and connectors do not break.
+  trustedOrigins: ["https://fillin-app.amplify.app"],
   emailAndPassword: {
     enabled: true, minPasswordLength: 8, maxPasswordLength: 128,
     resetPasswordTokenExpiresIn: 3600,
