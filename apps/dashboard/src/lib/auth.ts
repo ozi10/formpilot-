@@ -1,7 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { accountVerificationEmail, sendMail } from "@formpilot/shared";
+import { accountVerificationEmail, resetPasswordEmail, sendMail } from "@formpilot/shared";
 import { pool } from "./db";
 import { confirmFormsFor } from "./mail";
 
@@ -27,7 +27,17 @@ export const auth = betterAuth({
   database: pool,
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-  emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
+  emailAndPassword: {
+    enabled: true, minPasswordLength: 8, maxPasswordLength: 128,
+    resetPasswordTokenExpiresIn: 3600,
+    sendResetPassword: async ({ user, url }) => { await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, resetPasswordEmail(user.email, url)); },
+  },
+  // Google and GitHub switch on when their keys are set. A person who signs in with Google using the email of an existing account lands in that account.
+  socialProviders: {
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET } } : {}),
+    ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET ? { github: { clientId: process.env.GITHUB_CLIENT_ID, clientSecret: process.env.GITHUB_CLIENT_SECRET } } : {}),
+  },
+  account: { accountLinking: { enabled: true, trustedProviders: ["google", "github"] } },
   // Verification is requested at signup but does not block sign-in, so a mail problem never locks anyone out.
   emailVerification: {
     sendOnSignUp: true,

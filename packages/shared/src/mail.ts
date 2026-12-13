@@ -92,3 +92,10 @@ export function accountVerificationEmail(to: string, link: string): Mail {
   const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Confirm your email to finish setting up Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Confirm email</a></p><p style="color:#6f6a62;font-size:13px">Forms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.</p></div>`;
   return { to, subject, text, html };
 }
+
+export function resetPasswordEmail(to: string, link: string): Mail {
+  const subject = "Reset your Fillin password";
+  const text = `Use this link to choose a new password:\n\n${link}\n\nIt works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.\n`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Use this link to choose a new password for Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Choose a new password</a></p><p style="color:#6f6a62;font-size:13px">It works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.</p></div>`;
+  return { to, subject, text, html };
+}
