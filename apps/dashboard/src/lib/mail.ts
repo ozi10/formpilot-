@@ -33,14 +33,18 @@ export async function confirmFormsFor(userId: string, email: string) {
 
 /**
  * Makes sure the form's address gets confirmed.
- * "verified": it is the confirmed account email of a workspace member, so no second step is needed.
+ * "verified": the address is already proven for this workspace, so no second step is needed.
  * "sent": a confirm link was emailed. "failed": it could not be sent.
  */
 export async function sendVerification(formId: string, email: string, formName: string): Promise<"verified" | "sent" | "failed"> {
-  const own = await pool.query(
-    `select 1 from forms f join members m on m.workspace_id = f.workspace_id join "user" u on u.id = m.user_id
-      where f.id = $1 and lower(u.email) = lower($2) and u."emailVerified" limit 1`, [formId, email]);
-  if (own.rowCount) { await confirmDestination(formId, email); return "verified"; }
+  // No second step when the address is already proven: it is a confirmed account email of a workspace member,
+  // or someone in this workspace already confirmed it for another form.
+  const known = await pool.query(
+    `select 1 from forms f
+      where f.id = $1 and (
+        exists (select 1 from members m join "user" u on u.id = m.user_id where m.workspace_id = f.workspace_id and lower(u.email) = lower($2) and u."emailVerified")
+        or exists (select 1 from forms o where o.workspace_id = f.workspace_id and o.id <> f.id and o.destination_verified and lower(o.destination_email) = lower($2)))`, [formId, email]);
+  if (known.rowCount) { await confirmDestination(formId, email); return "verified"; }
   if (!authSecret()) return "failed";
   const token = await signToken(authSecret(), { f: formId, e: email.toLowerCase() });
   const base = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");

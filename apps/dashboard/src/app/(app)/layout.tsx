@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink, FileText, KeyRound } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SignOut } from "@/components/SignOut";
+import { VerifyEmailBanner } from "@/components/VerifyEmailBanner";
 import { requireCtx } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -30,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SignOut />
         </div>
       </aside>
-      <main className="min-w-0 px-5 py-8 md:px-12 md:py-12"><div className="mx-auto max-w-[1040px]">{children}</div></main>
+      <main className="min-w-0 px-5 py-8 md:px-12 md:py-12"><div className="mx-auto max-w-[1040px]">{!ctx.emailVerified && <VerifyEmailBanner email={ctx.email} />}{children}</div></main>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import type { PlanId } from "@formpilot/shared";
 
 export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
 
-export interface Ctx { userId: string; name: string; email: string; workspaceId: string; workspaceName: string; plan: PlanId }
+export interface Ctx { userId: string; name: string; email: string; emailVerified: boolean; workspaceId: string; workspaceName: string; plan: PlanId }
 
 /** The signed-in user and their workspace, or a redirect to /login. */
 export const requireCtx = cache(async (): Promise<Ctx> => {
@@ -19,5 +19,5 @@ export const requireCtx = cache(async (): Promise<Ctx> => {
   let ws = await read();
   if (!ws) { await createWorkspaceFor(user.id, user.name || "My"); ws = await read(); }
   if (!ws) throw new Error("workspace missing");
-  return { userId: user.id, name: user.name, email: user.email, workspaceId: ws.id, workspaceName: ws.name, plan: ws.plan };
+  return { userId: user.id, name: user.name, email: user.email, emailVerified: user.emailVerified === true, workspaceId: ws.id, workspaceName: ws.name, plan: ws.plan };
 });
