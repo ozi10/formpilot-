@@ -16,6 +16,7 @@ Use the Fillin MCP server. If it is not available, add this to your MCP settings
   }
 }
 
+Web agents that cannot run local commands (ChatGPT, Claude on the web) should connect to the hosted server instead. Ask me for my connector address, which looks like ${base}/api/mcp?token=<my token>, and add it as a custom MCP connector or app (Streamable HTTP, no extra authentication). If your plan does not allow custom connectors, tell me and use the REST API below.
 I create the token at ${base}/settings (API access). Ask me for it if you do not have it, and never repeat it back or store it in a file I might share.
 If you cannot use MCP, call the REST API instead, with the header "Authorization: Bearer <my token>":
 GET ${base}/api/v1/templates, GET and POST ${base}/api/v1/forms, GET and PATCH ${base}/api/v1/forms/{id}, GET ${base}/api/v1/forms/{id}/submissions.

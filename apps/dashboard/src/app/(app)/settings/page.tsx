@@ -22,7 +22,7 @@ export default async function Page() {
         <h1 className="text-[28px] leading-[1.15] tracking-[-0.02em]">API access</h1>
         <p className="mt-2 text-[15px] text-ink-2">Tokens let scripts and AI assistants create forms and read leads in your workspace. A token can do what you can do, so keep it private and revoke it if it leaks.</p>
       </div>
-      <section className="space-y-4"><h2 className="text-[16px]">Create a token</h2><TokenManager /></section>
+      <section className="space-y-4"><h2 className="text-[16px]">Create a token</h2><TokenManager base={BASE} /></section>
       <section className="space-y-3">
         <h2 className="text-[16px]">Active tokens</h2>
         {keys.length === 0 ? <p className="text-[14px] text-ink-2">No tokens yet.</p> : (
@@ -47,8 +47,8 @@ export default async function Page() {
         </details>
       </section>
       <section className="space-y-3 border-t border-line pt-8">
-        <h2 className="text-[16px]">Use it with Claude or any MCP client</h2>
-        <p className="text-[14px] text-ink-2">Add this to the client’s MCP settings. Replace the token with yours.</p>
+        <h2 className="text-[16px]">Use it with Claude Desktop, Cursor or any local MCP client</h2>
+        <p className="text-[14px] text-ink-2">Add this to the client’s MCP settings. Replace the token with yours. For ChatGPT or Claude on the web, use the connector address shown when you create a token.</p>
         <pre className="overflow-x-auto rounded-xl border border-line bg-white p-4 font-mono text-[12px] leading-5">{`{
   "mcpServers": {
     "fillin": {

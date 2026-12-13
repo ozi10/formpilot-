@@ -20,5 +20,9 @@
   "license": "MIT",
   "engines": {
     "node": ">=20"
+  },
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./tools": "./src/tools.ts"
   }
 }
