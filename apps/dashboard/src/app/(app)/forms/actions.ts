@@ -158,5 +158,6 @@ export async function resendVerification(formId: string): Promise<{ ok: boolean;
   const r = await sendVerification(formId, f.destination_email, f.name);
   revalidatePath(`/forms/${formId}`);
   if (r === "verified") return { ok: true, message: "Confirmed, since it’s your account email." };
+  if (r === "limited") return { ok: false, message: "Too many confirmation emails in the last hour. Try again later." };
   return r === "sent" ? { ok: true, message: `Confirmation email sent to ${f.destination_email}.` } : { ok: false, message: "Couldn’t send the email. Try again in a minute." };
 }

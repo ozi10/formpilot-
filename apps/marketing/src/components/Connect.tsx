@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Copy, KeyRound, ListChecks, PencilLine } from "lucide-react";
-import { agentPrompt } from "@formpilot/shared";
+import { agentPrompt } from "@formpilot/shared/src/agent-prompt";
 import { Button } from "./Button";
 import { APP_URL, SIGNUP_URL } from "./app-url";
 

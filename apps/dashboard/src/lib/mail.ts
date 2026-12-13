@@ -39,9 +39,9 @@ export async function confirmFormsFor(userId: string, email: string) {
 /**
  * Makes sure the form's address gets confirmed.
  * "verified": the address is already proven for this workspace, so no second step is needed.
- * "sent": a confirm link was emailed. "failed": it could not be sent.
+ * "sent": a confirm link was emailed. "failed": it could not be sent. "limited": too many recent confirmation emails.
  */
-export async function sendVerification(formId: string, email: string, formName: string): Promise<"verified" | "sent" | "failed"> {
+export async function sendVerification(formId: string, email: string, formName: string): Promise<"verified" | "sent" | "failed" | "limited"> {
   // No second step when the address is already proven: it is a confirmed account email of a workspace member,
   // or someone in this workspace already confirmed it for another form.
   const known = await pool.query(
@@ -51,6 +51,13 @@ export async function sendVerification(formId: string, email: string, formName: 
         or exists (select 1 from forms o where o.workspace_id = f.workspace_id and o.id <> f.id and o.destination_verified and lower(o.destination_email) = lower($2)))`, [formId, email]);
   if (known.rowCount) { await confirmDestination(formId, email); return "verified"; }
   if (!authSecret()) return "failed";
+  // At most 8 confirmation emails an hour per workspace, and 2 to the same address.
+  const ws = (await pool.query<{ workspace_id: string }>("select workspace_id from forms where id = $1", [formId])).rows[0]?.workspace_id;
+  if (!ws) return "failed";
+  const used = (await pool.query<{ total: number; same: number }>(
+    "select count(*)::int as total, (count(*) filter (where lower(to_email) = lower($2)))::int as same from mail_log where workspace_id = $1 and kind = 'verify' and at > now() - interval '1 hour'", [ws, email])).rows[0]!;
+  if (used.total >= 8 || used.same >= 2) return "limited";
+  await pool.query("insert into mail_log (workspace_id, to_email, kind) values ($1, $2, 'verify')", [ws, email.toLowerCase()]);
   const token = await signToken(authSecret(), { f: formId, e: email.toLowerCase() });
   const base = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
   return (await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, verificationEmail(email, formName, `${base}/verify/${token}`))) ? "sent" : "failed";

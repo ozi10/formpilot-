@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
-import { PLANS, type PlanId } from "@formpilot/shared";
+import { PLANS, type PlanId } from "@formpilot/shared/src/limits";
 import { Button } from "./Button";
 import { PLAN_EVENT } from "./plan-event";
 import { SIGNUP_URL } from "./app-url";
