@@ -11,6 +11,7 @@ export const pool = (g.__fpPool ??= new Pool({ connectionString: process.env.DAT
  * Never query tenant tables through `pool` directly.
  */
 export async function withUser<T>(userId: string, fn: (c: PoolClient) => Promise<T>): Promise<T> {
+  const t0 = performance.now();
   const c = await pool.connect();
   try {
     await c.query("begin");
@@ -24,5 +25,7 @@ export async function withUser<T>(userId: string, fn: (c: PoolClient) => Promise
     throw e;
   } finally {
     c.release();
+    const ms = Math.round(performance.now() - t0);
+    if (ms > 400) console.warn(JSON.stringify({ slow_db_ms: ms, fn: fn.name || "anonymous" })); // shows up in the app logs, and in Sentry once it is connected
   }
 }

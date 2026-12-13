@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { RowsSkeleton } from "@/components/Skeleton";
 import { Download, Check } from "lucide-react";
 import { Btn, timeAgo } from "@/components/ui";
 import { ConfirmButton, CopyButton, RunButton } from "@/components/Client";
@@ -46,7 +48,7 @@ export default async function FormPage({ params, searchParams }: Props) {
       </nav>
 
       <div className="mt-8">
-        {tab === "submissions" && <Submissions id={id} userId={ctx.userId} defs={form.fields} filter={sp.filter === "spam" ? "spam" : "all"} page={Math.max(1, Number(sp.page) || 1)} />}
+        {tab === "submissions" && <Suspense key={`${sp.filter}-${sp.page}`} fallback={<RowsSkeleton rows={6} />}><Submissions id={id} userId={ctx.userId} defs={form.fields} filter={sp.filter === "spam" ? "spam" : "all"} page={Math.max(1, Number(sp.page) || 1)} /></Suspense>}
         {tab === "build" && <Builder action={saveBuild.bind(null, form.id)} initialFields={form.fields} initialDesign={form.design} api={API} fresh={sp.new === "1"} branding={ctx.plan === "free"} />}
         {tab === "setup" && <Setup form={form} fresh={sp.new === "1"} />}
         {tab === "settings" && <Settings form={form} />}

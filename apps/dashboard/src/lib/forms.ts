@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { designFromSettings, fieldsFromSettings, type FormDesign, type FormField } from "@formpilot/shared";
 import { withUser } from "./db";
 
@@ -24,7 +25,7 @@ export const listForms = (userId: string) =>
        from forms f left join submissions s on s.form_id = f.id
       group by f.id order by f.created_at desc`)).rows);
 
-export const getForm = (userId: string, id: string) =>
+export const getForm = cache((userId: string, id: string) =>
   isUuid(id)
     ? withUser(userId, async (c) => {
         const r = (await c.query<Omit<FormRow, "fields" | "design"> & { settings: unknown }>(
@@ -33,7 +34,7 @@ export const getForm = (userId: string, id: string) =>
         const { settings, ...rest } = r;
         return { ...rest, fields: fieldsFromSettings(settings), design: designFromSettings(settings) } as FormRow;
       })
-    : Promise.resolve(null);
+    : Promise.resolve(null));
 
 export const PAGE_SIZE = 25;
 

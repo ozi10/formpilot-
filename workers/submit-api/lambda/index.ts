@@ -3,6 +3,7 @@
  * Database: Neon over HTTP as the restricted worker login role. Rate limits live in Postgres.
  */
 import { neon } from "@neondatabase/serverless";
+import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps";
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
@@ -68,10 +69,39 @@ const ports: Ports = {
     if (Math.random() < 0.02) await q("delete from rate_limits where window_start < $1", [window - 2]).catch(() => {});
     return (rows[0]?.count ?? 1) <= limit;
   },
-  enqueue: (m) => processLead(m.submissionId, m.notify),
+  // Scoring and email take seconds. Hand them to a second, asynchronous run of this function so the visitor gets their answer straight away.
+  async enqueue(m) {
+    const fn = process.env.AWS_LAMBDA_FUNCTION_NAME;
+    if (fn && !process.env.FILLIN_INLINE_JOBS) {
+      try {
+        await lambda.send(new InvokeCommand({ FunctionName: fn, InvocationType: "Event", Payload: Buffer.from(JSON.stringify({ job: m })) }));
+        return;
+      } catch { console.error("async hand-off failed, running inline"); }
+    }
+    await processLead(m.submissionId, m.notify);
+  },
 };
+const lambda = new LambdaClient({});
 
-export const handler = async (event: UrlEvent) => {
+/** The form lookup runs on every submission and rarely changes, so keep it for a few seconds per warm instance. */
+function briefly<A extends unknown[], R>(fn: (...a: A) => Promise<R | null>, ms: number) {
+  const hit = new Map<string, { at: number; v: R }>();
+  return async (...a: A) => {
+    const k = JSON.stringify(a), c = hit.get(k);
+    if (c && Date.now() - c.at < ms) return c.v;
+    const v = await fn(...a);
+    if (v) { if (hit.size > 500) hit.clear(); hit.set(k, { at: Date.now(), v }); }
+    return v;
+  };
+}
+function depsWithCache() {
+  const d = makeDeps(q, ports);
+  return { ...d, findForm: briefly(d.findForm, 5000) };
+}
+const cachedDeps = depsWithCache();
+
+export const handler = async (event: UrlEvent | { job: { submissionId: string; notify: boolean } }) => {
+  if ("job" in event) { await processLead(event.job.submissionId, event.job.notify); return; }
   const { method, sourceIp } = event.requestContext.http;
   const url = new URL(`https://${event.headers.host ?? "localhost"}${event.rawPath}${event.rawQueryString ? `?${event.rawQueryString}` : ""}`);
   const headers = new Headers(event.headers);
@@ -84,7 +114,7 @@ export const handler = async (event: UrlEvent) => {
     p === "/embed.js" ? embedScript()
     : p.startsWith("/f/") ? hostedPage(request)
     : p.startsWith("/form/") ? await handleFormConfig(request, makeDeps(q, ports), process.env.SITE_URL)
-    : p === "/submit" ? await handleSubmit(request, makeDeps(q, ports))
+    : p === "/submit" ? await handleSubmit(request, cachedDeps)
     : p === "/waitlist" ? await handleWaitlist(request, makeWaitlistDeps(q, ports))
     : notFound();
 
