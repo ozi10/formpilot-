@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { withUser } from "@/lib/db";
 import { requireCtx } from "@/lib/session";
-import { ConfirmButton } from "@/components/Client";
+import { agentPrompt } from "@formpilot/shared";
+import { ConfirmButton, CopyButton } from "@/components/Client";
 import { revokeApiToken } from "./actions";
 import { TokenManager } from "./TokenManager";
 
 export const metadata: Metadata = { title: "API access" };
 
 const BASE = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const PROMPT = agentPrompt(BASE);
 const when = (d: Date | null) => (d ? new Date(d).toLocaleDateString("en-US", { dateStyle: "medium" }) : "Never");
 
 export default async function Page() {
@@ -33,6 +35,16 @@ export default async function Page() {
             ))}
           </ul>
         )}
+      </section>
+      <section className="space-y-3 border-t border-line pt-8">
+        <div className="flex items-start justify-between gap-4">
+          <div><h2 className="text-[16px]">Let your AI agent build the form</h2><p className="mt-1 text-[14px] text-ink-2">Copy this prompt and paste it into Claude, ChatGPT, Cursor or any agent. It connects to Fillin, asks what you need, builds the form and publishes it the way you choose.</p></div>
+          <CopyButton text={PROMPT} label="Copy prompt" />
+        </div>
+        <details className="rounded-xl border border-line bg-card">
+          <summary className="cursor-pointer px-4 py-3 text-[13px] text-ink-2">Read the prompt</summary>
+          <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap border-t border-line p-4 font-mono text-[12px] leading-5 text-ink-2">{PROMPT}</pre>
+        </details>
       </section>
       <section className="space-y-3 border-t border-line pt-8">
         <h2 className="text-[16px]">Use it with Claude or any MCP client</h2>

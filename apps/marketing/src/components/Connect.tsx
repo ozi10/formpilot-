@@ -1,8 +1,20 @@
-import { Check, KeyRound, ListChecks, PencilLine } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, KeyRound, ListChecks, PencilLine } from "lucide-react";
+import { agentPrompt } from "@formpilot/shared";
 import { Button } from "./Button";
-import { SIGNUP_URL } from "./app-url";
+import { APP_URL, SIGNUP_URL } from "./app-url";
 
 const Tok = ({ c, children }: { c: string; children: React.ReactNode }) => <span style={{ color: c }}>{children}</span>;
+
+function CopyPrompt() {
+  const [done, setDone] = useState(false);
+  return (
+    <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(agentPrompt(APP_URL)); setDone(true); setTimeout(() => setDone(false), 2000); } catch { /* clipboard blocked */ } }}
+      className="inline-flex h-11 items-center gap-2 rounded-xl border border-ink/15 bg-white px-4 text-[15px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.97] [@media(hover:hover)]:hover:bg-paper">
+      {done ? <Check size={16} strokeWidth={1.75} className="text-accent" /> : <Copy size={16} strokeWidth={1.5} />}{done ? "Copied. Paste it into your agent" : "Copy prompt for your agent"}
+    </button>
+  );
+}
 
 export function Connect() {
   return (
@@ -53,6 +65,7 @@ export function Connect() {
 
         <div data-group className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button href={SIGNUP_URL}>Get an API token</Button>
+          <CopyPrompt />
           <p className="flex items-center gap-2 text-[14px] text-ink-3"><Check size={16} strokeWidth={1.75} className="text-accent" />Prefer plain code? <span className="font-mono text-[13px] text-ink-2">POST /submit</span> works from anywhere.</p>
         </div>
       </div>
