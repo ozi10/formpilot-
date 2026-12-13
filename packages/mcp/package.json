@@ -1,5 +1,5 @@
 {
-  "name": "@fillin/mcp",
+  "name": "fillin-mcp",
   "version": "0.1.0",
   "description": "MCP server for Fillin: create forms, share them and read leads from Claude or any MCP client.",
   "type": "module",
@@ -7,7 +7,8 @@
     "fillin-mcp": "dist/index.mjs"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/index.mjs --banner:js=\"#!/usr/bin/env node\""
@@ -15,5 +16,9 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.25.0"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
   }
 }

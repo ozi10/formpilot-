@@ -7,7 +7,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { fieldsFromSettings, leadEmail, sendMail } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, leadEmail, scoreLead, sendMail, type PlanId } from "@formpilot/shared";
 import { embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -22,16 +22,29 @@ interface UrlEvent {
 const sql = neon(process.env.DATABASE_URL ?? "");
 const q: Query = <T>(text: string, params: unknown[] = []) => sql.query(text, params) as Promise<T[]>;
 
-async function notifyOwner(submissionId: string) {
-  const rows = await q<{ fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null; name: string; destination_email: string; settings: unknown }>(
-    "select s.fields, s.label, s.score, s.reason, f.name, f.destination_email, f.settings from submissions s join forms f on f.id = s.form_id where s.id = $1",
+type Row = { fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null; name: string; criteria: string; destination_email: string; settings: unknown; workspace_id: string; plan: PlanId };
+
+/** Scores the lead (within the plan's monthly allowance), saves the result, then emails the owner if the address is confirmed. */
+async function processLead(submissionId: string, notify: boolean) {
+  const r = (await q<Row>(
+    "select s.fields, s.label, s.score, s.reason, s.workspace_id, f.name, f.criteria, f.destination_email, f.settings, w.plan from submissions s join forms f on f.id = s.form_id join workspaces w on w.id = s.workspace_id where s.id = $1",
     [submissionId],
-  );
-  const r = rows[0];
-  if (!r || r.label === "spam") return;
-  const defs = fieldsFromSettings(r.settings as never);
-  const labelOf = new Map(defs.map((d) => [d.name, d.label]));
+  ))[0];
+  if (!r) return;
+  const labelOf = new Map(fieldsFromSettings(r.settings as never).map((d) => [d.name, d.label]));
   const entries = Object.entries(r.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
+
+  const month = new Date().toISOString().slice(0, 8) + "01";
+  const limit = PLANS[r.plan]?.limits.aiScores ?? 0;
+  const used = (await q<{ n: number }>("insert into usage_counters (workspace_id, month, ai_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set ai_scores = usage_counters.ai_scores + 1 returning ai_scores as n", [r.workspace_id, month]))[0]?.n ?? 1;
+  if (used <= limit) {
+    const sc = await scoreLead({ apiKey: process.env.GROQ_API_KEY, formName: r.name, criteria: PLANS[r.plan].customCriteria ? r.criteria : "", entries });
+    if (sc) {
+      r.label = sc.label; r.score = sc.score; r.reason = sc.reason;
+      await q("update submissions set label=$2, score=$3, reason=$4, status=$5 where id=$1", [submissionId, sc.label, sc.score, sc.reason, sc.label === "spam" ? "spam" : "scored"]);
+    }
+  }
+  if (!notify || r.label === "spam") return;
   await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason }));
 }
 
@@ -55,8 +68,7 @@ const ports: Ports = {
     if (Math.random() < 0.02) await q("delete from rate_limits where window_start < $1", [window - 2]).catch(() => {});
     return (rows[0]?.count ?? 1) <= limit;
   },
-  // AI scoring is not built yet, so the alert goes out unscored. Scoring will fill label, score and reason in the same email.
-  enqueue: async (m) => { if (m.notify) await notifyOwner(m.submissionId); },
+  enqueue: (m) => processLead(m.submissionId, m.notify),
 };
 
 export const handler = async (event: UrlEvent) => {

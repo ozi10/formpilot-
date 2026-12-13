@@ -41,7 +41,7 @@ export default async function Page() {
   "mcpServers": {
     "fillin": {
       "command": "npx",
-      "args": ["-y", "@fillin/mcp"],
+      "args": ["-y", "fillin-mcp"],
       "env": { "FILLIN_API_TOKEN": "fpk_...", "FILLIN_BASE_URL": "${BASE}" }
     }
   }
