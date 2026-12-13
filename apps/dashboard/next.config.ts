@@ -13,6 +13,6 @@ const headers = [
 const config: NextConfig = {
   transpilePackages: ["@formpilot/shared", "fillin-mcp"],
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers }],
+  headers: async () => [{ source: "/((?!f/).*)", headers }],
 };
 export default config;

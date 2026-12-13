@@ -1,12 +1,13 @@
 import "server-only";
 import { embedSnippet } from "./snippets";
 import type { FormRow } from "./forms";
+import { hostedUrl } from "./hosted";
 
 const apiBase = () => (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
 
 /** What a client needs to share a form: the stand-alone page and the one-line embed. */
 export const shareInfo = (accessKey: string) => ({
-  hosted_url: `${apiBase()}/f/${accessKey}`,
+  hosted_url: hostedUrl(accessKey),
   embed_snippet: embedSnippet(accessKey, apiBase()),
   submit_url: `${apiBase()}/submit`,
   access_key: accessKey,
