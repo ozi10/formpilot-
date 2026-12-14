@@ -100,7 +100,7 @@ async function sendDigests() {
       });
     }
     if (!out.length) continue;
-    const dg = await sendMailResult(process.env.RESEND_API_KEY, process.env.MAIL_FROM, digestEmail({ to: fs[0]!.destination_email, forms: out, dashboardUrl: `${APP_URL}/forms` })));
+    const dg = await sendMailResult(process.env.RESEND_API_KEY, process.env.MAIL_FROM, digestEmail({ to: fs[0]!.destination_email, forms: out, dashboardUrl: `${APP_URL}/forms` }));
     if (dg.ok) sent++; else if (dg.limit) await noteMailLimit(dg.limit);
   }
   console.log("digests sent", sent, "of", groups.size);
