@@ -38,9 +38,9 @@ function Panel({ side }: { side: Side }) {
     <div className="flex h-full flex-col gap-8 overflow-hidden bg-cold px-6 py-7 text-white lg:p-12">
       <p className="display text-[clamp(44px,6.5vw,104px)]">Your leads<br /><span className="text-sun [text-shadow:4px_4px_0_var(--color-ink)]">waited</span></p>
       <p className="-mt-4 text-[17px] font-semibold text-white max-lg:hidden">Sorted warm, cold and spam while you were away.</p>
-      <div className="relative mt-auto hidden h-[260px] lg:block">
+      <div className="relative mt-auto mb-4 hidden h-[230px] lg:block">
         <Lead name="Diego Alvarez" line="Can we get a demo on Thursday?" label="warm" score={84} rotate="-2deg" className="absolute left-0 top-0 w-[270px]" />
-        <Lead name="Mina Sato" line="Do you have a student discount?" label="cold" score={44} rotate="3deg" className="absolute left-[38%] top-[110px] w-[250px]" />
+        <Lead name="Mina Sato" line="Do you have a student discount?" label="cold" score={44} rotate="3deg" className="absolute left-[38%] top-[96px] w-[250px]" />
       </div>
     </div>
   );
