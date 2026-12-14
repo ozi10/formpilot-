@@ -13,7 +13,7 @@ export const shareInfo = (accessKey: string) => ({
   access_key: accessKey,
 });
 
-export const formJson = (f: Pick<FormRow, "id" | "name" | "destination_email" | "destination_verified" | "criteria" | "disabled" | "access_key" | "created_at">) => ({
+export const formJson = (f: Pick<FormRow, "id" | "name" | "destination_email" | "destination_verified" | "criteria" | "disabled" | "scoringPaused" | "access_key" | "created_at">) => ({
   id: f.id, name: f.name, destination_email: f.destination_email, destination_verified: f.destination_verified,
-  scoring_criteria: f.criteria, disabled: f.disabled, created_at: f.created_at, ...shareInfo(f.access_key),
+  scoring_criteria: f.criteria, disabled: f.disabled, scoring_paused: f.scoringPaused, created_at: f.created_at, ...shareInfo(f.access_key),
 });

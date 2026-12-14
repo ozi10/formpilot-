@@ -15,7 +15,7 @@ import { embedSnippet, fetchSnippet, htmlSnippet } from "@/lib/snippets";
 import { requireCtx } from "@/lib/session";
 import { hostedUrl } from "@/lib/hosted";
 import { QrCode } from "@/components/QrCode";
-import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, updateForm } from "../actions";
+import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, setScoringPaused, updateForm } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
 
@@ -39,6 +39,7 @@ export default async function FormPage({ params, searchParams }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="title-user text-[32px]">{form.name}</h1>
         {form.disabled && <span className="rounded-md bg-raised px-2 py-0.5 text-[13px] text-ink-3">Disabled</span>}
+        {form.scoringPaused && <span className="rounded-md bg-raised px-2 py-0.5 text-[13px] text-ink-3">Scoring paused</span>}
       </div>
 
       <nav aria-label="Form sections" className="mt-6 flex gap-6 border-b border-line text-[14px]">
@@ -49,6 +50,12 @@ export default async function FormPage({ params, searchParams }: Props) {
       </nav>
 
       <div className="mt-8">
+        {tab === "submissions" && form.scoringPaused && (
+          <form action={setScoringPaused.bind(null, form.id, false)} className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl sticker bg-sun px-4 py-3 text-[14px]">
+            <p><span className="font-semibold">AI scoring is paused.</span> New submissions are saved and emailed without a label.</p>
+            <Btn type="submit" size="sm" variant="ghost">Resume scoring</Btn>
+          </form>
+        )}
         {tab === "submissions" && <Suspense key={`${sp.filter}-${sp.page}`} fallback={<RowsSkeleton rows={6} />}><Submissions id={id} userId={ctx.userId} defs={form.fields} filter={sp.filter === "spam" ? "spam" : "all"} page={Math.max(1, Number(sp.page) || 1)} /></Suspense>}
         {tab === "build" && <Builder action={saveBuild.bind(null, form.id)} initialFields={form.fields} initialDesign={form.design} api={API} fresh={sp.new === "1"} branding={ctx.plan === "free"} />}
         {tab === "setup" && <Setup form={form} fresh={sp.new === "1"} />}
@@ -177,6 +184,15 @@ function Settings({ form }: { form: FormRow }) {
   return (
     <div className="max-w-[640px] space-y-10">
       <FormEditor action={updateForm.bind(null, form.id)} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
+      <section className="space-y-4 border-t border-line pt-8">
+        <h2 className="text-[16px]">AI scoring</h2>
+        <form action={setScoringPaused.bind(null, form.id, !form.scoringPaused)}>
+          <p className="mb-3 text-[14px] text-ink-2">{form.scoringPaused
+            ? "Scoring is paused. New submissions are still saved and emailed, just without a warm, cold or spam label, and they don’t use your monthly scoring allowance. Submissions already scored keep their labels."
+            : "Each new submission is read by AI and labelled warm, cold or spam. Pause it to stop scoring for this form. Leads are still saved and emailed."}</p>
+          <Btn type="submit" variant="ghost">{form.scoringPaused ? "Resume scoring" : "Pause scoring"}</Btn>
+        </form>
+      </section>
       <section className="space-y-4 border-t border-line pt-8">
         <h2 className="text-[16px]">Form status</h2>
         <form action={setDisabled.bind(null, form.id, !form.disabled)}>

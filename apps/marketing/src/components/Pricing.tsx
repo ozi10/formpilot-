@@ -8,13 +8,13 @@ import { SIGNUP_URL } from "./app-url";
 type Billing = "monthly" | "yearly";
 type Currency = "USD" | "EUR" | "INR" | "SAR" | "JPY";
 
-/** Monthly prices, hand-rounded to tidy numbers. Yearly is ten months, as in USD. Reference only: billing is in USD. */
+/** Monthly prices. INR is the real price. The others are approximate conversions (about ₹88 per USD, ₹101 per EUR, 3.75 SAR per USD, ¥150 per USD), hand-rounded to tidy numbers. Yearly is ten months. */
 const MONTHLY: Record<Currency, Record<PlanId, number>> = {
-  USD: { free: 0, pro: 9, business: 19 },
-  EUR: { free: 0, pro: 8, business: 17 },
-  INR: { free: 0, pro: 749, business: 1599 },
-  SAR: { free: 0, pro: 34, business: 71 },
-  JPY: { free: 0, pro: 1350, business: 2850 },
+  INR: { free: 0, pro: 399, business: 1499 },
+  USD: { free: 0, pro: 5, business: 17 },
+  EUR: { free: 0, pro: 4, business: 15 },
+  SAR: { free: 0, pro: 17, business: 64 },
+  JPY: { free: 0, pro: 680, business: 2550 },
 };
 const money = (v: number, c: Currency) => new Intl.NumberFormat("en-US", { style: "currency", currency: c, maximumFractionDigits: 0, currencyDisplay: c === "SAR" ? "code" : "narrowSymbol" }).format(Math.round(v)).replace(/\u00a0/g, " ");
 
@@ -73,7 +73,7 @@ function Price({ plan, billing, currency }: { plan: PlanId; billing: Billing; cu
 
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("yearly");
-  const [currency, setCurrency] = useState<Currency>("USD");
+  const [currency, setCurrency] = useState<Currency>("INR");
 
   const rows = (id: PlanId): [string, string, boolean?][] => {
     const p = PLANS[id];
@@ -102,9 +102,9 @@ export function Pricing() {
           </div>
           <div className="flex flex-wrap gap-4">
             <Segmented label="Billing" value={billing} onChange={setBilling} options={[{ v: "monthly", t: "Monthly" }, { v: "yearly", t: "Yearly" }]} />
-            <Segmented label="Currency" value={currency} onChange={setCurrency} options={[{ v: "USD", t: "USD" }, { v: "EUR", t: "EUR" }, { v: "INR", t: "INR" }, { v: "SAR", t: "SAR" }, { v: "JPY", t: "JPY" }]} />
+            <Segmented label="Currency" value={currency} onChange={setCurrency} options={[{ v: "INR", t: "INR" }, { v: "USD", t: "USD" }, { v: "EUR", t: "EUR" }, { v: "SAR", t: "SAR" }, { v: "JPY", t: "JPY" }]} />
           </div>
-          {currency !== "USD" && <p className="-mt-3 text-[14px] text-ink-2">{currency} prices are approximate, for reference. You’re billed in USD.</p>}
+          {currency !== "INR" && <p className="-mt-3 text-[14px] text-ink-2">Prices are set in INR. {currency} amounts are approximate conversions, for reference.</p>}
         </div>
 
         <div className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.2fr_1fr]">
@@ -132,6 +132,9 @@ export function Pricing() {
 
         <p className="sticker-sm mt-12 max-w-[46rem] rounded-2xl bg-mint p-5 text-[15px] leading-6">
           <span className="font-bold">Over your scoring limit, leads keep coming.</span> We still save and email every submission. Only AI scoring pauses, and we warn you at 80% and 100% of the quota.
+        </p>
+        <p className="sticker-sm mt-6 max-w-[46rem] rounded-2xl bg-white p-5 text-[15px] leading-6">
+          <span className="font-bold">What are scoring criteria?</span> Per form, you write in plain words what a good lead looks like, for example “budget over ₹50,000, based in India, wants a website”. Paid plans score every submission against your words. Free forms use our built-in rules: a real person with a clear need is warm, a vague one is cold, and bots and ads are spam.
         </p>
       </div>
     </section>

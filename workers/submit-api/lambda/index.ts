@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, flushReports, initReporting, leadEmail, reportError, scoreLead, sendMail, type PlanId } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, flushReports, initReporting, leadEmail, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
 import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -36,9 +36,11 @@ async function processLead(submissionId: string, notify: boolean) {
   const labelOf = new Map(fieldsFromSettings(r.settings as never).map((d) => [d.name, d.label]));
   const entries = Object.entries(r.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
 
+  // Paused forms skip scoring entirely: no AI call, and nothing counted against the monthly allowance.
+  const paused = scoringPausedFromSettings(r.settings);
   const month = new Date().toISOString().slice(0, 8) + "01";
   const limit = PLANS[r.plan]?.limits.aiScores ?? 0;
-  const used = (await q<{ n: number }>("insert into usage_counters (workspace_id, month, ai_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set ai_scores = usage_counters.ai_scores + 1 returning ai_scores as n", [r.workspace_id, month]))[0]?.n ?? 1;
+  const used = paused ? Infinity : (await q<{ n: number }>("insert into usage_counters (workspace_id, month, ai_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set ai_scores = usage_counters.ai_scores + 1 returning ai_scores as n", [r.workspace_id, month]))[0]?.n ?? 1;
   if (used <= limit) {
     const sc = await scoreLead({ apiKey: process.env.GROQ_API_KEY, formName: r.name, criteria: PLANS[r.plan].customCriteria ? r.criteria : "", entries });
     if (sc) {
@@ -47,7 +49,7 @@ async function processLead(submissionId: string, notify: boolean) {
     }
   }
   if (!notify || r.label === "spam") return;
-  await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason }));
+  await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
 }
 
 const ports: Ports = {

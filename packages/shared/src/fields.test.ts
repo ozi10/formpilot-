@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOLD_PRESETS, DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, themeCss, WALL_KINDS, type FormField } from "./fields";
+import { scoringPausedFromSettings, BOLD_PRESETS, DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, themeCss, WALL_KINDS, type FormField } from "./fields";
 
 const ok = (i: unknown) => { const r = sanitizeFields(i); if (!r.ok) throw new Error(r.error); return r.fields; };
 
@@ -188,5 +188,12 @@ describe("wallpaper and glass", () => {
       const t = sanitizeDesign({ theme: { wall: p.wall, accent: p.accent, font: p.font, bold: p.bold } }).theme;
       expect(t).toMatchObject({ wall: p.wall, accent: p.accent, font: "chunky", bold: true });
     }
+  });
+});
+
+describe("scoringPausedFromSettings", () => {
+  it("is true only when the flag is exactly true, so a bad value never silently stops scoring", () => {
+    expect(scoringPausedFromSettings({ scoringPaused: true })).toBe(true);
+    for (const v of [null, undefined, {}, { scoringPaused: false }, { scoringPaused: "true" }, { scoringPaused: 1 }, "x"]) expect(scoringPausedFromSettings(v)).toBe(false);
   });
 });

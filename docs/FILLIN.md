@@ -40,7 +40,7 @@ Optional: delay the email a few seconds to include the score; send without a sco
 | Dashboard | Next.js | Vercel or Cloudflare Pages (open decision) |
 | AI scoring | Claude Haiku 5.5 (`claude-haiku-5-5`) | Set effort to **low**. Jev (TypeSafe AI) to be A/B tested later |
 | Email | Resend | Verified domain, SPF/DKIM/DMARC, bounce/complaint webhooks |
-| Payments | Stripe (USD) | Subscriptions, monthly + yearly |
+| Payments | Not connected yet (Razorpay, Stripe or Paddle to be chosen) | Subscriptions, monthly + yearly |
 | Chat alerts | Slack incoming webhooks | Phase 5 |
 | Monitoring | Sentry + uptime checks | |
 | Captcha | Cloudflare Turnstile | |
@@ -120,8 +120,8 @@ Competitor reference (Web3Forms): Free 250 subs/mo; paid plans from about $5/mo.
 
 | | Free | Pro | Business |
 |---|---|---|---|
-| Price | $0 | $9/mo | $19/mo |
-| USD equivalent | $0 | ~$9 | ~$19 |
+| Price (INR) | ₹0 | ₹399/mo | ₹1,499/mo |
+| Approx. USD | $0 | ~$5 | ~$17 |
 | Forms | Unlimited | Unlimited | Unlimited |
 | Submissions/mo | Unlimited | Unlimited | Unlimited |
 | AI-scored leads/mo | 50 | 2,000 | 10,000 |
@@ -132,7 +132,7 @@ Competitor reference (Web3Forms): Free 250 subs/mo; paid plans from about $5/mo.
 | Extras | Spam filter, hosted link, conditional logic | Custom domain, webhooks, Sheets | Team seats, priority support, data retention |
 | History | 30 days | 1 year | Unlimited |
 
-Yearly billing: 2 months free. Prices are in USD.
+Yearly billing: 2 months free. Prices are set in INR. The website shows approximate USD, EUR, SAR and JPY equivalents for reference (about ₹88 per USD, ₹101 per EUR, 3.75 SAR per USD, ¥150 per USD); update them when rates move.
 
 **Limit behavior (important):**
 - **Never lose a lead.** Over quota, keep storing and emailing; pause **only AI scoring**; show an upgrade banner.

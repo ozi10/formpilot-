@@ -50,6 +50,7 @@ tool(
       destination_email: z.string().email().optional().describe("Changing it requires confirming the new address again"),
       scoring_criteria: z.string().max(2000).optional(),
       disabled: z.boolean().optional().describe("true stops the form accepting submissions"),
+      scoring_paused: z.boolean().optional().describe("true pauses AI scoring for this form: leads are still saved and emailed, just without a label. false resumes it"),
       fields: z.array(z.record(z.string(), z.any())).max(30).optional(),
     },
   },

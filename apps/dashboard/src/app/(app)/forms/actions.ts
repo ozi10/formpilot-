@@ -97,6 +97,17 @@ export async function setDisabled(id: string, disabled: boolean) {
   revalidatePath(`/forms/${id}`); revalidatePath("/forms");
 }
 
+/** Pause or resume AI scoring for one form. Leads keep arriving and emailing either way. */
+export async function setScoringPaused(id: string, paused: boolean) {
+  const ctx = await requireCtx();
+  if (!isUuid(id)) return;
+  await withUser(ctx.userId, async (c) => {
+    const r = await c.query("update forms set settings = coalesce(settings, '{}'::jsonb) || jsonb_build_object('scoringPaused', $2::boolean) where id=$1", [id, paused]);
+    if (r.rowCount) await c.query("insert into audit_logs (workspace_id, actor, action, meta) values ($1,$2,$3,$4)", [ctx.workspaceId, ctx.userId, paused ? "form.scoring_pause" : "form.scoring_resume", JSON.stringify({ form: id })]);
+  });
+  revalidatePath(`/forms/${id}`); revalidatePath("/forms");
+}
+
 export async function regenerateKey(id: string) {
   const ctx = await requireCtx();
   if (!isUuid(id)) return;

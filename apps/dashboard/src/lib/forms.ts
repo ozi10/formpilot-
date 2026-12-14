@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { designFromSettings, fieldsFromSettings, type FormDesign, type FormField } from "@formpilot/shared";
+import { designFromSettings, fieldsFromSettings, scoringPausedFromSettings, type FormDesign, type FormField } from "@formpilot/shared";
 import { withUser } from "./db";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -8,7 +8,7 @@ export const isUuid = (s: string) => UUID.test(s);
 
 export interface FormRow {
   id: string; name: string; access_key: string; destination_email: string; destination_verified: boolean;
-  criteria: string; redirect_url: string | null; disabled: boolean; created_at: Date; fields: FormField[]; design: FormDesign;
+  criteria: string; redirect_url: string | null; disabled: boolean; scoringPaused: boolean; created_at: Date; fields: FormField[]; design: FormDesign;
 }
 export interface FormSummary extends Omit<FormRow, "fields" | "design"> { total: number; this_month: number; last_at: Date | null }
 export interface SubmissionRow {
@@ -18,7 +18,7 @@ export interface SubmissionRow {
 
 export const listForms = (userId: string) =>
   withUser(userId, async (c) => (await c.query<FormSummary>(
-    `select f.id, f.name, f.access_key, f.destination_email, f.destination_verified, f.criteria, f.redirect_url, f.disabled, f.created_at,
+    `select f.id, f.name, f.access_key, f.destination_email, f.destination_verified, f.criteria, f.redirect_url, f.disabled, coalesce(f.settings->>'scoringPaused' = 'true', false) as "scoringPaused", f.created_at,
             count(s.id)::int as total,
             (count(s.id) filter (where s.created_at >= date_trunc('month', now())))::int as this_month,
             max(s.created_at) as last_at
@@ -32,7 +32,7 @@ export const getForm = cache((userId: string, id: string) =>
           `select id, name, access_key, destination_email, destination_verified, criteria, redirect_url, disabled, created_at, settings from forms where id = $1`, [id])).rows[0];
         if (!r) return null;
         const { settings, ...rest } = r;
-        return { ...rest, fields: fieldsFromSettings(settings), design: designFromSettings(settings) } as FormRow;
+        return { ...rest, scoringPaused: scoringPausedFromSettings(settings), fields: fieldsFromSettings(settings), design: designFromSettings(settings) } as FormRow;
       })
     : Promise.resolve(null));
 

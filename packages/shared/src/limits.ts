@@ -3,7 +3,8 @@ export type Metric = "submissions" | "aiScores" | "whatsapp";
 export type Usage = Record<Metric, number>;
 
 export interface Plan {
-  priceUsd: number;
+  /** Monthly price in Indian rupees. Other currencies on the website are approximate conversions of this. */
+  priceInr: number;
   /** null means unlimited. Saving a lead costs almost nothing, so submissions are never capped; AI scoring is the real limit. */
   limits: Record<Metric, number | null>;
   /** Free forms carry a small "Powered by Fillin" link. Paid plans remove it. */
@@ -14,9 +15,9 @@ export interface Plan {
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { priceUsd: 0, limits: { submissions: null, aiScores: 50, whatsapp: 0 }, branding: true, recipients: 1, historyDays: 30, customCriteria: false },
-  pro: { priceUsd: 9, limits: { submissions: null, aiScores: 2000, whatsapp: 200 }, branding: false, recipients: 5, historyDays: 365, customCriteria: true },
-  business: { priceUsd: 19, limits: { submissions: null, aiScores: 10000, whatsapp: 1000 }, branding: false, recipients: 10, historyDays: null, customCriteria: true },
+  free: { priceInr: 0, limits: { submissions: null, aiScores: 50, whatsapp: 0 }, branding: true, recipients: 1, historyDays: 30, customCriteria: false },
+  pro: { priceInr: 399, limits: { submissions: null, aiScores: 2000, whatsapp: 200 }, branding: false, recipients: 5, historyDays: 365, customCriteria: true },
+  business: { priceInr: 1499, limits: { submissions: null, aiScores: 10000, whatsapp: 1000 }, branding: false, recipients: 10, historyDays: null, customCriteria: true },
 };
 
 export type Decision = { allowed: boolean; remaining: number | null; warning: null | "80%" | "100%" }; // remaining: null = unlimited

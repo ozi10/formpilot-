@@ -290,3 +290,6 @@ export function designFromSettings(settings: unknown): FormDesign {
   const names = Array.isArray(raw?.fields) ? (raw!.fields as { name?: string }[]).map((f) => String(f?.name ?? "")) : [];
   return sanitizeDesign(raw?.design, names);
 }
+
+/** A form's owner can pause AI scoring. Leads are still saved and emailed, just without a label, and they don't use the monthly scoring allowance. */
+export const scoringPausedFromSettings = (settings: unknown): boolean => (settings as { scoringPaused?: unknown } | null)?.scoringPaused === true;
