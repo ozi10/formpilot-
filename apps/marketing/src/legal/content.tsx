@@ -2,18 +2,27 @@ import type { ReactNode } from "react";
 import { CONTACT_URL } from "../components/app-url";
 
 export const UPDATED = "14 December 2026";
+export const COMPANY = "Fillinn";
+export const ADDRESS = "Made with love from India";
 
 export interface Doc { title: string; description: string; intro: ReactNode; sections: { id: string; heading: string; body: ReactNode }[] }
 
 const A = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} className="font-semibold underline decoration-2 underline-offset-4">{children}</a>;
 const contact = <A href={CONTACT_URL}>contact form</A>;
+const who = (
+  <ul>
+    <li><strong>Legal name:</strong> {COMPANY}</li>
+    <li><strong>Address:</strong> {ADDRESS}</li>
+    <li><strong>Contact:</strong> our {contact}</li>
+  </ul>
+);
 
 export const PRIVACY: Doc = {
   title: "Privacy Policy",
   description: "What Fillin collects, why, who it is shared with and how to reach us about your data.",
   intro: (
     <>
-      <p>Fillin is a form backend. Our customers build forms, put them on their own sites, and we save each answer, score it with AI and email it to them. That means we handle two kinds of data, and our role is different for each.</p>
+      <p>Fillin is a form backend run by {COMPANY}, based in India (“we”, “us”). Our customers build forms, put them on their own sites, and we save each answer, score it with AI and email it to them. That means we handle two kinds of data, and our role is different for each.</p>
       <ul>
         <li><strong>Your account.</strong> If you sign up to Fillin, we decide how your account data is used. We are the controller of it.</li>
         <li><strong>Answers people submit through a form.</strong> The customer who built the form decides why and how those answers are used. We process them on the customer’s behalf. If you filled in someone’s form and have a question about your answers, ask that business first.</li>
@@ -82,7 +91,7 @@ export const PRIVACY: Doc = {
     ) },
     { id: "keep", heading: "How long we keep it", body: (
       <>
-        <p>Submissions stay until you delete them, delete the form, or ask us to close your account. Where a plan has a history limit, submissions older than that limit are removed. Account details stay for as long as your account exists. Deleted data can remain in our encrypted backups for a short time, until they expire on a rolling basis.</p>
+        <p>Submissions stay until you delete them, delete the form, or delete your account. Where a plan has a history limit, submissions older than that limit are removed. Account details stay for as long as your account exists. Deleted data can remain in our encrypted backups for a short time, until they expire on a rolling basis.</p>
         <p>Short-lived items such as rate-limit counters are cleared automatically on a rolling basis. Early-access signups are kept until we have contacted you or you ask us to remove them.</p>
       </>
     ) },
@@ -90,10 +99,17 @@ export const PRIVACY: Doc = {
       <>
         <ul>
           <li><strong>Form owners</strong> can delete any submission or form in the dashboard, and download submissions as a CSV.</li>
-          <li><strong>To delete your account</strong> and everything in it, or to ask for a copy of your data or a correction, use our {contact}. We act on it within 30 days.</li>
+          <li><strong>To delete your account</strong>, sign in and open <strong>Account</strong> in the dashboard. Deleting it permanently removes your forms, submissions, API tokens and sign-in straight away. It can’t be undone.</li>
+          <li><strong>To ask for a copy of your data, or a correction</strong>, use our {contact}. We act on it within 30 days.</li>
           <li><strong>If you filled in someone’s form</strong> and want your answers corrected or deleted, ask the business that runs the form. If you tell us, we will pass it on to them and help them act on it.</li>
           <li>Depending on where you live, you may also have the right to object to or restrict some uses, and to complain to your local data protection authority.</li>
         </ul>
+      </>
+    ) },
+    { id: "india", heading: "Indian law", body: (
+      <>
+        <p>We are based in India and handle personal data in line with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and the rules made under it.</p>
+        <p>If you are in India, you have the right to know what personal data of yours we process, to have it corrected or completed, to have it erased, to name someone to act for you if you can’t, and to have a complaint dealt with. Use our {contact} for any of these. We acknowledge a complaint and reply within 30 days. If you are not satisfied with our answer, you can complain to the Data Protection Board of India.</p>
       </>
     ) },
     { id: "security", heading: "Security", body: (
@@ -103,6 +119,7 @@ export const PRIVACY: Doc = {
     { id: "changes", heading: "Changes and contact", body: (
       <>
         <p>If we change this policy in a way that matters, we will update the date above and, for account holders, email you. Questions about this policy or your data: use our {contact}.</p>
+        {who}
       </>
     ) },
   ],
@@ -111,7 +128,7 @@ export const PRIVACY: Doc = {
 export const TERMS: Doc = {
   title: "Terms of Service",
   description: "The rules for using Fillin: your account, your forms, acceptable use and our responsibilities.",
-  intro: <p>These terms are the agreement between you and Fillin when you use our website, dashboard, form API and tools. By creating an account or using Fillin, you agree to them. If you use Fillin for a business, you confirm you can agree on its behalf.</p>,
+  intro: <p>These terms are the agreement between you and {COMPANY}, the business in India that runs Fillin (“we”, “us”), when you use our website, dashboard, form API and tools. By creating an account or using Fillin, you agree to them. If you use Fillin for a business, you confirm you can agree on its behalf.</p>,
   sections: [
     { id: "service", heading: "What Fillin does", body: <p>Fillin lets you build forms, collect the answers people send, have AI label each lead as warm, cold or spam, and get an email for each one. We may improve, change or remove features over time. We’re early, so some things listed as “soon” may change or not ship.</p> },
     { id: "account", heading: "Your account", body: (
@@ -154,10 +171,21 @@ export const TERMS: Doc = {
       </>
     ) },
     { id: "available", heading: "Availability and changes", body: <p>We work to keep Fillin running but don’t promise it will always be available or error-free. We may pause the service for maintenance or fixes. Keep your own copy of anything you can’t afford to lose, for example by downloading submissions.</p> },
-    { id: "end", heading: "Ending your account", body: <p>You can stop using Fillin at any time and ask us to delete your account through our {contact}. We may suspend or end your account if you break these terms, if we have to by law, or if we stop offering the service, and where we reasonably can we will give you notice and a chance to download your data first.</p> },
+    { id: "end", heading: "Ending your account", body: <p>You can stop using Fillin at any time. To delete your account, sign in and open Account in the dashboard. That permanently removes your forms, submissions and sign-in straight away. We may suspend or end your account if you break these terms, if we have to by law, or if we stop offering the service, and where we reasonably can we will give you notice and a chance to download your data first.</p> },
     { id: "warranty", heading: "No warranties", body: <p>Fillin is provided “as is” and “as available”. To the fullest extent the law allows, we do not give any warranty, express or implied, including that it will fit your purpose or be free of faults.</p> },
     { id: "liability", heading: "Limit of liability", body: <p>To the fullest extent the law allows, Fillin is not liable for lost profits, lost leads, lost business or any indirect or consequential loss. Our total liability for any claim connected with the service is limited to the amount you paid us in the 12 months before the claim, or if you have paid nothing, to a nominal amount. Nothing in these terms limits liability that can’t be limited by law.</p> },
     { id: "privacy", heading: "Privacy", body: <p>How we handle personal data is explained in our <A href="/privacy">Privacy Policy</A>, which forms part of these terms.</p> },
-    { id: "changes", heading: "Changes and contact", body: <p>We may update these terms. If a change matters, we will update the date above and email account holders before it takes effect. If you keep using Fillin afterwards, you accept the new terms. Questions: use our {contact}.</p> },
+    { id: "law", heading: "Governing law and disputes", body: (
+      <>
+        <p>These terms are governed by the laws of India. If we have a disagreement, please tell us first through our {contact}, and we will both try in good faith to settle it within 30 days. If that doesn’t work, the courts of India have jurisdiction.</p>
+        <p>If any part of these terms can’t be enforced, the rest still applies.</p>
+      </>
+    ) },
+    { id: "changes", heading: "Changes and contact", body: (
+      <>
+        <p>We may update these terms. If a change matters, we will update the date above and email account holders before it takes effect. If you keep using Fillin afterwards, you accept the new terms. Questions: use our {contact}.</p>
+        {who}
+      </>
+    ) },
   ],
 };

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, FileText, KeyRound } from "lucide-react";
+import { ExternalLink, FileText, KeyRound, UserRound } from "lucide-react";
 
 const item = "flex h-10 items-center gap-2.5 rounded-xl border-2 px-3 text-[14px] font-semibold transition-colors duration-150";
 
@@ -10,6 +10,7 @@ export function SideNav({ site }: { site: string }) {
   const links = [
     { href: "/forms", label: "Forms", Icon: FileText, on: path.startsWith("/forms") },
     { href: "/settings", label: "API access", Icon: KeyRound, on: path.startsWith("/settings") },
+    { href: "/account", label: "Account", Icon: UserRound, on: path.startsWith("/account") },
   ];
   return (
     <nav aria-label="Main" className="hidden space-y-1.5 md:block">

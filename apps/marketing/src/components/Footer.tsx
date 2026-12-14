@@ -30,7 +30,7 @@ export function Footer() {
             <a href={CONTACT_URL} className={link}>Contact us</a>
             <a href={FEEDBACK_URL} className={link}>Give feedback</a>
             <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className={link}>Cookie settings</button>
-            <span>© 2026 Fillin</span>
+            <span>© 2026 Fillinn · Made with love from India</span>
           </nav>
         </div>
       </div>

@@ -53,7 +53,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
             <a href="/terms" className={link}>Terms</a>
             <a href={CONTACT_URL} className={link}>Contact us</a>
             <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className={link}>Cookie settings</button>
-            <span>© 2026 Fillin</span>
+            <span>© 2026 Fillinn · Made with love from India</span>
           </nav>
         </div>
       </footer>
