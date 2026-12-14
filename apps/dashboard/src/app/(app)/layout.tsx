@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SideNav } from "@/components/SideNav";
+import { MobileNav, SideNav } from "@/components/SideNav";
 import { Logo } from "@/components/Logo";
 import { SignOut } from "@/components/SignOut";
 import { CookieSettingsButton } from "@/components/CookieBanner";
@@ -23,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SignOut />
         </div>
       </aside>
+      <MobileNav site={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:5173"} />
       <main className="min-w-0 px-5 py-8 md:px-12 md:py-12"><div className="mx-auto max-w-[1040px]">{!ctx.emailVerified && <VerifyEmailBanner email={ctx.email} />}{children}</div></main>
     </div>
   );

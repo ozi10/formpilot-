@@ -26,3 +26,23 @@ export function SideNav({ site }: { site: string }) {
     </nav>
   );
 }
+
+/** The same links as a row under the header on phones, where the sidebar is hidden. Scrolls sideways if it ever runs out of room. */
+export function MobileNav({ site }: { site: string }) {
+  const path = usePathname();
+  const links = [
+    { href: "/forms", label: "Forms", on: path.startsWith("/forms") },
+    { href: "/settings", label: "API access", on: path.startsWith("/settings") },
+    { href: "/account", label: "Account", on: path.startsWith("/account") },
+  ];
+  const pill = "inline-flex h-10 shrink-0 items-center rounded-full border-2 px-4 text-[14px] font-semibold";
+  return (
+    <nav aria-label="Main" className="flex gap-2 overflow-x-auto border-b-2 border-ink bg-paper px-4 py-2.5 md:hidden">
+      {links.map(({ href, label, on }) => (
+        <Link key={href} href={href} aria-current={on ? "page" : undefined}
+          className={`${pill} ${on ? "border-ink bg-sun shadow-[2px_2px_0_var(--color-ink)]" : "border-transparent text-ink-2"}`}>{label}</Link>
+      ))}
+      <a href={site} className={`${pill} border-transparent text-ink-2`}>Website</a>
+    </nav>
+  );
+}
