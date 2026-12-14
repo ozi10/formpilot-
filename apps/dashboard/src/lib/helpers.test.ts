@@ -53,3 +53,13 @@ describe("snippets", () => {
     expect(f).toContain("KEY1234567890123456");
   });
 });
+
+import { describeAgent } from "./agent";
+describe("describeAgent", () => {
+  it("names the browser and system, and survives a missing header", () => {
+    expect(describeAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36")).toBe("Chrome on macOS");
+    expect(describeAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")).toBe("Safari on iOS");
+    expect(describeAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36 Edg/130.0")).toBe("Edge on Windows");
+    expect(describeAgent(null)).toBe("Unknown device");
+  });
+});

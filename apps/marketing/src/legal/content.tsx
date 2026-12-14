@@ -38,6 +38,7 @@ export const PRIVACY: Doc = {
           <li>A password, stored only as a salted hash. If you use Google sign-in we get your Google name, email address and profile picture and never your Google password.</li>
           <li>The forms you build, their settings, your scoring criteria, the address notifications go to, and your plan.</li>
           <li>Records of account actions, such as creating or deleting a form, and monthly usage counts.</li>
+          <li>Each sign-in session: the time, your browser and system, and your IP address. We use this to keep your account secure, and show it on your Account page so you can recognise your devices and sign out any you don’t.</li>
         </ul>
         <h3>When someone submits a form</h3>
         <ul>
@@ -98,7 +99,7 @@ export const PRIVACY: Doc = {
     { id: "rights", heading: "Your choices and rights", body: (
       <>
         <ul>
-          <li><strong>Form owners</strong> can delete any submission or form in the dashboard, and download submissions as a CSV.</li>
+          <li><strong>Form owners</strong> can delete any submission or form in the dashboard, download submissions as a CSV, and download everything we hold about their account as one file under <strong>Account</strong>, then <strong>Your data</strong>.</li>
           <li><strong>To delete your account</strong>, sign in and open <strong>Account</strong> in the dashboard. Deleting it permanently removes your forms, submissions, API tokens and sign-in straight away. It can’t be undone.</li>
           <li><strong>To ask for a copy of your data, or a correction</strong>, use our {contact}. We act on it within 30 days.</li>
           <li><strong>If you filled in someone’s form</strong> and want your answers corrected or deleted, ask the business that runs the form. If you tell us, we will pass it on to them and help them act on it.</li>
