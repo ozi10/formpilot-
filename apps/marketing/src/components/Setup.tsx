@@ -55,7 +55,7 @@ function Triage() {
           <dl className="grid grid-cols-[76px_1fr] gap-x-4 gap-y-2 border-b-2 border-ink/10 px-6 py-5 text-[14px]">
             <dt className="text-ink-3">From</dt><dd>Fillin &lt;notifications@fillinn.in&gt;</dd>
             <dt className="text-ink-3">Reply-To</dt><dd>jordan@ellisdesign.co</dd>
-            <dt className="text-ink-3">Subject</dt><dd className="font-semibold"><span className="text-warm">[WARM]</span> New lead from Jordan</dd>
+            <dt className="text-ink-3">Subject</dt><dd className="font-semibold"><span className="text-warm-ink">[WARM]</span> New lead from Jordan</dd>
           </dl>
           <div className="px-6 py-6">
             <div className="flex items-baseline justify-between"><span className="text-[13px] text-ink-3">Score</span><span className="font-chonk text-[40px] leading-none text-warm tnum">91</span></div>

@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="hidden px-2 pb-2 md:block">
             <p className="truncate text-[13px] font-medium">{ctx.name}</p>
             <p className="truncate text-[13px] text-ink-3" title={ctx.email}>{ctx.email}</p>
-            <p className="mt-2 inline-block rounded-md border-2 border-ink bg-mint px-1.5 text-[11px] font-bold uppercase tracking-[0.06em]">{ctx.plan} plan</p>
+            <p className="mt-1 text-[12px] capitalize text-ink-3">{ctx.plan} plan</p>
           </div>
           <div className="hidden md:block"><CookieSettingsButton /></div>
           <SignOut />

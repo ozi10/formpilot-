@@ -37,7 +37,7 @@ export default async function FormPage({ params, searchParams }: Props) {
     <div>
       <div className="mb-2 text-[13px] text-ink-3"><Link href="/forms" className="[@media(hover:hover)]:hover:text-ink">Forms</Link><span aria-hidden="true" className="mx-1.5">/</span></div>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-[28px] leading-[1.15] tracking-[-0.02em]">{form.name}</h1>
+        <h1 className="title-user text-[32px]">{form.name}</h1>
         {form.disabled && <span className="rounded-md bg-raised px-2 py-0.5 text-[13px] text-ink-3">Disabled</span>}
       </div>
 

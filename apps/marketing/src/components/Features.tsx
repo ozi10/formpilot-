@@ -80,12 +80,12 @@ function AgentPanel() {
 }
 
 function Row({ panel, kicker, kickerTone, title, body, cta, href, flip }: { panel: React.ReactNode; kicker: string; kickerTone: Tone; title: string; body: string; cta: string; href: string; flip?: boolean }) {
-  const kick: Record<Tone, string> = { warm: "bg-warm text-ink", sun: "bg-sun", ink: "bg-ink text-white", pink: "bg-pink text-ink", cold: "bg-cold text-white", mint: "bg-mint", white: "bg-white" };
+  const dot: Record<Tone, string> = { warm: "bg-warm", sun: "bg-sun", ink: "bg-ink", pink: "bg-pink", cold: "bg-cold", mint: "bg-mint", white: "bg-white" };
   return (
     <div className={`grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 [&>*]:min-w-0 ${flip ? "lg:[&>*:first-child]:order-2" : ""}`}>
       <div>{panel}</div>
       <div>
-        <span className={`sticker-sm inline-block -rotate-2 rounded-lg px-3 py-1 text-[13px] font-bold uppercase tracking-[0.06em] ${kick[kickerTone]}`}>{kicker}</span>
+        <span className="inline-flex items-center gap-2.5 text-[15px] font-semibold"><span aria-hidden="true" className={`size-4 rounded-full border-2 border-ink ${dot[kickerTone]}`} />{kicker}</span>
         <h3 className="mt-5 text-[34px] font-bold leading-[1.08] tracking-[-0.02em]">{title}</h3>
         <p className="mt-4 text-[18px] text-ink-2">{body}</p>
         <div className="mt-7"><Pill href={href} tone="ink" arrow>{cta}</Pill></div>

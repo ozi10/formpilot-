@@ -22,8 +22,12 @@
 
   /* The loud part. Each colour has a job: warm, cold and spam are the product's labels. */
   --color-warm: #ff5b14;
-  --color-cold: #2f6bff;
+  --color-cold: #2a60ee;
   --color-spam: #a9a397;
+  /* Darker shades of the label colours, for small stamp text that must reach 4.5:1 on white. */
+  --color-warm-ink: #b93a04;
+  --color-cold-ink: #1f4fd8;
+  --color-spam-ink: #6b665c;
   --color-sun: #ffd23f;
   --color-pink: #ff4fa3;
   --color-mint: #2fd598;
@@ -93,12 +97,9 @@ p { text-wrap: pretty; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 640ms var(--ease-out) both; }
 
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-8px) rotate(var(--r, 0deg)); } }
-.bob { animation: bob 5s ease-in-out infinite; }
-
 details summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .press, .bob { animation: none !important; }
+  .marquee, .press { animation: none !important; }
   .land, .rise { animation: none !important; opacity: 1; }
 }

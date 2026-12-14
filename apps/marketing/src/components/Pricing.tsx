@@ -107,7 +107,7 @@ export function Pricing() {
           {currency !== "USD" && <p className="-mt-3 text-[14px] text-ink-2">{currency} prices are approximate, for reference. You’re billed in USD.</p>}
         </div>
 
-        <div className="mt-16 grid gap-8 lg:grid-cols-3">
+        <div className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.2fr_1fr]">
           {(["free", "pro", "business"] as PlanId[]).map((id) => {
             const featured = id === "pro";
             return (
@@ -123,7 +123,7 @@ export function Pricing() {
                   ))}
                 </dl>
                 <ul className={`mt-5 space-y-2.5 pt-1 text-[14px] ${featured ? "text-ink/85" : "text-ink-2"}`}>
-                  {extras[id].map((e) => <li key={e} className="grid grid-cols-[16px_1fr] gap-2.5"><Check size={16} strokeWidth={2.5} className="mt-[3px]" />{e}</li>)}
+                  {extras[id].map((e) => <li key={e} className="grid grid-cols-[16px_1fr] gap-2.5"><Check size={16} strokeWidth={2.5} className="mt-1" />{e}</li>)}
                 </ul>
               </div>
             );

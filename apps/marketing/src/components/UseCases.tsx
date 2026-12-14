@@ -17,7 +17,7 @@ export function UseCases() {
       <div className="mx-auto max-w-[1180px] px-6 py-28">
         <h2 className="chonk text-[clamp(52px,8.5vw,124px)]">Made for whatever<br /><span className="text-cold">you collect</span></h2>
         <p className="mt-6 max-w-[36rem] text-[18px] text-ink-2">Start from scratch or pick a template. Every one is a starting point you can change question by question.</p>
-        <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           {groups.map((g) => (
             <div key={g.name} className="sticker overflow-hidden rounded-2xl bg-white">
               <h3 className={`border-b-[2.5px] border-ink px-5 py-3 font-chonk text-[26px] uppercase ${g.tone}`}>{g.name}</h3>

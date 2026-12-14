@@ -16,9 +16,11 @@
   --color-line: rgb(23 21 15 / 0.12);
   /* Bright fills for labels and actions; warm-deep is the readable orange for text. */
   --color-warm: #ff5b14;
-  --color-warm-deep: #c43d06;
+  --color-warm-deep: #b93a04;
   --color-warm-soft: #ffe1cf;
-  --color-cold: #2f6bff;
+  --color-cold: #2a60ee;
+  --color-cold-ink: #1f4fd8;
+  --color-spam-ink: #6b665c;
   --color-spam: #8b867b;
   --color-ok: #0d7a52;
   --color-sun: #ffd23f;
@@ -35,6 +37,8 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
 h1, h2, h3 { text-wrap: balance; font-weight: 600; }
 /* Page titles use the display face, the same one as the website. */
 h1, .display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 0.95 !important; }
+/* Names people typed are shown as typed, in the display face. Only our own titles are uppercase. */
+h1.title-user { text-transform: none; line-height: 1.05 !important; overflow-wrap: anywhere; letter-spacing: -0.005em; }
 p { text-wrap: pretty; }
 .tnum { font-variant-numeric: tabular-nums; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); }

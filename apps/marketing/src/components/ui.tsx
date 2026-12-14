@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 
 export type Label = "warm" | "cold" | "spam";
-const STAMP: Record<Label, string> = { warm: "text-warm", cold: "text-cold", spam: "text-spam" };
+const STAMP: Record<Label, string> = { warm: "text-warm-ink", cold: "text-cold-ink", spam: "text-spam-ink" };
 
 export function Stamp({ label, className = "" }: { label: Label; className?: string }) {
   return <span className={`stamp ${STAMP[label]} ${className}`}>{label}</span>;

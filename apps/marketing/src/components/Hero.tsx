@@ -21,11 +21,6 @@ function LeadCard({ lead, className = "" }: { lead: (typeof LEADS)[number]; clas
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      {/* Loud colour sits in small shapes around the edges, never behind the text. */}
-      <span aria-hidden="true" className="bob absolute -left-10 top-[58%] hidden size-28 rounded-full border-[2.5px] border-ink bg-pink lg:block" style={{ "--r": "0deg" } as React.CSSProperties} />
-      <span aria-hidden="true" className="bob absolute right-[4%] top-[62%] hidden size-20 rotate-12 rounded-2xl border-[2.5px] border-ink bg-mint lg:block" style={{ "--r": "12deg", animationDelay: "1.2s" } as React.CSSProperties} />
-      <span aria-hidden="true" className="bob absolute right-[30%] top-6 hidden size-10 rounded-full border-[2.5px] border-ink bg-cold lg:block" style={{ animationDelay: "2s" }} />
-
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-12 pt-10 lg:grid-cols-[1fr_340px] lg:pt-16">
         <h1 className="chonk rise text-[clamp(84px,15vw,220px)]">
           Who’s<br /><span className="text-warm">warm</span><span className="text-pink">?</span>

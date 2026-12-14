@@ -23,7 +23,7 @@ export function Connect() {
     <section id="connect" className="border-t-[2.5px] border-ink bg-cold text-white">
       <div className="mx-auto max-w-[1180px] px-6 py-28">
         <h2 className="chonk text-[clamp(52px,8.5vw,124px)]">Let your AI<br /><span className="text-sun">run your forms</span></h2>
-        <p className="mt-6 max-w-[40rem] text-[19px] text-white/85">Fillin ships an MCP server and a plain REST API. Ask Claude or Cursor to build a form, hand you the link, then tell you which leads are worth a reply.</p>
+        <p className="mt-6 max-w-[40rem] text-[19px] text-white">Fillin ships an MCP server and a plain REST API. Ask Claude or Cursor to build a form, hand you the link, then tell you which leads are worth a reply.</p>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
           <div className="sticker rounded-2xl bg-white p-6 text-ink">
@@ -66,7 +66,7 @@ export function Connect() {
         <div className="mt-12 flex flex-wrap items-center gap-5">
           <Pill href={SIGNUP_URL} tone="sun" arrow>Get an API token</Pill>
           <CopyPrompt />
-          <p className="text-[15px] text-white/85">Prefer plain code? <span className="font-mono text-[14px] text-white">POST /submit</span> works from anywhere.</p>
+          <p className="text-[15px] text-white">Prefer plain code? <span className="font-mono text-[14px] text-white">POST /submit</span> works from anywhere.</p>
         </div>
       </div>
     </section>
@@ -84,9 +84,9 @@ export function Channels() {
       <div className="mx-auto max-w-[1180px] px-6">
         <h2 className="chonk text-center text-[clamp(52px,8.5vw,124px)]">Leads come<br /><span className="text-grape">from anywhere</span></h2>
         <p className="mx-auto mt-6 max-w-[34rem] text-center text-[18px] text-ink-2">Same form, same inbox, same AI read. However people find you.</p>
-        <div className="mt-16 grid gap-8 md:grid-cols-3">
+        <div className="mt-16 grid gap-8 md:grid-cols-[1fr_1.4fr_1fr]">
           {items.map(({ icon: Icon, t, d, r, bg, sub, qr }) => (
-            <div key={t} className={`sticker bob relative rounded-2xl p-7 ${bg}`} style={{ "--r": r, transform: `rotate(${r})` } as React.CSSProperties}>
+            <div key={t} className={`sticker relative rounded-2xl p-7 ${bg}`} style={{ transform: `rotate(${r})` }}>
               <Icon size={30} strokeWidth={2.25} />
               <h3 className="mt-4 font-chonk text-[30px] uppercase leading-none">{t}</h3>
               <p className={`mt-3 ${sub}`}>{d}</p>
