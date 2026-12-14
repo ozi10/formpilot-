@@ -1,4 +1,4 @@
-import { PLANS, accessKeySchema, themeCss, type FormField } from "@formpilot/shared";
+import { PLANS, accessKeySchema, reportError, themeCss, type FormField } from "@formpilot/shared";
 import type { FormRecord } from "./handler";
 import * as r from "./respond";
 import { EMBED_JS } from "./embed-js";
@@ -23,6 +23,7 @@ export async function handleFormConfig(req: Request, deps: { findForm(key: strin
     });
   } catch (err) {
     console.error("form config failed", err instanceof Error ? err.name : "unknown");
+    reportError("form-config", err);
     return r.serverError();
   }
 }

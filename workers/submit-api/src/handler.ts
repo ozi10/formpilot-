@@ -1,4 +1,4 @@
-import { MAX_BODY_BYTES, isSafeRedirect, parseSubmission, type FormDesign, type FormField, type PlanId } from "@formpilot/shared";
+import { MAX_BODY_BYTES, isSafeRedirect, parseSubmission, reportError, type FormDesign, type FormField, type PlanId } from "@formpilot/shared";
 import * as r from "./respond";
 import { fieldsHash, readCapped } from "./spam";
 
@@ -39,6 +39,7 @@ export async function handleSubmit(req: Request, deps: Deps): Promise<Response> 
     return await run(req, deps);
   } catch (err) {
     console.error("submit failed", err instanceof Error ? err.name : "unknown");
+    reportError("submit", err);
     return r.serverError();
   }
 }
@@ -107,8 +108,8 @@ async function run(req: Request, deps: Deps): Promise<Response> {
   // Save first. Everything after this is best effort: the lead is already safe.
   const { id } = await deps.saveSubmission({ formId: form.id, workspaceId: form.workspaceId, fields: sub.fields, fieldsHash: hash, status: "received", ipHash });
 
-  try { await deps.incrementUsage(form.workspaceId, "submissions"); } catch { console.error("usage increment failed"); }
-  try { await deps.enqueue({ submissionId: id, formId: form.id, notify: form.destinationVerified }); } catch { console.error("enqueue failed"); }
+  try { await deps.incrementUsage(form.workspaceId, "submissions"); } catch (e) { console.error("usage increment failed"); reportError("usage-increment", e); }
+  try { await deps.enqueue({ submissionId: id, formId: form.id, notify: form.destinationVerified }); } catch (e) { reportError("enqueue", e); console.error("enqueue failed"); }
 
   return respond();
 }

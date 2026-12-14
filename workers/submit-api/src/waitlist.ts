@@ -1,4 +1,4 @@
-import { emailSchema, waitlistPlanSchema } from "@formpilot/shared";
+import { emailSchema, reportError, waitlistPlanSchema } from "@formpilot/shared";
 import * as r from "./respond";
 import { readCapped } from "./spam";
 
@@ -38,6 +38,7 @@ export async function handleWaitlist(req: Request, deps: WaitlistDeps): Promise<
     return r.success();
   } catch (err) {
     console.error("waitlist failed", err instanceof Error ? err.name : "unknown");
+    reportError("waitlist", err);
     return r.serverError();
   }
 }

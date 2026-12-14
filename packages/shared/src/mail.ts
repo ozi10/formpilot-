@@ -1,3 +1,4 @@
+import { reportError } from "./report";
 /** Email building and sending, shared by the dashboard (verification) and the submit API (lead alerts). */
 
 const enc = new TextEncoder();
@@ -78,10 +79,10 @@ export async function sendMail(apiKey: string | undefined, from: string | undefi
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, ...(mail.replyTo ? { reply_to: mail.replyTo } : {}) }),
     });
-    if (!res.ok) console.error("mail failed", res.status, (await res.text()).slice(0, 200));
+    if (!res.ok) { console.error("mail failed", res.status, (await res.text()).slice(0, 200)); reportError("mail", new Error(`mail request failed ${res.status}`)); }
     return res.ok;
   } catch (e) {
-    console.error("mail error", String(e));
+    console.error("mail error", String(e)); reportError("mail", e);
     return false;
   }
 }

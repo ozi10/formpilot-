@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, leadEmail, scoreLead, sendMail, type PlanId } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, flushReports, initReporting, leadEmail, reportError, scoreLead, sendMail, type PlanId } from "@formpilot/shared";
 import { embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -20,6 +20,7 @@ interface UrlEvent {
   requestContext: { http: { method: string; sourceIp: string } };
 }
 
+initReporting({ dsn: process.env.SENTRY_DSN, environment: "production", release: process.env.AWS_LAMBDA_FUNCTION_VERSION });
 const sql = neon(process.env.DATABASE_URL ?? "");
 const q: Query = <T>(text: string, params: unknown[] = []) => sql.query(text, params) as Promise<T[]>;
 
@@ -101,7 +102,11 @@ function depsWithCache() {
 const cachedDeps = depsWithCache();
 
 export const handler = async (event: UrlEvent | { job: { submissionId: string; notify: boolean } }) => {
-  if ("job" in event) { await processLead(event.job.submissionId, event.job.notify); return; }
+  if ("job" in event) {
+    try { await processLead(event.job.submissionId, event.job.notify); } catch (e) { reportError("lead-job", e); }
+    await flushReports();
+    return;
+  }
   const { method, sourceIp } = event.requestContext.http;
   const url = new URL(`https://${event.headers.host ?? "localhost"}${event.rawPath}${event.rawQueryString ? `?${event.rawQueryString}` : ""}`);
   const headers = new Headers(event.headers);
@@ -118,6 +123,7 @@ export const handler = async (event: UrlEvent | { job: { submissionId: string; n
     : p === "/waitlist" ? await handleWaitlist(request, makeWaitlistDeps(q, ports))
     : notFound();
 
+  await flushReports(); // the function freezes after responding, so send pending reports first
   const out: Record<string, string> = {};
   response.headers.forEach((v, k) => { out[k] = v; });
   return { statusCode: response.status, headers: out, body: Buffer.from(await response.arrayBuffer()).toString("base64"), isBase64Encoded: true };

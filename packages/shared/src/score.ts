@@ -1,3 +1,4 @@
+import { reportError } from "./report";
 /** AI lead scoring through Groq's OpenAI-compatible API. Returns null on any failure so a lead is never lost. */
 export interface Score { label: "warm" | "cold" | "spam"; score: number; reason: string }
 
@@ -29,14 +30,14 @@ export async function scoreLead(
         response_format: { type: "json_object" },
       }),
     });
-    if (!res.ok) { console.error("score failed", res.status, (await res.text()).slice(0, 200)); return null; }
+    if (!res.ok) { console.error("score failed", res.status, (await res.text()).slice(0, 200)); reportError("score", new Error(`score request failed ${res.status}`)); return null; }
     const text = ((await res.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content ?? "";
     const j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as Record<string, unknown>;
     const score = Math.round(Number(j.score));
     if (!["warm", "cold", "spam"].includes(String(j.label)) || !Number.isFinite(score)) return null;
     return { label: j.label as Score["label"], score: Math.min(100, Math.max(0, score)), reason: String(j.reason ?? "").replace(/\s+/g, " ").trim().slice(0, 240) };
   } catch (e) {
-    console.error("score error", String(e));
+    console.error("score error", String(e)); reportError("score", e);
     return null;
   }
 }

@@ -5,3 +5,4 @@ export * from "./templates";
 export * from "./mail";
 export * from "./score";
 export * from "./agent-prompt";
+export * from "./report";
