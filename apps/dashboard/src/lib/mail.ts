@@ -1,9 +1,26 @@
 import "server-only";
-import { fieldsFromSettings, leadEmail, sendMail, signToken, verificationEmail } from "@formpilot/shared";
+import { fieldsFromSettings, leadEmail, mailLimitUntil, sendMailResult, signToken, verificationEmail, type Mail } from "@formpilot/shared";
 import { pool } from "./db";
 
 export const authSecret = () => process.env.BETTER_AUTH_SECRET ?? "";
 const HELD_LIMIT = 20;
+
+/** Sends one email from the dashboard. If the provider refuses because our sending quota is used up, remembers it so the app can tell people why mail is late. */
+export async function sendAppMail(mail: Mail): Promise<boolean> {
+  const r = await sendMailResult(process.env.RESEND_API_KEY, process.env.MAIL_FROM, mail);
+  if (r.limit) {
+    await pool.query("insert into service_status (key, active_until, detail) values ('mail_limit', $1, $2) on conflict (key) do update set active_until = excluded.active_until, detail = excluded.detail, updated_at = now()", [mailLimitUntil(r.limit).toISOString(), r.limit]).catch(() => {});
+  }
+  return r.ok;
+}
+
+/** The active email-limit flag, or null. Any failure reads as "no limit" so a broken lookup never hides the app. */
+export async function activeMailLimit(): Promise<{ until: string; kind: string } | null> {
+  try {
+    const r = await pool.query<{ until: Date; detail: string | null }>("select active_until as until, detail from service_status where key = 'mail_limit' and active_until > now()");
+    return r.rows[0] ? { until: r.rows[0].until.toISOString(), kind: r.rows[0].detail ?? "daily" } : null;
+  } catch { return null; }
+}
 
 /**
  * Marks the form's address confirmed and emails the leads that arrived before that, oldest first.
@@ -19,7 +36,7 @@ export async function confirmDestination(formId: string, email: string): Promise
   const labelOf = new Map(fieldsFromSettings(form.settings as never).map((d) => [d.name, d.label]));
   for (const h of held.rows) {
     const entries = Object.entries(h.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
-    await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: form.name, to: email, entries, label: h.label, score: h.score, reason: h.reason, note: "Received before you confirmed this address." }));
+    await sendAppMail(leadEmail({ formName: form.name, to: email, entries, label: h.label, score: h.score, reason: h.reason, note: "Received before you confirmed this address." }));
   }
   // The address is now proven for this workspace, so its other forms stop waiting too.
   const siblings = await pool.query<{ id: string }>(
@@ -60,5 +77,5 @@ export async function sendVerification(formId: string, email: string, formName: 
   await pool.query("insert into mail_log (workspace_id, to_email, kind) values ($1, $2, 'verify')", [ws, email.toLowerCase()]);
   const token = await signToken(authSecret(), { f: formId, e: email.toLowerCase() });
   const base = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return (await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, verificationEmail(email, formName, `${base}/verify/${token}`))) ? "sent" : "failed";
+  return (await sendAppMail(verificationEmail(email, formName, `${base}/verify/${token}`))) ? "sent" : "failed";
 }

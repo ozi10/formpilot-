@@ -75,20 +75,37 @@ export function verificationEmail(to: string, formName: string, link: string): M
 }
 
 /** Sends through Resend. Returns false (never throws) so a mail problem can never lose a lead. */
-export async function sendMail(apiKey: string | undefined, from: string | undefined, mail: Mail, fetchImpl: typeof fetch = fetch): Promise<boolean> {
-  if (!apiKey || !from) return false;
+export type MailLimit = "daily" | "monthly";
+export interface MailResult { ok: boolean; /** Set when the provider refused because our sending quota is used up (not for the short per-second limit). */ limit?: MailLimit }
+
+/** When a quota flag should stop showing: a daily limit resets at the next UTC midnight; a monthly one is rechecked every 12 hours, since each new failure renews it. */
+export function mailLimitUntil(limit: MailLimit, now = new Date()): Date {
+  if (limit === "daily") return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  return new Date(now.getTime() + 12 * 3600_000);
+}
+
+export async function sendMailResult(apiKey: string | undefined, from: string | undefined, mail: Mail, fetchImpl: typeof fetch = fetch): Promise<MailResult> {
+  if (!apiKey || !from) return { ok: false };
   try {
     const res = await fetchImpl("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, ...(mail.replyTo ? { reply_to: mail.replyTo } : {}) }),
     });
-    if (!res.ok) { console.error("mail failed", res.status, (await res.text()).slice(0, 200)); reportError("mail", new Error(`mail request failed ${res.status}`)); }
-    return res.ok;
+    if (res.ok) return { ok: true };
+    const body = (await res.text()).slice(0, 300);
+    console.error("mail failed", res.status, body.slice(0, 200));
+    const limit: MailLimit | undefined = res.status === 429 ? (/daily_quota_exceeded/.test(body) ? "daily" : /monthly_quota_exceeded/.test(body) ? "monthly" : undefined) : undefined;
+    reportError("mail", new Error(`mail request failed ${res.status}${limit ? ` (${limit} quota)` : ""}`));
+    return { ok: false, limit };
   } catch (e) {
     console.error("mail error", String(e)); reportError("mail", e);
-    return false;
+    return { ok: false };
   }
+}
+
+export async function sendMail(apiKey: string | undefined, from: string | undefined, mail: Mail, fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  return (await sendMailResult(apiKey, from, mail, fetchImpl)).ok;
 }
 
 export function accountVerificationEmail(to: string, link: string): Mail {

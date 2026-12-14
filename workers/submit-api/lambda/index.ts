@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, alertPrefsFromSettings, effectiveAlerts, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, mailLimitUntil, sendMailResult, alertPrefsFromSettings, effectiveAlerts, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
 import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -28,6 +28,13 @@ const q: Query = <T>(text: string, params: unknown[] = []) => sql.query(text, pa
 type Row = { fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null; name: string; criteria: string; destination_email: string; settings: unknown; workspace_id: string; plan: PlanId };
 
 /** Scores the lead (within the plan's monthly allowance), saves the result, then emails the owner if the address is confirmed. */
+/** Remember that Resend refused us for quota, so the dashboard can say why alerts are late. Never lets a failed note break the job. */
+async function noteMailLimit(limit: "daily" | "monthly") {
+  try {
+    await q("insert into service_status (key, active_until, detail) values ('mail_limit', $1, $2) on conflict (key) do update set active_until = excluded.active_until, detail = excluded.detail, updated_at = now()", [mailLimitUntil(limit).toISOString(), limit]);
+  } catch (e) { console.error("could not note mail limit", String(e)); }
+}
+
 async function processLead(submissionId: string, notify: boolean) {
   const r = (await q<Row>(
     "select s.fields, s.label, s.score, s.reason, s.workspace_id, f.name, f.criteria, f.destination_email, f.settings, w.plan from submissions s join forms f on f.id = s.form_id join workspaces w on w.id = s.workspace_id where s.id = $1",
@@ -59,7 +66,8 @@ async function processLead(submissionId: string, notify: boolean) {
   if (!notify || r.label === "spam") return;
   // Owners choose per form whether to be emailed for every lead. The daily summary is a separate switch.
   if (!effectiveAlerts(alertPrefsFromSettings(r.settings), !!PLANS[r.plan]?.dailySummary).instant) return;
-  await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, fixUrl: `${APP_URL}/fix/${submissionId}`, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
+  const sentLead = await sendMailResult(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, fixUrl: `${APP_URL}/fix/${submissionId}`, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
+  if (sentLead.limit) await noteMailLimit(sentLead.limit);
 }
 
 /**
@@ -92,7 +100,8 @@ async function sendDigests() {
       });
     }
     if (!out.length) continue;
-    if (await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, digestEmail({ to: fs[0]!.destination_email, forms: out, dashboardUrl: `${APP_URL}/forms` }))) sent++;
+    const dg = await sendMailResult(process.env.RESEND_API_KEY, process.env.MAIL_FROM, digestEmail({ to: fs[0]!.destination_email, forms: out, dashboardUrl: `${APP_URL}/forms` })));
+    if (dg.ok) sent++; else if (dg.limit) await noteMailLimit(dg.limit);
   }
   console.log("digests sent", sent, "of", groups.size);
 }

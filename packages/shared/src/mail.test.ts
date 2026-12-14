@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { alertPrefsFromSettings, effectiveAlerts } from "./fields";
+import { mailLimitUntil, sendMailResult } from "./mail";
 import { digestEmail, leadEmail, readToken, sendMail, signToken, verificationEmail } from "./mail";
 
 describe("tokens", () => {
@@ -116,5 +117,30 @@ describe("digestEmail", () => {
     expect(m.subject).toBe("Fillin daily summary: 1 new lead");
     expect(m.text).toContain("NOT SCORED");
     expect(m.text).not.toContain("Wrong label?");
+  });
+});
+
+describe("email quota detection", () => {
+  const mail = { to: "a@b.co", subject: "s", text: "t", html: "<p>t</p>" };
+  const reply = (status: number, name?: string) => (async () => new Response(name ? JSON.stringify({ name, message: "x" }) : "{}", { status })) as unknown as typeof fetch;
+  it("reports a daily quota refusal", async () => {
+    expect(await sendMailResult("k", "f@x.co", mail, reply(429, "daily_quota_exceeded"))).toEqual({ ok: false, limit: "daily" });
+  });
+  it("reports a monthly quota refusal", async () => {
+    expect(await sendMailResult("k", "f@x.co", mail, reply(429, "monthly_quota_exceeded"))).toEqual({ ok: false, limit: "monthly" });
+  });
+  it("does not treat the short per-second limit or other failures as a quota", async () => {
+    expect((await sendMailResult("k", "f@x.co", mail, reply(429, "rate_limit_exceeded"))).limit).toBeUndefined();
+    expect((await sendMailResult("k", "f@x.co", mail, reply(500, "application_error"))).limit).toBeUndefined();
+    expect((await sendMailResult("k", "f@x.co", mail, reply(403, "daily_quota_exceeded"))).limit).toBeUndefined();
+  });
+  it("succeeds normally and does nothing without a key", async () => {
+    expect(await sendMailResult("k", "f@x.co", mail, reply(200))).toEqual({ ok: true });
+    expect(await sendMailResult(undefined, "f@x.co", mail)).toEqual({ ok: false });
+  });
+  it("a daily flag ends at the next UTC midnight, a monthly one is rechecked in 12 hours", () => {
+    const now = new Date("2026-12-14T22:30:00Z");
+    expect(mailLimitUntil("daily", now).toISOString()).toBe("2026-12-15T00:00:00.000Z");
+    expect(mailLimitUntil("monthly", now).toISOString()).toBe("2026-12-15T10:30:00.000Z");
   });
 });

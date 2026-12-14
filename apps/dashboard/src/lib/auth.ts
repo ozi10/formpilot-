@@ -1,7 +1,8 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { accountVerificationEmail, resetPasswordEmail, sendMail } from "@formpilot/shared";
+import { accountVerificationEmail, resetPasswordEmail } from "@formpilot/shared";
+import { sendAppMail } from "./mail";
 import { pool } from "./db";
 import { confirmFormsFor } from "./mail";
 
@@ -32,7 +33,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true, minPasswordLength: 8, maxPasswordLength: 128,
     resetPasswordTokenExpiresIn: 3600,
-    sendResetPassword: async ({ user, url }) => { await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, resetPasswordEmail(user.email, url)); },
+    sendResetPassword: async ({ user, url }) => { await sendAppMail(resetPasswordEmail(user.email, url)); },
   },
   // Google and GitHub switch on when their keys are set. A person who signs in with Google using the email of an existing account lands in that account.
   socialProviders: {
@@ -44,7 +45,7 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => { await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, accountVerificationEmail(user.email, url)); },
+    sendVerificationEmail: async ({ user, url }) => { await sendAppMail(accountVerificationEmail(user.email, url)); },
     afterEmailVerification: async (user) => { await confirmFormsFor(user.id, user.email); },
   },
   plugins: [nextCookies()],
