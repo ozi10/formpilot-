@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import App from "./App";
+import Root from "./Root";
 
 /** Used at build time to turn the page into plain HTML, so phones see it before any JavaScript runs. */
-export const render = () => renderToString(<App />);
+export const render = (path = "/") => renderToString(<Root path={path} />);

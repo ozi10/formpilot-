@@ -25,6 +25,8 @@ export function Footer() {
         <div className="mx-auto flex max-w-[1180px] flex-col justify-between gap-4 px-6 py-7 md:flex-row md:items-center">
           <span className="text-[18px] font-bold text-white">Fillin</span>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="/privacy" className={link}>Privacy</a>
+            <a href="/terms" className={link}>Terms</a>
             <a href={CONTACT_URL} className={link}>Contact us</a>
             <a href={FEEDBACK_URL} className={link}>Give feedback</a>
             <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className={link}>Cookie settings</button>
