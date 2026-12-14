@@ -2,7 +2,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GitBranch, GripVertical, Plus, SlidersHorizontal, X } from "lucide-react";
 import {
-  CONDITION_OPS, FIELD_TYPES, FIELD_TYPE_LABEL, FONTS, HAS_OPTIONS, HIDDEN_SUGGESTIONS, MAX_FORM_FIELDS, NUMERIC_OPS, RADII, SCORE_TYPES, WALL_KINDS, WALL_LABEL, WALL_PRESETS, sanitizeFields, scaleOf, scoreChoices, slugName, themeCss,
+  CONDITION_OPS, FIELD_TYPES, FIELD_TYPE_LABEL, FONTS, HAS_OPTIONS, HIDDEN_SUGGESTIONS, MAX_FORM_FIELDS, NUMERIC_OPS, RADII, SCORE_TYPES, WALL_KINDS, WALL_LABEL, BOLD_PRESETS, WALL_PRESETS, sanitizeFields, scaleOf, scoreChoices, slugName, themeCss,
   type ConditionOp, type FieldType, type FontChoice, type FormDesign, type FormField, type Wall, type WallKind,
 } from "@formpilot/shared";
 import { Btn } from "./ui";
@@ -15,9 +15,9 @@ const DEFAULT_SCALE = { min: 0, max: 10, low: "Not likely", high: "Very likely" 
 const STAR_DEFAULT = 5;
 /** Satisfaction blocks get a ready-made question, so adding one is a single click. */
 const STARTER: Partial<Record<FieldType, string>> = { rating: "How would you rate us?", scale: "How likely are you to recommend us to a friend?", smiley: "How satisfied are you with our service?" };
-const FONT_LABEL: Record<FontChoice, string> = { inherit: "Match my site", sans: "Sans serif", serif: "Serif", mono: "Monospace" };
+const FONT_LABEL: Record<FontChoice, string> = { inherit: "Match my site", sans: "Sans serif", serif: "Serif", mono: "Monospace", chunky: "Chunky (bold titles)" };
 const RADIUS_LABEL: Record<number, string> = { 0: "Square", 8: "Soft", 16: "Round" };
-const SWATCHES = ["#1b1a17", "#c2410c", "#2563eb", "#059669", "#7c3aed", "#db2777"];
+const SWATCHES = ["#17150f", "#ff5b14", "#ff4fa3", "#2f6bff", "#ffd23f", "#2fd598", "#8b5cf6", "#c2410c", "#059669"];
 
 const blank = (type: FieldType, label = ""): Row => ({ key: ++seq, label: label || STARTER[type] || "", type, required: false, options: HAS_OPTIONS.has(type) ? "Option 1\nOption 2" : "", scale: { ...DEFAULT_SCALE, max: type === "rating" ? STAR_DEFAULT : 10 }, cond: { on: false, field: "", op: "equals", value: "" } });
 
@@ -250,8 +250,22 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
             </div>
             <div className="space-y-4 border-t border-line pt-5">
               <div className="flex items-center justify-between"><span className="text-[13px] font-medium">Page background</span><button type="button" onClick={shuffle} className="rounded-md px-2 py-1 text-[13px] text-ink-2 underline underline-offset-4 [@media(hover:hover)]:hover:text-ink">Shuffle colours</button></div>
+              <div>
+                <span className="mb-2 block text-[13px] font-medium">Bold looks</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Bold presets">
+                  {BOLD_PRESETS.map((p) => (
+                    <button key={p.name} type="button" title={p.name} aria-label={`${p.name}: bold look`}
+                      onClick={() => setDesign((d) => ({ ...d, theme: { ...d.theme, wall: p.wall, bg: p.wall.colors[0]!, accent: p.accent ?? d.theme.accent, font: p.font ?? d.theme.font, bold: p.bold ?? d.theme.bold, glass: { ...d.theme.glass, on: false } } }))}
+                      style={{ background: p.wall.colors[0] }}
+                      className="grid h-10 w-14 place-items-center rounded-lg border-2 border-ink font-display text-[15px] shadow-[2px_2px_0_var(--color-ink)] transition-transform duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
+                      <span style={{ color: p.accent }}>Aa</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <span className="block text-[13px] font-medium">Soft backgrounds</span>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Background presets">
-                {WALL_PRESETS.map((p) => { const t = { ...design.theme, wall: p.wall, glass: { ...design.theme.glass, on: p.glass } }; const c = themeCss(t); return (
+                {WALL_PRESETS.map((p) => { const t = { ...design.theme, wall: p.wall, bg: p.wall.kind === "solid" ? p.wall.colors[0]! : design.theme.bg, glass: { ...design.theme.glass, on: p.glass } }; const c = themeCss(t); return (
                   <button key={p.name} type="button" aria-label={`${p.name} background`} title={p.name} onClick={() => setDesign((d) => ({ ...d, theme: { ...d.theme, wall: p.wall, glass: { ...d.theme.glass, on: p.glass }, bg: p.wall.kind === "solid" ? p.wall.colors[0]! : d.theme.bg } }))}
                     style={{ background: c.wall, backgroundSize: c.size }} className="h-10 w-14 rounded-lg border border-ink/10 transition-transform duration-150 active:scale-95" />
                 ); })}
@@ -272,6 +286,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
                     {design.theme.wall.colors.length < 4 && <button type="button" aria-label="Add a colour" onClick={() => setWall({ colors: [...design.theme.wall.colors, "#ffffff"] })} className="grid size-8 place-items-center rounded-full border border-dashed border-ink/30 text-ink-2"><Plus size={14} strokeWidth={1.5} /></button>}
                   </div>}
               {design.theme.wall.kind !== "solid" && <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={design.theme.wall.grain} onChange={(e) => setWall({ grain: e.target.checked })} />Soft film grain</label>}
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-raised p-3 font-medium"><input type="checkbox" checked={design.theme.bold} onChange={(e) => setTheme({ bold: e.target.checked })} />Bold outlines<span className="font-normal text-ink-3">thick borders and a solid shadow on the card, fields and button</span></label>
               <div className="rounded-lg bg-raised p-3">
                 <label className="flex cursor-pointer items-center gap-2 font-medium"><input type="checkbox" checked={design.theme.glass.on} onChange={(e) => setGlass({ on: e.target.checked })} />Glass form card</label>
                 {design.theme.glass.on && <div className="mt-3 grid gap-4 sm:grid-cols-2">

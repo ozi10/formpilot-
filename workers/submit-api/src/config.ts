@@ -2,6 +2,7 @@ import { PLANS, accessKeySchema, reportError, themeCss, type FormField } from "@
 import type { FormRecord } from "./handler";
 import * as r from "./respond";
 import { EMBED_JS } from "./embed-js";
+import { CHUNKY_WOFF2 } from "./font-chunky";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS", "access-control-max-age": "86400" };
 
@@ -41,3 +42,8 @@ export function hostedPage(req: Request): Response {
 
 export const embedScript = () =>
   new Response(EMBED_JS, { status: 200, headers: { ...CORS, "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
+
+const chunkyBytes = Uint8Array.from(atob(CHUNKY_WOFF2), (c) => c.charCodeAt(0));
+/** The "Chunky" form font. Any site may load it (fonts need CORS), and it never changes, so it caches for a year. */
+export const chunkyFont = () =>
+  new Response(chunkyBytes, { status: 200, headers: { "access-control-allow-origin": "*", "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DESIGN, DEFAULT_FIELDS } from "@formpilot/shared";
-import { embedScript, handleFormConfig, hostedPage } from "./config";
+import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "./config";
 import type { FormRecord } from "./handler";
 
 const KEY = "abcd1234abcd1234abcd";
@@ -46,6 +46,18 @@ describe("GET /embed.js", () => {
     const code = await res.text();
     expect(() => new Function(code)).not.toThrow();
     expect(code).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/);
+  });
+});
+
+describe("GET /fonts/chunky.woff2", () => {
+  it("is a real woff2 any site may load, cached for a year", async () => {
+    const res = chunkyFont();
+    expect(res.headers.get("content-type")).toBe("font/woff2");
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(res.headers.get("cache-control")).toContain("immutable");
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect(String.fromCharCode(...bytes.slice(0, 4))).toBe("wOF2");
+    expect(bytes.length).toBeGreaterThan(20000);
   });
 });
 

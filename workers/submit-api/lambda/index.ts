@@ -9,7 +9,7 @@ import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
 import { PLANS, fieldsFromSettings, flushReports, initReporting, leadEmail, reportError, scoreLead, sendMail, type PlanId } from "@formpilot/shared";
-import { embedScript, handleFormConfig, hostedPage } from "../src/config";
+import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
   rawPath: string;
@@ -117,6 +117,7 @@ export const handler = async (event: UrlEvent | { job: { submissionId: string; n
   const p = url.pathname;
   const response =
     p === "/embed.js" ? embedScript()
+    : p === "/fonts/chunky.woff2" ? chunkyFont()
     : p.startsWith("/f/") ? hostedPage(request)
     : p.startsWith("/form/") ? await handleFormConfig(request, makeDeps(q, ports), process.env.SITE_URL)
     : p === "/submit" ? await handleSubmit(request, cachedDeps)

@@ -12,7 +12,14 @@ export const EMBED_JS = String.raw`(function () {
   var script = document.currentScript;
   if (!script) return;
   var api = new URL(script.src).origin;
-  var FONT = { inherit: "inherit", sans: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", serif: "Georgia,'Times New Roman',serif", mono: "ui-monospace,SFMono-Regular,Menlo,monospace" };
+  var FONT = { inherit: "inherit", sans: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", serif: "Georgia,'Times New Roman',serif", mono: "ui-monospace,SFMono-Regular,Menlo,monospace", chunky: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" };
+  // Fonts declared inside a shadow root are ignored, so the display face is declared once on the page itself.
+  function loadChunky() {
+    if (document.getElementById("fillin-chunky")) return;
+    var st = document.createElement("style"); st.id = "fillin-chunky";
+    st.textContent = "@font-face{font-family:'Fillin Chunky';src:url(" + api + "/fonts/chunky.woff2) format('woff2');font-display:swap;font-weight:400}";
+    document.head.appendChild(st);
+  }
   var EASE = "cubic-bezier(.23,1,.32,1)";
   var SMILEYS = ${JSON.stringify(SMILEYS)}, FACES = ${JSON.stringify(SMILEY_FACES)};
 
@@ -32,6 +39,9 @@ export const EMBED_JS = String.raw`(function () {
     ".hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}" +
     ".status{min-height:20px;margin:12px 0 0;font-size:14px;color:#b42318}.status.note{color:#57534b}" +
     ".panel{display:flex;gap:12px;align-items:flex-start;padding:4px 0;animation:in 320ms " + EASE + " both}" +
+    ".chunky h1,.chunky .panel strong,.chunky button{font-family:'Fillin Chunky','Arial Black',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}.chunky h1{font-size:34px;line-height:1;margin-bottom:12px}.chunky .desc{margin-top:4px}.chunky .panel strong{font-size:20px}" +
+    ".bold input[type=text],.bold input[type=email],.bold input[type=tel],.bold input[type=number],.bold input[type=date],.bold input[type=url],.bold select,.bold textarea,.bold .scale .face{border:2px solid #17150f}" +
+    ".bold button{border:2.5px solid #17150f;box-shadow:4px 4px 0 #17150f;transition:transform 120ms " + EASE + ",box-shadow 120ms " + EASE + "}.bold button:active{transform:translate(4px,4px);box-shadow:0 0 0 #17150f}.bold .tick{border:2px solid #17150f}.bold .req{color:#17150f}" +
     ".tick{flex:none;width:28px;height:28px;border-radius:50%;background:var(--fp-accent);color:var(--fp-accent-text);display:grid;place-items:center;font-size:15px}.panel p{margin:3px 0 0}" +
     ".sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}" +
     ".choices{display:flex;flex-wrap:wrap;gap:6px}.pick{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0;font-weight:400;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
@@ -65,7 +75,8 @@ export const EMBED_JS = String.raw`(function () {
     var style = el("style"); style.textContent = CSS; root.appendChild(style);
     var theme = cfg.theme || {}, page = cfg.page || {};
     var accent = /^#[0-9a-fA-F]{6}$/.test(o.accent || "") ? o.accent : (theme.accent || "#1b1a17");
-    var wrap = el("div", { class: o.hosted ? "wrap card" : "wrap" });
+    var wrap = el("div", { class: (o.hosted ? "wrap card" : "wrap") + (theme.font === "chunky" ? " chunky" : "") + (theme.bold ? " bold" : "") });
+    if (theme.font === "chunky") loadChunky();
     wrap.style.setProperty("--fp-accent", accent);
     wrap.style.setProperty("--fp-accent-text", contrast(accent));
     if (o.hosted && theme.css && theme.css.card) wrap.style.cssText += ";" + theme.css.card;

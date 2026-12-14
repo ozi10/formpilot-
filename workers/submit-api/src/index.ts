@@ -2,12 +2,13 @@ import { cloudflarePorts, makeDeps, makeWaitlistDeps, neonQuery, type Env } from
 import { handleSubmit } from "./handler";
 import { handleWaitlist } from "./waitlist";
 import { notFound } from "./respond";
-import { embedScript, handleFormConfig, hostedPage } from "./config";
+import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "./config";
 
 export default {
   fetch(req: Request, env: Env) {
     const { pathname } = new URL(req.url);
     if (pathname === "/embed.js") return embedScript();
+    if (pathname === "/fonts/chunky.woff2") return chunkyFont();
     if (pathname.startsWith("/f/")) return hostedPage(req);
     const q = neonQuery(env);
     const ports = cloudflarePorts(env);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, themeCss, WALL_KINDS, type FormField } from "./fields";
+import { BOLD_PRESETS, DEFAULT_FIELDS, MAX_FORM_FIELDS, answerNumber, buildHtml, displayValue, fieldsFromSettings, orderedEntries, sanitizeFields, scoreChoices, themeCss, WALL_KINDS, type FormField } from "./fields";
 
 const ok = (i: unknown) => { const r = sanitizeFields(i); if (!r.ok) throw new Error(r.error); return r.fields; };
 
@@ -177,5 +177,16 @@ describe("wallpaper and glass", () => {
       expect(css.card).toContain("backdrop-filter");
     }
     expect(themeCss(sanitizeDesign({ theme: { wall: { kind: "flow" } } }).theme).animate).toBe(true);
+  });
+  it("keeps the chunky font and bold outlines only when asked, and every bold preset survives sanitizing", () => {
+    expect(sanitizeDesign({ theme: { font: "chunky", bold: true } }).theme).toMatchObject({ font: "chunky", bold: true });
+    expect(sanitizeDesign({ theme: { bold: "yes" } }).theme.bold).toBe(false);
+    expect(themeCss(sanitizeDesign({ theme: { bold: true } }).theme).card).toContain("8px 8px 0 #17150f");
+    expect(themeCss(sanitizeDesign({ theme: { bold: true, glass: { on: true } } }).theme).card).toMatch(/backdrop-filter.*8px 8px 0/);
+    expect(themeCss(sanitizeDesign({}).theme).card).toBe("");
+    for (const p of BOLD_PRESETS) {
+      const t = sanitizeDesign({ theme: { wall: p.wall, accent: p.accent, font: p.font, bold: p.bold } }).theme;
+      expect(t).toMatchObject({ wall: p.wall, accent: p.accent, font: "chunky", bold: true });
+    }
   });
 });

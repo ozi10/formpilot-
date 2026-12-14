@@ -173,7 +173,7 @@ export function sampleSubmission(fields: FormField[], email: string): Record<str
 // ---------------------------------------------------------------------------------------------
 // Look and page copy. Hosted link and script embed both read this.
 
-export const FONTS = ["inherit", "sans", "serif", "mono"] as const;
+export const FONTS = ["inherit", "sans", "serif", "mono", "chunky"] as const;
 export type FontChoice = (typeof FONTS)[number];
 export const RADII = [0, 8, 16] as const;
 
@@ -186,17 +186,28 @@ export interface Wall { kind: WallKind; colors: string[]; angle: number; grain: 
 export interface Glass { on: boolean; blur: number; opacity: number }
 
 export interface FormDesign {
-  theme: { accent: string; bg: string; radius: number; font: FontChoice; logoUrl: string; wall: Wall; glass: Glass };
+  theme: { accent: string; bg: string; radius: number; font: FontChoice; logoUrl: string; wall: Wall; glass: Glass; bold: boolean };
   page: { title: string; description: string; thanks: string };
   hidden: string[]; // URL parameters to capture with each submission, e.g. utm_source
 }
 
 export const DEFAULT_DESIGN: FormDesign = {
-  theme: { accent: "#1b1a17", bg: "#f6f5f2", radius: 8, font: "inherit", logoUrl: "", wall: { kind: "solid", colors: ["#fde68a", "#fca5a5", "#c4b5fd"], angle: 135, grain: false }, glass: { on: false, blur: 18, opacity: 65 } },
+  theme: { accent: "#1b1a17", bg: "#f6f5f2", radius: 8, font: "inherit", logoUrl: "", wall: { kind: "solid", colors: ["#fde68a", "#fca5a5", "#c4b5fd"], angle: 135, grain: false }, glass: { on: false, blur: 18, opacity: 65 }, bold: false },
   page: { title: "", description: "", thanks: "" },
   hidden: [],
 };
-export const WALL_PRESETS: { name: string; wall: Wall; glass: boolean }[] = [
+/** A preset sets the page background, and the bold ones also set the accent, font and outlined card. */
+export interface WallPreset { name: string; wall: Wall; glass: boolean; accent?: string; font?: FontChoice; bold?: boolean }
+const pop = (name: string, bg: string, accent: string): WallPreset => ({ name, wall: { kind: "solid", colors: [bg, bg, bg], angle: 0, grain: false }, glass: false, accent, font: "chunky", bold: true });
+export const BOLD_PRESETS: WallPreset[] = [
+  pop("Orange pop", "#ff5b14", "#17150f"),
+  pop("Hot pink", "#ff4fa3", "#17150f"),
+  pop("Electric", "#2f6bff", "#ffd23f"),
+  pop("Sunshine", "#ffd23f", "#ff5b14"),
+  pop("Mint pop", "#2fd598", "#17150f"),
+  pop("Grape", "#8b5cf6", "#ffd23f"),
+];
+export const WALL_PRESETS: WallPreset[] = [
   { name: "Peach", wall: { kind: "linear", colors: ["#ffecd2", "#fcb69f", "#ff9a9e"], angle: 135, grain: false }, glass: false },
   { name: "Lagoon", wall: { kind: "mesh", colors: ["#e0f7fa", "#67e8f9", "#a5b4fc", "#f0abfc"], angle: 20, grain: true }, glass: true },
   { name: "Aurora", wall: { kind: "aurora", colors: ["#0b1020", "#22d3ee", "#a78bfa", "#34d399"], angle: 0, grain: true }, glass: true },
@@ -224,9 +235,11 @@ export function themeCss(theme: FormDesign["theme"]): { wall: string; size: stri
   }
   const withGrain = wall.grain && wall.kind !== "solid" ? `${GRAIN}, ${layers}` : layers;
   const g = glass;
-  const card = g.on
+  const glassCss = g.on
     ? `background:rgba(255,255,255,${g.opacity / 100});backdrop-filter:blur(${g.blur}px) saturate(160%);-webkit-backdrop-filter:blur(${g.blur}px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 40px rgba(0,0,0,.12)`
     : "";
+  // Bold: a thick ink outline and a solid offset shadow, as on the Fillin website. Works with or without glass.
+  const card = theme.bold ? [glassCss, "border:2.5px solid #17150f;box-shadow:8px 8px 0 #17150f"].filter(Boolean).join(";") : glassCss;
   return { wall: withGrain, size: wall.grain && wall.kind !== "solid" ? `auto, ${size}` : size, animate, card };
 }
 
@@ -265,6 +278,7 @@ export function sanitizeDesign(input: unknown, fieldNames: string[] = []): FormD
       logoUrl,
       wall: sanitizeWall(t.wall, d.theme.wall),
       glass: sanitizeGlass(t.glass),
+      bold: t.bold === true,
     },
     page: { title: str(p.title, 120), description: str(p.description, 500), thanks: str(p.thanks, 300) },
     hidden,
