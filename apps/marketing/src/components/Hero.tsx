@@ -1,58 +1,72 @@
-import { Button } from "./Button";
 import { SIGNUP_URL } from "./app-url";
-import { ScoreRuler, type Label } from "./ScoreRuler";
-import { Stamp } from "./Sketch";
+import { Pill, Stamp, type Label } from "./ui";
 
-const tickets: { name: string; from: string; note: string; label: Label; score: number; t: string; tilt: number }[] = [
-  { name: "Jordan Ellis", from: "ellisdesign.co", note: "Need a quote for a 12-page site, launch in March. Budget is set aside.", label: "warm", score: 91, t: "2m", tilt: -1.5 },
-  { name: "Taylor Brooks", from: "gmail.com", note: "Do you also do logo design later on?", label: "cold", score: 38, t: "1h", tilt: 1.2 },
-  { name: "seo-rank-boost", from: "mail.ru", note: "Buy 5000 backlinks cheap, click here", label: "spam", score: 3, t: "5h", tilt: -0.8 },
+const LEADS: { name: string; line: string; label: Label; score: number; rot: string; bg: string; delay: number }[] = [
+  { name: "Priya Raman", line: "Need a quote for 40 seats, starting next month", label: "warm", score: 92, rot: "-2deg", bg: "bg-white", delay: 700 },
+  { name: "Tom Becker", line: "Just looking around for now, thanks", label: "cold", score: 31, rot: "1.5deg", bg: "bg-white", delay: 1000 },
+  { name: "SEO Rocket", line: "We can rank you #1 on Google in 7 days!!!", label: "spam", score: 2, rot: "-1deg", bg: "bg-white", delay: 1300 },
 ];
+
+function LeadCard({ lead, className = "" }: { lead: (typeof LEADS)[number]; className?: string }) {
+  return (
+    <div className={`sticker relative w-[300px] shrink-0 rounded-2xl p-5 ${lead.bg} ${className}`} style={{ transform: `rotate(${lead.rot})` }}>
+      <span className="land absolute -right-4 -top-5" style={{ animationDelay: `${lead.delay}ms` }}><Stamp label={lead.label} className="!text-[20px]" /></span>
+      <p className="pr-14 font-semibold">{lead.name}</p>
+      <p className="mt-1.5 text-[15px] leading-snug text-ink-2">{lead.line}</p>
+      <p className="mt-3 font-mono text-[13px] text-ink-2 tnum">Score {lead.score}/100</p>
+    </div>
+  );
+}
 
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-x-clip">
-      <div className="mx-auto grid max-w-[1100px] items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_480px] lg:gap-12">
-        <div>
-          <p data-hero="note" className="text-[14px] text-ink-3">Form backend with AI lead triage</p>
-          <h1 data-hero="h1" className="mt-5 text-[48px] leading-[1.02] md:text-[76px]">Forms that know who’s <em>warm</em></h1>
-          <p data-hero="p" className="mt-6 max-w-[33rem] text-[19px] leading-[29px] text-ink-2">
-            Build a form like writing a doc. Every answer is saved, read by AI and stamped warm, cold or spam, so you reply to the right people first.
-          </p>
-          <div data-hero="cta" className="mt-9 flex flex-wrap items-center gap-3">
-            <Button href={SIGNUP_URL} arrow>Create a free form</Button>
-            <Button href="#how" variant="ghost">See how it works</Button>
-          </div>
-          <p data-hero="note" className="mt-5 text-[13px] text-ink-3">Free forever. Unlimited forms and submissions. No card.</p>
-        </div>
+    <section className="relative overflow-hidden">
+      {/* Loud colour sits in small shapes around the edges, never behind the text. */}
+      <span aria-hidden="true" className="bob absolute -left-10 top-[58%] hidden size-28 rounded-full border-[2.5px] border-ink bg-pink lg:block" style={{ "--r": "0deg" } as React.CSSProperties} />
+      <span aria-hidden="true" className="bob absolute right-[4%] top-[62%] hidden size-20 rotate-12 rounded-2xl border-[2.5px] border-ink bg-mint lg:block" style={{ "--r": "12deg", animationDelay: "1.2s" } as React.CSSProperties} />
+      <span aria-hidden="true" className="bob absolute right-[30%] top-6 hidden size-10 rounded-full border-[2.5px] border-ink bg-cold lg:block" style={{ animationDelay: "2s" }} />
 
-        {/* The mail room: leads arrive as tickets and get stamped. */}
-        <div data-parallax data-hero="card" className="relative">
-          <div className="absolute -inset-x-6 -inset-y-8 -z-10 rounded-[32px] bg-paper-2 grain" aria-hidden="true" />
-          <div className="mb-4 flex items-baseline justify-between px-1 font-mono text-[12px] text-ink-3"><span>Inbox · quote form</span><span>3 new</span></div>
-          <ol className="space-y-4">
-            {tickets.map((k) => (
-              <li key={k.name} data-hero="row" className="ticket grid grid-cols-[64px_1fr]" style={{ rotate: `${k.tilt}deg` }}>
-                <div className="ticket-stub flex flex-col items-center justify-center gap-1 py-4 font-mono text-[11px] text-ink-3">
-                  <span className="text-[20px] leading-none text-ink tnum">{k.score}</span>
-                  <span>{k.t}</span>
-                </div>
-                <div className="relative min-w-0 py-4 pl-5 pr-4 sm:pr-28">
-                  <p className="text-[15px] font-semibold">{k.name} <span className="font-normal text-ink-3">· {k.from}</span></p>
-                  <p className="mt-1 text-[14px] leading-[21px] text-ink-2">{k.note}</p>
-                  <div className="mt-3 max-w-[220px]"><ScoreRuler score={k.score} label={k.label} wide motion="hero" /></div>
-                  <div className="mt-3 sm:absolute sm:right-4 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2">
-                    {k.label === "warm" && <Stamp tone="warm" sub="reply today" rotate={-9}>Warm</Stamp>}
-                    {k.label === "cold" && <Stamp tone="cold" sub="when free" rotate={6}>Cold</Stamp>}
-                    {k.label === "spam" && <Stamp tone="spam" sub="held" rotate={-4}>Spam</Stamp>}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-5 px-1 text-[12px] text-ink-3">Sample leads, scored against “web projects over $5,000”.</p>
+      <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-12 pt-10 lg:grid-cols-[1fr_340px] lg:pt-16">
+        <h1 className="chonk rise text-[clamp(84px,15vw,220px)]">
+          Who’s<br /><span className="text-warm">warm</span><span className="text-pink">?</span>
+        </h1>
+        <div className="rise flex flex-col justify-end gap-6 lg:pb-6" style={{ animationDelay: "120ms" }}>
+          <p className="text-[20px] font-semibold leading-snug">
+            A form backend that saves every answer, reads it with AI and stamps it warm, cold or spam. You reply to the right people first.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Pill href={SIGNUP_URL} tone="warm" arrow>Make a free form</Pill>
+            <Pill href="#product" tone="sun">See it sort</Pill>
+          </div>
+          <p className="text-[14px] text-ink-2">Free forever. Unlimited forms and submissions. No card.</p>
+        </div>
+      </div>
+
+      <div aria-hidden="true" className="relative mx-auto max-w-[1240px] overflow-hidden px-6 pb-24 pt-10">
+        <div className="flex items-start justify-center gap-6 max-md:flex-col max-md:items-center max-md:gap-10">
+          <div className="relative">
+            <div className="press absolute -top-20 right-8 z-10 hidden md:block">
+              <div className="mx-auto h-12 w-7 rounded-t-full border-[2.5px] border-ink bg-warm" />
+              <div className="sticker-sm -mt-1 h-9 w-24 rounded-lg bg-ink" />
+            </div>
+            <LeadCard lead={LEADS[0]!} />
+          </div>
+          <LeadCard lead={LEADS[1]!} className="md:mt-10" />
+          <LeadCard lead={LEADS[2]!} className="md:mt-4" />
         </div>
       </div>
     </section>
+  );
+}
+
+export function Marquee() {
+  const words: [string, string][] = [["Build it.", "text-cold"], ["Share it.", "text-pink"], ["Score it.", "text-warm"], ["Reply first.", "text-mint"]];
+  const row = [...words, ...words, ...words, ...words];
+  return (
+    <div aria-hidden="true" className="overflow-hidden border-y-[2.5px] border-ink bg-ink py-7">
+      <div className="marquee flex w-max gap-14 whitespace-nowrap">
+        {row.map(([w, c], i) => <span key={i} className={`chonk text-[clamp(52px,8vw,116px)] ${c}`}>{w}</span>)}
+      </div>
+    </div>
   );
 }

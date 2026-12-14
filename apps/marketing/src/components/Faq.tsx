@@ -13,17 +13,17 @@ const items = [
 
 export function Faq() {
   return (
-    <section id="faq" className="border-t border-line">
-      <div data-group className="mx-auto max-w-[760px] px-6 py-24">
-        <h2 className="mb-12 text-center text-[38px] leading-[1.05] md:text-[56px]">Good questions</h2>
-        <div className="divide-y divide-line border-y border-line">
+    <section id="faq" className="border-t-[2.5px] border-ink bg-paper-2">
+      <div className="mx-auto grid max-w-[1180px] gap-12 px-6 py-28 lg:grid-cols-[4fr_7fr]">
+        <h2 className="chonk text-[clamp(52px,7vw,104px)]">Good<br /><span className="text-grape">questions</span></h2>
+        <div className="space-y-4">
           {items.map(([q, a]) => (
-            <details key={q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
+            <details key={q} className="sticker-sm group rounded-2xl bg-white px-5 py-4 open:bg-sun">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-bold">
                 {q}
-                <Plus size={18} strokeWidth={1.5} className="shrink-0 text-ink-3 transition-transform duration-300 ease-[var(--ease-out)] group-open:rotate-45" />
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border-[2.5px] border-ink bg-white transition-transform duration-300 ease-[var(--ease-out)] group-open:rotate-45"><Plus size={16} strokeWidth={3} /></span>
               </summary>
-              <p className="mt-3 max-w-[36rem] text-[15px] leading-6 text-ink-2">{a}</p>
+              <p className="mt-3 max-w-[40rem] text-[15px] leading-6">{a}</p>
             </details>
           ))}
         </div>

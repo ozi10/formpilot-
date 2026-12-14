@@ -1,7 +1,6 @@
 import { API_URL } from "./api-url";
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
-import { SubmitButton } from "./Button";
+import { ArrowRight, Check } from "lucide-react";
 import { Segmented } from "./Pricing";
 import { PLAN_EVENT } from "./plan-event";
 
@@ -38,44 +37,42 @@ export function EarlyAccess() {
   }
 
   return (
-    <section id="early-access" className="border-t border-line">
-      <div data-group className="mx-auto max-w-[560px] px-6 py-24">
-        <div className="text-center">
-          <h2 className="text-[40px] leading-[1.04] md:text-[60px]">Pro and Business open soon</h2>
-          <p className="mx-auto mt-5 max-w-[32rem] text-[17px] leading-[27px] text-ink-2">
-            The free plan is open now. Paid plans start once billing is connected. Leave your email and we’ll write to you the day they do.
-          </p>
+    <section id="early-access" className="border-t-[2.5px] border-ink bg-pink">
+      <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-6 py-28 lg:grid-cols-2">
+        <div className="text-white">
+          <h2 className="chonk text-[clamp(52px,7.5vw,112px)]">Pro and<br />Business<br /><span className="text-sun">open soon</span></h2>
+          <p className="mt-6 max-w-[32rem] text-[18px] text-white/90">The free plan is open now. Paid plans start once billing is connected. Leave your email and we’ll write to you the day they do.</p>
         </div>
 
-        <div aria-live="polite" className="mt-10">
+        <div aria-live="polite" className="sticker rounded-2xl bg-white p-7">
           {status === "done" ? (
-            <div className="rise flex items-start gap-3 rounded-2xl border border-line bg-card p-6">
-              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-white"><Check size={14} strokeWidth={2} /></span>
+            <div className="flex items-start gap-4">
+              <span className="sticker-sm grid size-10 shrink-0 place-items-center rounded-full bg-mint"><Check size={20} strokeWidth={3} /></span>
               <div>
-                <p className="font-medium">You’re on the list</p>
-                <p className="mt-1 text-[14px] text-ink-2">We’ll write to {email} when paid plans open.</p>
+                <p className="font-chonk text-[28px] uppercase leading-none">You’re on the list</p>
+                <p className="mt-2 text-ink-2">We’ll write to {email} when paid plans open.</p>
               </div>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="space-y-4">
+            <form onSubmit={submit} noValidate className="space-y-5">
               <div>
-                <label htmlFor="ea-email" className="mb-1.5 block text-[14px] text-ink-2">Email</label>
+                <label htmlFor="ea-email" className="mb-2 block text-[14px] font-bold uppercase tracking-[0.06em]">Email</label>
                 <input
                   id="ea-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="you@company.com"
                   value={email} onChange={(e) => { setEmail(e.target.value); if (status === "error") setStatus("idle"); }}
                   aria-invalid={status === "error"} aria-describedby={status === "error" ? "ea-error" : undefined}
-                  className="h-11 w-full rounded-[10px] border border-line bg-card px-3.5 text-[15px] transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink/25 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 aria-[invalid=true]:border-warm"
+                  className="field placeholder:text-ink-3"
                 />
               </div>
               <div>
-                <span className="mb-1.5 block text-[14px] text-ink-2">Plan you’re interested in</span>
+                <span className="mb-2 block text-[14px] font-bold uppercase tracking-[0.06em]">Plan you’re interested in</span>
                 <Segmented label="Plan" value={plan} onChange={setPlan} options={[{ v: "pro", t: "Pro" }, { v: "business", t: "Business" }]} />
               </div>
               {/* Honeypot: invisible to people, tempting to bots. */}
               <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
               <div className="flex flex-wrap items-center gap-4 pt-1">
-                <SubmitButton loading={status === "sending"}>Join the waitlist</SubmitButton>
-                <p id="ea-error" role="alert" className="text-[14px] text-warm empty:hidden">{status === "error" ? message : ""}</p>
+                <button type="submit" disabled={status === "sending"} className="pill bg-warm text-white">{status === "sending" ? "Sending" : "Join the waitlist"}<ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>
+                <p id="ea-error" role="alert" className="text-[14px] font-semibold text-warm empty:hidden">{status === "error" ? message : ""}</p>
               </div>
             </form>
           )}

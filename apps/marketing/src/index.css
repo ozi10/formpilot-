@@ -1,162 +1,104 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/caveat";
-@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource/bagel-fat-one/latin-400.css";
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-hand: "Caveat Variable", "Bradley Hand", cursive;
-  --font-display: "Fraunces Variable", Georgia, serif;
-  --color-bg: #fbf7f1;
+  --font-chonk: "Bagel Fat One", "Arial Black", Impact, sans-serif;
+
+  /* Surfaces stay flat so the colour can be loud. */
+  --color-paper: #eeece7;
+  --color-paper-2: #e4e1da;
   --color-card: #ffffff;
-  --color-raised: #f4f4f2;
-  --color-ink: #1b1a17;
-  --color-ink-2: #57534b;
-  --color-ink-3: #736e66;
-  --color-line: rgb(27 26 23 / 0.08);
-  --color-accent: #c8460a;
-  --color-accent-deep: #a33806;
-  --color-accent-soft: #fdeadd;
-  --color-marker: #ffd2ad;
-  --color-paper: #fbf7f1;
-  --color-paper-2: #f4ede3;
-  --color-warm: #c2410c;
-  --color-warm-soft: #fbe9df;
-  --color-cold: #52627a;
-  --color-cold-soft: #e6ebf2;
-  --color-spam: #7d786f;
+  --color-ink: #17150f;
+  --color-ink-2: #4a463e;
+  --color-ink-3: #6f6a60;
+  --color-ghost: #cbc7be;
+  --color-line: rgb(23 21 15 / 0.12);
+  --color-panel: #17141d;
+  --color-panel-2: #221e2b;
+
+  /* The loud part. Each colour has a job: warm, cold and spam are the product's labels. */
+  --color-warm: #ff5b14;
+  --color-cold: #2f6bff;
+  --color-spam: #a9a397;
+  --color-sun: #ffd23f;
+  --color-pink: #ff4fa3;
+  --color-mint: #2fd598;
+  --color-grape: #8b5cf6;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-html { interpolate-size: allow-keywords; }
-body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-::selection { background: var(--color-accent); color: #fff; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
-a { text-underline-offset: 3px; }
-.tnum { font-variant-numeric: tabular-nums; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-pink); color: #fff; }
+:focus-visible { outline: 3px solid var(--color-cold); outline-offset: 3px; }
 h1, h2, h3 { text-wrap: balance; }
-h1, h2, .display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.025em; font-variation-settings: "opsz" 144, "SOFT" 30; }
-h1 em, h2 em, .display em { font-style: italic; color: var(--color-accent); font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; }
-h3, h4 { font-weight: 600; letter-spacing: -0.015em; }
 p { text-wrap: pretty; }
+.tnum { font-variant-numeric: tabular-nums; }
 
-/* ---------- Buttons: label roll, arrow nudge, press ---------- */
-.btn {
-  --h: 44px;
-  position: relative; display: inline-flex; align-items: center; gap: 10px;
-  height: var(--h); padding: 0 20px; border-radius: 10px; font-weight: 500; font-size: 15px;
-  white-space: nowrap; cursor: pointer; border: 1px solid transparent; isolation: isolate; overflow: hidden;
-  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+@layer components {
+/* One loud face. Everything else stays quiet. */
+.chonk { font-family: var(--font-chonk); font-weight: 400; text-transform: uppercase; line-height: 0.88; letter-spacing: -0.01em; }
+
+/* Sticker depth: a solid offset shadow, never a blur. */
+.sticker { border: 2.5px solid var(--color-ink); box-shadow: 7px 7px 0 var(--color-ink); }
+.sticker-sm { border: 2.5px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 999px;
+  border: 2.5px solid var(--color-ink); box-shadow: 5px 5px 0 var(--color-ink); white-space: nowrap; cursor: pointer;
+  font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
 }
-.btn:active { transform: scale(0.97); }
-.btn-sm { --h: 34px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
-.btn-primary { background: var(--color-accent); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(27 26 23 / 0.2); }
-.btn:active { transform: scale(0.97); }
+.pill-sm { height: 42px; padding: 0 18px; font-size: 13px; box-shadow: 4px 4px 0 var(--color-ink); }
+.pill:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--color-ink); }
+.pill:disabled { cursor: wait; opacity: 0.7; }
 @media (hover: hover) and (pointer: fine) {
-.btn-primary:hover { background: var(--color-accent-deep); }
-.btn-ghost { background: var(--color-card); color: var(--color-ink); border-color: var(--color-line); box-shadow: 0 1px 2px rgb(27 26 23 / 0.05); }
-.btn-ghost:hover { background: #fff; border-color: rgb(27 26 23 / 0.2); }
-.btn-warm { background: var(--color-accent); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(27 26 23 / 0.2); }
-.btn-warm:hover { background: var(--color-accent-deep); }
+  .pill:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--color-ink); }
 }
 
-/* a soft ember sweep that travels across the primary button on hover */
-.btn-primary::before, .btn-warm::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-101%);
-  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.1) 50%, transparent 80%);
-  transition: transform 600ms var(--ease-out);
+/* Stamps: the product's signature mark. */
+.stamp {
+  display: inline-block; font-family: var(--font-chonk); text-transform: uppercase; font-size: 15px; letter-spacing: 0.04em;
+  padding: 3px 10px 1px; border: 2.5px solid currentColor; border-radius: 6px; transform: rotate(-6deg); background: #fff;
 }
-@media (hover: hover) and (pointer: fine) { .btn-primary:hover::before, .btn-warm:hover::before { transform: translateX(101%); } }
 
-.roll { position: relative; display: inline-block; overflow: hidden; height: 1.4em; line-height: 1.4em; }
-.roll > span { display: block; transition: transform 320ms var(--ease-out); }
-.roll > span + span { position: absolute; left: 0; top: 100%; }
-@media (hover: hover) and (pointer: fine) { .btn:hover .roll > span, .link-roll:hover .roll > span { transform: translateY(-100%); } }
+/* Two or more choices in a row (billing, currency, plan). */
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 2.5px solid var(--color-ink); background: #fff; box-shadow: 4px 4px 0 var(--color-ink); }
+.seg button { height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+.seg button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .seg button[aria-pressed="false"]:hover { background: var(--color-paper); } }
 
-.btn .arrow { transition: transform 320ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .btn:hover .arrow { transform: translateX(3px); } }
+.field { height: 52px; width: 100%; border-radius: 14px; border: 2.5px solid var(--color-ink); background: #fff; padding: 0 16px; font-size: 16px; }
+.field:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--color-cold); }
 
-.link-roll { color: var(--color-ink-2); transition: color 160ms var(--ease-out); }
-.link-roll:hover, .link-roll[aria-current] { color: var(--color-ink); }
+}
 
-/* ---------- Toggle ---------- */
-.seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: var(--color-raised); border-radius: 10px; }
-.seg > .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 7px; background: var(--color-card); box-shadow: 0 1px 2px rgb(27 26 23 / 0.12), 0 0 0 1px var(--color-line); transform: translateX(calc(var(--i) * 100%)); transition: transform 280ms var(--ease-out); }
-.seg button { position: relative; z-index: 1; height: 30px; padding: 0 14px; font-size: 14px; color: var(--color-ink-3); transition: color 160ms var(--ease-out); cursor: pointer; border-radius: 7px; }
-.seg button[aria-pressed="true"] { color: var(--color-ink); }
+/* Marquee */
+@keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: slide 30s linear infinite; }
 
-/* ---------- Entrance: one orchestrated moment ---------- */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise 520ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 55ms); }
+/* The stamp comes down and the label lands. */
+@keyframes press { 0%, 18% { transform: translateY(-70px) rotate(-8deg); } 30% { transform: translateY(0) rotate(-8deg); } 38% { transform: translateY(-6px) rotate(-8deg); } 60%, 100% { transform: translateY(-70px) rotate(-8deg); } }
+@keyframes land { from { opacity: 0; transform: rotate(-10deg) scale(1.35); } to { opacity: 1; transform: rotate(-10deg) scale(1); } }
+.press { animation: press 3.2s var(--ease-out) infinite; }
+.land { opacity: 0; animation: land 420ms var(--ease-out) forwards; }
 
+/* Hero entrance runs from first paint (no JavaScript), so the headline is never hidden. */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 640ms var(--ease-out) both; }
+
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-8px) rotate(var(--r, 0deg)); } }
+.bob { animation: bob 5s ease-in-out infinite; }
+
+details summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  .marquee, .press, .bob { animation: none !important; }
+  .land, .rise { animation: none !important; opacity: 1; }
 }
-
-section[id] { scroll-margin-top: 64px; }
-/* Stamps start oversized before they thump down; never let that widen the page. */
-main { overflow-x: clip; }
-
-/* ---------- Navigation ---------- */
-.site-header { transition: box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out); }
-.site-header[data-stuck="true"] { box-shadow: 0 1px 0 var(--color-line), 0 6px 16px rgb(27 26 23 / 0.04); background-color: rgb(251 247 241 / 0.94); }
-.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--color-accent); transform-origin: left; transform: scaleX(0); pointer-events: none; }
-.nav-mark { position: absolute; left: 0; bottom: 0; width: 100px; height: 1px; background: var(--color-ink); transform-origin: left; opacity: 0; transition: transform 280ms var(--ease-out), opacity 160ms var(--ease-out); }
-
-/* Mobile menu stays mounted; transform and opacity transitions retarget cleanly if toggled mid-flight. */
-.mobile-menu { position: absolute; left: 0; right: 0; top: 100%; opacity: 0; transform: translateY(-8px); visibility: hidden; pointer-events: none;
-  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s linear 160ms; }
-.mobile-menu[data-open="true"] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s; }
-.menu-btn:active { transform: scale(0.95); }
-.menu-btn { transition: transform 160ms var(--ease-out); }
-.swap { position: absolute; inset: 0; opacity: 0; transform: scale(0.8) rotate(-45deg); filter: blur(2px); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms var(--ease-out); }
-.swap[data-on="true"] { opacity: 1; transform: none; filter: none; }
-
-/* ---------- FAQ: smooth open without JS, interruptible ---------- */
-details::details-content { block-size: 0; overflow: clip; transition: block-size 240ms var(--ease-out), content-visibility 240ms allow-discrete; }
-details[open]::details-content { block-size: auto; }
-summary { transition: color 160ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { summary:hover { color: var(--color-accent); } }
-
-/* ---------- Hand-drawn layer ---------- */
-.hand { font-family: var(--font-hand); font-weight: 600; letter-spacing: 0; }
-/* Marker highlight: a slightly tilted swipe of yellow that sweeps in left to right. */
-.mark { position: relative; white-space: nowrap; isolation: isolate; }
-.mark::before { content: ""; position: absolute; z-index: -1; left: -0.12em; right: -0.12em; top: 0.52em; bottom: 0.02em; border-radius: 0.2em 0.5em 0.3em 0.6em; background: var(--color-marker); transform: rotate(-1.2deg) scaleX(var(--mark, 1)); transform-origin: left; transition: transform 700ms var(--ease-out); }
-.mark[data-on="false"]::before { --mark: 0; }
-.squiggle { position: relative; white-space: nowrap; }
-.squiggle > svg { position: absolute; left: -2%; width: 104%; bottom: -0.2em; height: 0.32em; overflow: visible; }
-.doc-caret { display:inline-block; width:1.5px; height:1.1em; margin-left:1px; vertical-align:-0.15em; background: var(--color-accent); animation: caret 1s steps(1) 6 forwards; }
-@keyframes caret { 50% { opacity: 0; } }
-
-/* ---------- Mail room: tickets and rubber stamps ---------- */
-.ticket { position: relative; background: #fff; border: 1px solid var(--color-line); border-radius: 14px; box-shadow: 0 1px 2px rgb(27 26 23 / 0.05), 0 10px 24px -10px rgb(27 26 23 / 0.16); }
-/* the tear-off stub: a dashed rule with two half-circle notches */
-.ticket-stub { position: relative; border-right: 1.5px dashed rgb(27 26 23 / 0.18); }
-.ticket-stub::before, .ticket-stub::after { content: ""; position: absolute; right: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-bg); border: 1px solid var(--color-line); }
-.ticket-stub::before { top: -9px; clip-path: inset(50% 0 0 0); }
-.ticket-stub::after { bottom: -9px; clip-path: inset(0 0 50% 0); }
-.stamp { display: inline-flex; flex-direction: column; align-items: center; padding: 5px 12px 4px; border: 2.5px solid currentColor; border-radius: 8px; outline: 1px solid currentColor; outline-offset: 2px;
-  font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.14em; line-height: 1.05; text-transform: uppercase; filter: url(#ink); mix-blend-mode: multiply; opacity: 0.92; }
-.stamp small { font-size: 0.62em; letter-spacing: 0.08em; font-weight: 600; }
-/* Postage stamp: perforations are dots in the surface colour around the edge; the face covers the middle. */
-.postage { --hole: var(--color-bg); padding: 9px; background: radial-gradient(circle, var(--hole) 3.6px, transparent 4.1px) -6px -6px / 12px 12px, #fff; }
-.grain { background-image: radial-gradient(rgb(27 26 23 / 0.05) 1px, transparent 1px); background-size: 4px 4px; }
-
-/* Hero entrance. Pure CSS so it starts at first paint, while the page is still plain prerendered HTML. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-hero] { animation: hero-in 0.7s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) backwards; }
-  [data-hero="p"] { animation-delay: 80ms; }
-  [data-hero="cta"] { animation-delay: 160ms; }
-  [data-hero="card"] { animation-delay: 120ms; animation-duration: 0.8s; }
-  [data-hero="row"]:nth-child(1) { animation-delay: 400ms; }
-  [data-hero="row"]:nth-child(2) { animation-delay: 460ms; }
-  [data-hero="row"]:nth-child(3) { animation-delay: 520ms; }
-  [data-hero="row"]:nth-child(4) { animation-delay: 580ms; }
-  [data-hero="row"]:nth-child(n+5) { animation-delay: 640ms; }
-}
-@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
