@@ -23,7 +23,7 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-12 pt-10 lg:grid-cols-[1fr_340px] lg:pt-16">
         <h1 className="chonk rise text-[clamp(84px,15vw,220px)]">
-          Who’s<br /><span className="text-warm">warm</span><span className="text-pink">?</span>
+          Who’s <br /><span className="text-warm">warm</span><span className="text-pink">?</span>
         </h1>
         <div className="rise flex flex-col justify-end gap-6 lg:pb-6" style={{ animationDelay: "120ms" }}>
           <p className="text-[20px] font-semibold leading-snug">

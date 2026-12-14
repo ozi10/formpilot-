@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 
-const items = [
+export const faqItems = [
   ["What happens when I pass my limit?", "Nothing is lost. Submissions are unlimited on every plan, so they are still saved and emailed. Only AI scoring pauses until the month resets or you upgrade, and the email says so."],
   ["Does scoring slow down my visitors?", "Slightly. The submission is saved first, then scored, so the confirmation can take a couple of seconds longer than a plain form. If scoring ever fails, the lead is still saved and emailed unscored."],
   ["Is my email address exposed in my HTML?", "No. Your form carries only a public access key. The destination address is stored on our side, and you verify it before the first send."],
@@ -8,7 +8,7 @@ const items = [
   ["Who reads my submissions?", "An open AI model hosted by Groq classifies each one. It is listed as a subprocessor, alongside Resend, Neon and AWS."],
   ["Can I use it from Claude or my own code?", "Yes. Create a token under API access in the dashboard, then add the fillin-mcp server to Claude or Cursor, or call the REST API directly. A token acts as you and can be revoked any time."],
   ["Can people scan a QR code to fill my form?", "Yes. Every form has a hosted page, and the Share tab shows a QR code for it that you can download as PNG or SVG for flyers, menus or shop windows."],
-  ["How does it know what a good lead is?", "You write the criteria per form, for example “project budget over $5,000”. The free plan uses basic criteria."],
+  ["How does it know what a good lead is?", "You write the criteria per form, for example “project budget over ₹50,000”. On the free plan your own criteria are used for 5 scored leads a month. Paid plans use them on every scored lead."],
 ];
 
 export function Faq() {
@@ -17,7 +17,7 @@ export function Faq() {
       <div className="mx-auto grid max-w-[1180px] gap-12 px-6 py-28 lg:grid-cols-[4fr_7fr]">
         <h2 className="chonk text-[clamp(52px,7vw,104px)]">Good<br /><span className="text-grape">questions</span></h2>
         <div className="space-y-4">
-          {items.map(([q, a]) => (
+          {faqItems.map(([q, a]) => (
             <details key={q} className="sticker-sm group rounded-2xl bg-white px-5 py-4 open:bg-sun">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-bold">
                 {q}
