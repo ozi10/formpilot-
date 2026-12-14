@@ -8,7 +8,7 @@ const links: [string, string][] = [["Product", "#product"], ["How it works", "#h
 export function Logo() {
   return (
     <a href="#top" className="flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.02em]">
-      <span className="grid size-9 place-items-center rounded-lg border-[2.5px] border-ink bg-warm font-chonk text-[18px] text-white shadow-[3px_3px_0_var(--color-ink)]">F</span>Fillin
+      <span className="grid size-9 place-items-center rounded-lg border-[2.5px] border-ink bg-warm font-chonk text-[18px] text-ink shadow-[3px_3px_0_var(--color-ink)]">F</span>Fillin
     </a>
   );
 }
