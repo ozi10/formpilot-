@@ -39,13 +39,7 @@ export function Hero() {
 
       <div aria-hidden="true" className="relative mx-auto max-w-[1240px] overflow-hidden px-6 pb-24 pt-10">
         <div className="flex items-start justify-center gap-6 max-md:flex-col max-md:items-center max-md:gap-10">
-          <div className="relative">
-            <div className="press absolute -top-20 right-8 z-10 hidden md:block">
-              <div className="mx-auto h-12 w-7 rounded-t-full border-[2.5px] border-ink bg-warm" />
-              <div className="sticker-sm -mt-1 h-9 w-24 rounded-lg bg-ink" />
-            </div>
-            <LeadCard lead={LEADS[0]!} />
-          </div>
+          <LeadCard lead={LEADS[0]!} />
           <LeadCard lead={LEADS[1]!} className="md:mt-10" />
           <LeadCard lead={LEADS[2]!} className="md:mt-4" />
         </div>
