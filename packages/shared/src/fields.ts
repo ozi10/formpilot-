@@ -294,6 +294,13 @@ export function designFromSettings(settings: unknown): FormDesign {
 /** A form's owner can pause AI scoring. Leads are still saved and emailed, just without a label, and they don't use the monthly scoring allowance. */
 export const scoringPausedFromSettings = (settings: unknown): boolean => (settings as { scoringPaused?: unknown } | null)?.scoringPaused === true;
 
-/** How a form's owner wants lead alerts: one email per lead right away (default), or one summary a day. */
-export type LeadEmails = "instant" | "daily";
-export const leadEmailsFromSettings = (settings: unknown): LeadEmails => ((settings as { leadEmails?: unknown } | null)?.leadEmails === "daily" ? "daily" : "instant");
+/** The two email alerts a form's owner can switch on or off separately: one email per lead, and one summary a day. */
+export interface AlertPrefs { instant: boolean; daily: boolean }
+export const alertPrefsFromSettings = (settings: unknown): AlertPrefs => {
+  const s = settings as { alertInstant?: unknown; alertDaily?: unknown; leadEmails?: unknown } | null;
+  if (typeof s?.alertInstant === "boolean" || typeof s?.alertDaily === "boolean") return { instant: s.alertInstant !== false, daily: s.alertDaily === true };
+  // Forms saved before there were two switches stored one choice.
+  return s?.leadEmails === "daily" ? { instant: false, daily: true } : { instant: true, daily: false };
+};
+/** What really happens on a plan. If the daily summary was the only alert on and the plan no longer has it, per-lead emails carry on so nothing goes silent by accident. */
+export const effectiveAlerts = (p: AlertPrefs, dailyAllowed: boolean): AlertPrefs => ({ daily: p.daily && dailyAllowed, instant: p.instant || (p.daily && !dailyAllowed) });

@@ -16,7 +16,7 @@ import { requireCtx } from "@/lib/session";
 import { CriteriaNote } from "@/components/CriteriaNote";
 import { hostedUrl } from "@/lib/hosted";
 import { QrCode } from "@/components/QrCode";
-import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, setScoringPaused, setLeadEmails, updateForm } from "../actions";
+import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, setScoringPaused, setAlert, updateForm } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
 
@@ -184,24 +184,46 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
   );
 }
 
+function AlertToggle({ on, locked, title, body, action }: { on: boolean; locked?: boolean; title: string; body: string; action: () => Promise<void> }) {
+  return (
+    <div className={`flex items-start justify-between gap-4 rounded-xl border-2 px-4 py-3 ${on ? "border-ink bg-card shadow-[3px_3px_0_var(--color-ink)]" : "border-line"}`}>
+      <div className="min-w-0 max-w-[420px]">
+        <p className="text-[15px] font-medium">{title}{locked && <span className="ml-2 rounded-md bg-raised px-1.5 py-0.5 align-middle text-[12px] font-normal text-ink-2">Pro</span>}</p>
+        <p className="mt-0.5 text-[13px] text-ink-2">{body}</p>
+      </div>
+      {locked
+        ? <span className="mt-0.5 shrink-0 text-[13px] text-ink-2">Off</span>
+        : <form action={action} className="shrink-0">
+            <button type="submit" role="switch" aria-checked={on} aria-label={title} className={`relative mt-0.5 h-7 w-12 rounded-full border-2 border-ink transition-colors ${on ? "bg-ink" : "bg-card"}`}>
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full transition-[left] ${on ? "left-[22px] bg-white" : "left-0.5 bg-ink"}`} />
+            </button>
+          </form>}
+    </div>
+  );
+}
+
 function Settings({ form, plan, criteriaUsed }: { form: FormRow; plan: PlanId; criteriaUsed: number }) {
   return (
     <div className="max-w-[640px] space-y-10">
       <FormEditor action={updateForm.bind(null, form.id)} criteriaNote={<CriteriaNote plan={plan} used={criteriaUsed} />} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
       <section className="space-y-4 border-t border-line pt-8">
         <h2 className="text-[16px]">Email alerts</h2>
-        {PLANS[plan].dailySummary ? (<>
-          <p className="text-[14px] text-ink-2">{form.leadEmails === "daily"
-            ? "You get one summary email a day at about 8:00 am India time, with the last 24 hours of leads, warm ones first. Nothing is sent on days with no new leads, and spam is only counted."
-            : "You get an email alert for every new lead, as it arrives, with no limit. Spam is never emailed."} Every lead is saved in the dashboard either way.</p>
-          <form action={setLeadEmails.bind(null, form.id, form.leadEmails === "daily" ? "instant" : "daily")}>
-            <Btn type="submit" variant="ghost">{form.leadEmails === "daily" ? "Email me every lead instead" : "Switch to a daily summary"}</Btn>
-          </form>
-        </>) : (<>
-          <p className="text-[14px] text-ink-2">You get an email alert for every new lead, as it arrives, with no limit. Spam is never emailed. Every lead is saved in the dashboard either way.</p>
-          <p className="text-[14px] text-ink-2">Prefer one summary a day instead, with warm leads first? That comes with the Pro plan.</p>
-          <a href="/account?tab=plan" className="inline-block rounded-lg border-2 border-ink px-4 py-2 text-[14px] font-medium shadow-[2px_2px_0_var(--color-ink)]">See the Pro plan</a>
-        </>)}
+        <p className="text-[14px] text-ink-2">Pick how Fillin tells you about new leads. The two switches work separately, so you can keep both on, either one, or neither. Every lead is saved in your dashboard either way, and spam is never emailed.</p>
+        <div className="space-y-3">
+          <AlertToggle on={form.alerts.instant} title="Email for every lead" body="One email per new lead, as it arrives, with its label and score. No limit." action={setAlert.bind(null, form.id, "instant", !form.alerts.instant)} />
+          <AlertToggle on={form.alerts.daily && PLANS[plan].dailySummary} locked={!PLANS[plan].dailySummary} title="Daily summary" body="A single email with the last 24 hours of leads, warm ones first. Spam is counted, not listed." action={setAlert.bind(null, form.id, "daily", !form.alerts.daily)} />
+        </div>
+        <div className="rounded-xl bg-raised px-4 py-3 text-[13px] text-ink-2">
+          <p className="mb-1.5 font-medium text-ink">How the daily summary works</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>It is sent once a day at <strong className="font-medium text-ink">8:00 am IST</strong>, which is <strong className="font-medium text-ink">2:30 am UTC</strong>. The time is the same for every account for now.</li>
+            <li>It covers the 24 hours before it is sent. Switching on mid-day can include leads you were already emailed about.</li>
+            <li>No new leads means no email that day.</li>
+            <li>It does not replace the per-lead emails. With both switches on you get each lead as it arrives and the summary in the morning. With both off you get no emails, and leads still appear in your dashboard.</li>
+            <li>Forms in your workspace that send to the same address share one summary email.</li>
+          </ul>
+        </div>
+        {!PLANS[plan].dailySummary && <a href="/account?tab=plan" className="inline-block rounded-lg border-2 border-ink px-4 py-2 text-[14px] font-medium shadow-[2px_2px_0_var(--color-ink)]">Upgrade to Pro for daily summaries</a>}
       </section>
       <section className="space-y-4 border-t border-line pt-8">
         <h2 className="text-[16px]">AI scoring</h2>

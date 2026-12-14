@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, leadEmailsFromSettings, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, alertPrefsFromSettings, effectiveAlerts, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
 import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -57,8 +57,8 @@ async function processLead(submissionId: string, notify: boolean) {
     }
   }
   if (!notify || r.label === "spam") return;
-  // Owners who chose the daily summary get this lead in it instead of a single email now.
-  if (leadEmailsFromSettings(r.settings) === "daily" && PLANS[r.plan]?.dailySummary) return;
+  // Owners choose per form whether to be emailed for every lead. The daily summary is a separate switch.
+  if (!effectiveAlerts(alertPrefsFromSettings(r.settings), !!PLANS[r.plan]?.dailySummary).instant) return;
   await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, fixUrl: `${APP_URL}/fix/${submissionId}`, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
 }
 
@@ -68,8 +68,8 @@ async function processLead(submissionId: string, notify: boolean) {
  */
 async function sendDigests() {
   const all = await q<{ id: string; name: string; workspace_id: string; destination_email: string; settings: unknown; plan: PlanId }>(
-    "select f.id, f.name, f.workspace_id, f.destination_email, f.settings, w.plan from forms f join workspaces w on w.id = f.workspace_id where f.destination_verified and not f.disabled and f.settings->>'leadEmails' = 'daily' order by f.created_at");
-  const forms = all.filter((f) => PLANS[f.plan]?.dailySummary); // a downgraded workspace is back on one email per lead
+    "select f.id, f.name, f.workspace_id, f.destination_email, f.settings, w.plan from forms f join workspaces w on w.id = f.workspace_id where f.destination_verified and not f.disabled and (f.settings->>'alertDaily' = 'true' or f.settings->>'leadEmails' = 'daily') order by f.created_at");
+  const forms = all.filter((f) => PLANS[f.plan]?.dailySummary && alertPrefsFromSettings(f.settings).daily); // a downgraded workspace is back on one email per lead
   const groups = new Map<string, typeof forms>();
   for (const f of forms) { const k = `${f.workspace_id}|${f.destination_email.toLowerCase()}`; groups.set(k, [...(groups.get(k) ?? []), f]); }
   let sent = 0;

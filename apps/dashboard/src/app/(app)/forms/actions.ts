@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { emailSchema, templateFields, isSafeRedirect, sanitizeDesign, sanitizeFields, sampleSubmission, fieldsFromSettings, softFormCap, PLANS } from "@formpilot/shared";
+import { emailSchema, templateFields, isSafeRedirect, sanitizeDesign, sanitizeFields, sampleSubmission, fieldsFromSettings, softFormCap, PLANS, alertPrefsFromSettings } from "@formpilot/shared";
 import { withUser } from "@/lib/db";
 import { isUuid } from "@/lib/forms";
 import { newAccessKey } from "@/lib/keys";
@@ -108,14 +108,18 @@ export async function setScoringPaused(id: string, paused: boolean) {
   revalidatePath(`/forms/${id}`); revalidatePath("/forms");
 }
 
-/** Choose between one email per lead and a single daily summary. Leads are saved either way. */
-export async function setLeadEmails(id: string, mode: "instant" | "daily") {
+/** Turn one of the two email alerts on or off for a form: "instant" (an email per lead) or "daily" (one summary a day). Leads are saved either way. */
+export async function setAlert(id: string, kind: "instant" | "daily", on: boolean) {
   const ctx = await requireCtx();
-  if (!isUuid(id) || (mode !== "instant" && mode !== "daily")) return;
-  if (mode === "daily" && !PLANS[ctx.plan].dailySummary) return; // the daily summary is a Pro feature
+  if (!isUuid(id) || (kind !== "instant" && kind !== "daily") || typeof on !== "boolean") return;
+  if (kind === "daily" && on && !PLANS[ctx.plan].dailySummary) return; // the daily summary is a Pro feature
   await withUser(ctx.userId, async (c) => {
-    const r = await c.query("update forms set settings = coalesce(settings, '{}'::jsonb) || jsonb_build_object('leadEmails', $2::text) where id=$1", [id, mode]);
-    if (r.rowCount) await c.query("insert into audit_logs (workspace_id, actor, action, meta) values ($1,$2,$3,$4)", [ctx.workspaceId, ctx.userId, "form.lead_emails", JSON.stringify({ form: id, mode })]);
+    const cur = (await c.query<{ settings: unknown }>("select settings from forms where id=$1", [id])).rows[0];
+    if (!cur) return;
+    const prefs = alertPrefsFromSettings(cur.settings);
+    const next = { ...prefs, [kind]: on };
+    await c.query("update forms set settings = (coalesce(settings, '{}'::jsonb) - 'leadEmails') || jsonb_build_object('alertInstant', $2::boolean, 'alertDaily', $3::boolean) where id=$1", [id, next.instant, next.daily]);
+    await c.query("insert into audit_logs (workspace_id, actor, action, meta) values ($1,$2,$3,$4)", [ctx.workspaceId, ctx.userId, "form.alerts", JSON.stringify({ form: id, ...next })]);
   });
   revalidatePath(`/forms/${id}`);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { leadEmailsFromSettings } from "./fields";
+import { alertPrefsFromSettings, effectiveAlerts } from "./fields";
 import { digestEmail, leadEmail, readToken, sendMail, signToken, verificationEmail } from "./mail";
 
 describe("tokens", () => {
@@ -66,12 +66,29 @@ describe("fix-the-label link", () => {
   });
 });
 
-describe("leadEmailsFromSettings", () => {
-  it("defaults to instant and only accepts daily explicitly", () => {
-    expect(leadEmailsFromSettings(null)).toBe("instant");
-    expect(leadEmailsFromSettings({})).toBe("instant");
-    expect(leadEmailsFromSettings({ leadEmails: "weekly" })).toBe("instant");
-    expect(leadEmailsFromSettings({ leadEmails: "daily" })).toBe("daily");
+describe("email alert switches", () => {
+  it("default to per-lead emails on and the summary off", () => {
+    expect(alertPrefsFromSettings(null)).toEqual({ instant: true, daily: false });
+    expect(alertPrefsFromSettings({})).toEqual({ instant: true, daily: false });
+  });
+  it("read forms saved with the old single choice", () => {
+    expect(alertPrefsFromSettings({ leadEmails: "daily" })).toEqual({ instant: false, daily: true });
+    expect(alertPrefsFromSettings({ leadEmails: "instant" })).toEqual({ instant: true, daily: false });
+    expect(alertPrefsFromSettings({ leadEmails: "weekly" })).toEqual({ instant: true, daily: false });
+  });
+  it("allow every combination, including both on and both off", () => {
+    expect(alertPrefsFromSettings({ alertInstant: true, alertDaily: true })).toEqual({ instant: true, daily: true });
+    expect(alertPrefsFromSettings({ alertInstant: false, alertDaily: false })).toEqual({ instant: false, daily: false });
+    expect(alertPrefsFromSettings({ alertInstant: false, alertDaily: true })).toEqual({ instant: false, daily: true });
+  });
+  it("new switches win over the old key", () => {
+    expect(alertPrefsFromSettings({ leadEmails: "daily", alertInstant: true, alertDaily: false })).toEqual({ instant: true, daily: false });
+  });
+  it("on a plan without the summary, only the summary being on falls back to per-lead emails; deliberately off stays off", () => {
+    expect(effectiveAlerts({ instant: false, daily: true }, false)).toEqual({ instant: true, daily: false });
+    expect(effectiveAlerts({ instant: true, daily: true }, false)).toEqual({ instant: true, daily: false });
+    expect(effectiveAlerts({ instant: false, daily: false }, false)).toEqual({ instant: false, daily: false });
+    expect(effectiveAlerts({ instant: false, daily: true }, true)).toEqual({ instant: false, daily: true });
   });
 });
 
