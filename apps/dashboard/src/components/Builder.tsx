@@ -118,7 +118,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
     <form action={run} className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
       <input type="hidden" name="build_json" value={build} />
       <div className="min-w-0 space-y-6">
-        {fresh && <p className="rounded-xl border border-line bg-card px-4 py-3 text-[14px] text-ink-2">Your form is ready. Add, remove or change any question here, then open the <span className="font-medium text-ink">Share</span> tab to get the link or embed.</p>}
+        {fresh && <p className="rounded-2xl sticker bg-card px-4 py-3 text-[14px] text-ink-2">Your form is ready. Add, remove or change any question here, then open the <span className="font-medium text-ink">Share</span> tab to get the link or embed.</p>}
 
         <ul className="space-y-2" aria-label="Form blocks">
           {rows.map((r, i) => {
@@ -129,13 +129,13 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
             const ops = CONDITION_OPS.filter((o) => !NUMERIC_OPS.has(o) || (parent && (SCORE_TYPES.has(parent.type) || parent.type === "number")));
             return (
               <li key={r.key} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (dragFrom.current !== null) move(dragFrom.current, i); dragFrom.current = null; }}
-                className={`rounded-xl border bg-card transition-[border-color,box-shadow] duration-150 ${open ? "border-warm/50" : "border-line"}`}>
+                className={`rounded-2xl border-2 border-ink bg-card transition-[box-shadow] duration-150 ${open ? "shadow-[4px_4px_0_var(--color-warm)]" : ""}`}>
                 <div className="flex items-center gap-1 p-2">
                   <span draggable aria-hidden="true" title="Drag to reorder" onDragStart={(e) => { dragFrom.current = i; e.dataTransfer.effectAllowed = "move"; const li = (e.target as HTMLElement).closest("li"); if (li) e.dataTransfer.setDragImage(li, 20, 20); }}
                     className="grid size-8 shrink-0 cursor-grab place-items-center rounded-md text-ink-3 hover:bg-raised active:cursor-grabbing"><GripVertical size={16} strokeWidth={1.5} /></span>
                   <input data-label={r.key} aria-label={`Label for block ${i + 1}`} value={r.label} maxLength={120} placeholder="Type a question" onChange={(e) => set(r.key, { label: e.target.value })}
                     className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-[15px] font-medium outline-none transition-colors duration-150 placeholder:font-normal hover:border-line focus-visible:border-warm focus-visible:bg-white" />
-                  {r.required && <span aria-label="Required" className="text-warm">*</span>}
+                  {r.required && <span aria-label="Required" className="text-warm-deep">*</span>}
                   {r.cond.on && parent && <span className="grid size-6 shrink-0 place-items-center rounded-md bg-warm-soft text-ink-2" title={`Shown only if “${parent.label}” ${OP_LABEL[r.cond.op]}${r.cond.op === "is_filled" ? "" : ` ${r.cond.value}`}`}><GitBranch size={13} strokeWidth={1.75} /><span className="sr-only">Has a show-only-if rule</span></span>}
                   <span className="hidden shrink-0 text-[12px] text-ink-3 2xl:block">{FIELD_TYPE_LABEL[r.type]}</span>
                   <IconBtn label={open ? "Close block settings" : "Block settings"} hint={FIELD_TYPE_LABEL[r.type]} pressed={open} onClick={() => setOpenKey(open ? null : r.key)}><SlidersHorizontal size={15} strokeWidth={1.5} /></IconBtn>
@@ -197,7 +197,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
         </ul>
 
         <div className="relative">
-          <div className="flex items-center gap-2 rounded-xl border border-dashed border-ink/25 bg-card/60 px-3 transition-colors duration-150 focus-within:border-warm focus-within:bg-card">
+          <div className="flex items-center gap-2 rounded-xl border-2 border-dashed border-ink/40 bg-card/60 px-3 transition-colors duration-150 focus-within:border-warm focus-within:bg-card">
             <Plus size={16} strokeWidth={1.5} className="text-ink-3" />
             <input aria-label="Add a block" aria-controls="slash-menu" aria-expanded={matches.length > 0} role="combobox" value={cmd} disabled={rows.length >= MAX_FORM_FIELDS}
               placeholder={rows.length >= MAX_FORM_FIELDS ? `Up to ${MAX_FORM_FIELDS} blocks` : "Type a question and press Enter, or type / for block types"}
@@ -212,7 +212,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
             <span className="hidden text-[12px] text-ink-3 tnum sm:block">{rows.length} of {MAX_FORM_FIELDS}</span>
           </div>
           {matches.length > 0 && (
-            <ul id="slash-menu" role="listbox" className="absolute z-10 mt-1 w-full max-w-sm overflow-hidden rounded-xl border border-line bg-card p-1 shadow-[0_8px_24px_rgb(27_26_23/0.1)]">
+            <ul id="slash-menu" role="listbox" className="absolute z-10 mt-1 w-full max-w-sm overflow-hidden rounded-2xl sticker bg-card p-1">
               {matches.map((t, i) => (
                 <li key={t} role="option" aria-selected={i === hi}>
                   <button type="button" onMouseEnter={() => setHi(i)} onClick={() => add(t)} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] ${i === hi ? "bg-raised" : ""}`}>{FIELD_TYPE_LABEL[t]}<span className="font-mono text-[12px] text-ink-3">{t}</span></button>
@@ -227,7 +227,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
           </div>
         </div>
 
-        <details className="group rounded-xl border border-line bg-card">
+        <details className="group rounded-2xl sticker bg-card">
           <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-[15px] font-medium [&::-webkit-details-marker]:hidden">Design and page<span className="text-[13px] font-normal text-ink-3">Colours, font, title, thank-you message</span></summary>
           <div className="space-y-5 border-t border-line px-4 py-5 text-[14px]">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -295,9 +295,9 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
           </div>
         </details>
 
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-4 rounded-xl border border-line bg-white px-4 py-3 shadow-[0_6px_20px_rgb(27_26_23/0.07)]">
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-4 rounded-2xl sticker bg-white px-4 py-3">
           <Btn type="submit" arrow loading={pending} loadingLabel="Saving" disabled={!checked.ok}>Save changes</Btn>
-          <p role="status" aria-live="polite" className={`text-[13px] ${!checked.ok || state?.error ? "text-warm" : dirty ? "text-ink-3" : "text-ok"}`}>
+          <p role="status" aria-live="polite" className={`text-[13px] ${!checked.ok || state?.error ? "text-warm-deep" : dirty ? "text-ink-3" : "text-ok"}`}>
             {state?.error ?? (!checked.ok ? checked.error : dirty ? "Unsaved changes" : state?.fields?.saved ? "Saved. Live on your site within a minute." : "")}
           </p>
         </div>
@@ -310,7 +310,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
             {(["form", "page"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`rounded-md px-3 py-1 transition-colors duration-150 ${mode === m ? "bg-card font-medium shadow-sm" : "text-ink-3"}`}>{m === "form" ? "Form" : "Hosted page"}</button>)}
           </div>
         </div>
-        <div className="overflow-hidden rounded-xl border border-line" style={mode === "page" ? { background: css.wall, backgroundSize: css.size, animation: css.animate ? "fp-drift 22s ease-in-out infinite" : undefined } : { background: "#fff" }}>
+        <div className="overflow-hidden rounded-2xl sticker" style={mode === "page" ? { background: css.wall, backgroundSize: css.size, animation: css.animate ? "fp-drift 22s ease-in-out infinite" : undefined } : { background: "#fff" }}>
           <div className={mode === "page" ? "p-6" : "p-5"}><div ref={previewHost} data-testid="preview" />{!ready && <p className="text-[13px] text-ink-3">Loading preview. It needs the API running at {api}.</p>}</div>
         </div>
         <p className="mt-2 text-[12px] text-ink-3">Nothing is sent from the preview. Conditional blocks appear and disappear as you answer.</p>

@@ -42,7 +42,7 @@ export function AuthForm({ mode, next = "/forms", providers = [] }: { mode: "log
             <button key={p} type="button" onClick={() => social(p)} className="btn btn-ghost w-full justify-center gap-2.5">{ICONS[p]}Continue with {NAMES[p]}</button>
           ))}
         </div>
-        <div className="flex items-center gap-3 text-[12px] text-ink-3"><span className="h-px flex-1 bg-line" />or with email<span className="h-px flex-1 bg-line" /></div>
+        <div className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.06em] text-ink-3"><span className="h-0.5 flex-1 bg-ink/15" />or with email<span className="h-0.5 flex-1 bg-ink/15" /></div>
       </>
     )}
     <form onSubmit={submit} className="space-y-4">
@@ -52,7 +52,7 @@ export function AuthForm({ mode, next = "/forms", providers = [] }: { mode: "log
         <input id="password" name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={8} className="input" />
       </Field>
       {!signup && <p className="-mt-2 text-right text-[13px]"><Link href="/forgot-password" className="text-ink-2 underline underline-offset-4">Forgot password?</Link></p>}
-      <p role="alert" className="text-[13px] text-warm empty:hidden">{error}</p>
+      <p role="alert" className="text-[13px] text-warm-deep empty:hidden">{error}</p>
       <Btn type="submit" arrow loading={pending} loadingLabel={signup ? "Creating account" : "Signing in"} className="w-full">{signup ? "Create account" : "Sign in"}</Btn>
       <p className="pt-1 text-center text-[13px] text-ink-2">
         {signup ? <>Already have an account? <Link href="/login" className="font-medium text-ink underline underline-offset-4">Sign in</Link></> : <>New here? <Link href="/signup" className="font-medium text-ink underline underline-offset-4">Create an account</Link></>}

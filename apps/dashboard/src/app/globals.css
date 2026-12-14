@@ -1,71 +1,81 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource/bagel-fat-one/latin-400.css";
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-display: "Fraunces Variable", Georgia, serif;
-  --color-bg: #faf9f7;
+  --font-display: "Bagel Fat One", "Arial Black", Impact, sans-serif;
+  --color-bg: #eeece7;
   --color-card: #ffffff;
-  --color-raised: #f1efeb;
-  --color-ink: #1b1a17;
-  --color-ink-2: #57534b;
-  --color-ink-3: #6f6a62;
-  --color-line: rgb(27 26 23 / 0.1);
-  --color-warm: #c8460a;
-  --color-warm-deep: #a33806;
-  --color-warm-soft: #fcebdf;
-  --color-cold: #52627a;
-  --color-spam: #7d786f;
-  --color-ok: #15803d;
+  --color-raised: #e4e1da;
+  --color-ink: #17150f;
+  --color-ink-2: #4a463e;
+  --color-ink-3: #6f6a60;
+  --color-line: rgb(23 21 15 / 0.12);
+  /* Bright fills for labels and actions; warm-deep is the readable orange for text. */
+  --color-warm: #ff5b14;
+  --color-warm-deep: #c43d06;
+  --color-warm-soft: #ffe1cf;
+  --color-cold: #2f6bff;
+  --color-spam: #8b867b;
+  --color-ok: #0d7a52;
+  --color-sun: #ffd23f;
+  --color-pink: #ff4fa3;
+  --color-mint: #2fd598;
+  --color-grape: #8b5cf6;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html { color-scheme: light; scrollbar-color: rgb(27 26 23 / 0.18) transparent; scrollbar-width: thin; }
+html { color-scheme: light; scrollbar-color: rgb(23 21 15 / 0.25) transparent; scrollbar-width: thin; }
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-warm); }
-::selection { background: rgb(200 70 10 / 0.9); color: #fff; }
-:focus-visible { outline: 2px solid var(--color-warm); outline-offset: 2px; border-radius: 6px; }
-h1, h2, h3 { text-wrap: balance; font-weight: 500; }
-h1 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-variation-settings: "opsz" 144, "SOFT" 30; }
-.display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-variation-settings: "opsz" 144, "SOFT" 30; }
+::selection { background: var(--color-pink); color: #fff; }
+:focus-visible { outline: 3px solid var(--color-cold); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; font-weight: 600; }
+/* Page titles use the display face, the same one as the website. */
+h1, .display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 0.95 !important; }
 p { text-wrap: pretty; }
 .tnum { font-variant-numeric: tabular-nums; }
-input[type="checkbox"], input[type="radio"] { accent-color: var(--color-warm); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); }
 
-/* Controls. Flat, one radius, transitions name their properties. Press scales down; hover only on real pointers. */
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 500; font-size: 14px; white-space: nowrap; cursor: pointer; border: 1px solid transparent;
-  transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), opacity 150ms var(--ease-out); }
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { cursor: progress; opacity: 0.6; }
-.btn-sm { height: 30px; padding: 0 10px; font-size: 13px; }
-.btn-primary, .btn-warm { background: var(--color-warm); color: #fff; }
-.btn-ghost { background: transparent; color: var(--color-ink); border-color: rgb(27 26 23 / 0.16); }
-.btn-danger { background: transparent; color: #b42318; border-color: rgb(180 35 24 / 0.28); }
-@media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover:not(:disabled), .btn-warm:hover:not(:disabled) { background: var(--color-warm-deep); }
-  .btn-ghost:hover:not(:disabled) { background: #fff; border-color: rgb(27 26 23 / 0.3); }
-  .btn-danger:hover:not(:disabled) { background: #fef3f2; border-color: rgb(180 35 24 / 0.5); }
-  .input:hover { border-color: rgb(27 26 23 / 0.28); }
+@layer components {
+  /* Sticker depth: a solid offset shadow, never a blur. */
+  .sticker { border: 2px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+
+  /* Controls. Pills with a hard shadow that press into it. Hover only on real pointers. */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer;
+    border: 2px solid var(--color-ink); box-shadow: 3px 3px 0 var(--color-ink); color: var(--color-ink);
+    transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), background-color 150ms var(--ease-out); }
+  .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--color-ink); }
+  .btn:disabled { cursor: progress; opacity: 0.6; }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; box-shadow: 2px 2px 0 var(--color-ink); }
+  .btn-primary, .btn-warm { background: var(--color-warm); }
+  .btn-ghost { background: #fff; }
+  .btn-danger { background: #fff; color: #b42318; border-color: #b42318; box-shadow: 3px 3px 0 #b42318; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--color-ink); }
+    .btn-danger:hover:not(:disabled) { background: #fef3f2; box-shadow: 4px 4px 0 #b42318; }
+    .btn-ghost:hover:not(:disabled) { background: var(--color-sun); }
+  }
+  /* The roll and arrow classes stay in the markup; in a tool used all day they do not move. */
+  .roll { display: inline-block; }
+  .roll > span + span { display: none; }
+
+  .input { height: 40px; width: 100%; border-radius: 10px; border: 2px solid var(--color-ink); background: #fff; padding: 0 12px; font-size: 14px; transition: box-shadow 150ms var(--ease-out); }
+  textarea.input { height: auto; padding: 9px 12px; line-height: 1.5; resize: vertical; }
+  .input::placeholder { color: var(--color-ink-3); }
+  .input:focus-visible { outline: none; box-shadow: 3px 3px 0 var(--color-cold); }
+  .input[aria-invalid="true"] { border-color: var(--color-warm-deep); }
+
+  /* The stamp: lead labels, in the website's display face. */
+  .stamp { display: inline-block; padding: 2px 7px 0; border: 2px solid currentColor; border-radius: 5px; background: #fff; font-family: var(--font-display); font-size: 12px; letter-spacing: 0.04em; line-height: 16px; text-transform: uppercase; rotate: -4deg; }
 }
-/* The roll and arrow classes stay in the markup; in a tool used all day they do not move. */
-.roll { display: inline-block; }
-.roll > span + span { display: none; }
-
-.input { height: 38px; width: 100%; border-radius: 8px; border: 1px solid var(--color-line); background: #fff; padding: 0 12px; font-size: 14px; transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
-textarea.input { height: auto; padding: 9px 12px; line-height: 1.5; resize: vertical; }
-.input::placeholder { color: var(--color-ink-3); }
-.input:focus-visible { outline: none; border-color: var(--color-warm); box-shadow: 0 0 0 3px rgb(200 70 10 / 0.16); }
-.input[aria-invalid="true"] { border-color: var(--color-warm); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 360ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 45ms); }
 details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; } }
-
-/* The stamp: the one signature detail. Lead labels only. */
-.stamp { display: inline-block; padding: 1px 7px 0; border: 1.5px solid currentColor; border-radius: 4px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; line-height: 17px; text-transform: uppercase; rotate: -3deg; opacity: 0.9; }
 
 @keyframes fp-drift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { [style*='fp-drift'] { animation: none !important; } }

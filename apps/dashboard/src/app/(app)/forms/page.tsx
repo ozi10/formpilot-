@@ -38,13 +38,13 @@ export default async function FormsPage() {
       </section>
 
       {forms.length === 0 ? (
-        <div className="rise mt-6 rounded-2xl border border-dashed border-ink/20 px-6 py-16 text-center">
+        <div className="rise mt-6 rounded-2xl border-2 border-dashed border-ink/40 bg-white/50 px-6 py-16 text-center">
           <h2 className="text-[20px] tracking-[-0.01em]">Create your first form</h2>
           <p className="mx-auto mb-6 mt-2 max-w-[28rem] text-[15px] text-ink-2">Get an access key, paste a snippet into your site, and submissions start appearing here.</p>
           <BtnLink href="/forms/new" arrow>New form</BtnLink>
         </div>
       ) : (
-        <ul className="mt-6 overflow-hidden rounded-xl border border-line bg-card">
+        <ul className="mt-6 overflow-hidden rounded-2xl sticker bg-card">
           <li className="hidden grid-cols-[minmax(0,1fr)_100px_100px_120px] gap-4 border-b border-line px-5 py-2.5 text-[12px] text-ink-3 md:grid">
             <span>Form</span><span className="text-right">This month</span><span className="text-right">All time</span><span className="text-right">Last submission</span>
           </li>

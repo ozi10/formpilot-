@@ -3,9 +3,9 @@ import { SIGNUP_URL } from "./app-url";
 import { Pill } from "./ui";
 
 const groups: { name: string; tone: string; items: [string, string][] }[] = [
-  { name: "Creators", tone: "bg-pink text-white", items: [["Sell products online", "order"], ["Grow your newsletter", "newsletter"], ["Receive contact form messages", "contact"]] },
+  { name: "Creators", tone: "bg-pink", items: [["Sell products online", "order"], ["Grow your newsletter", "newsletter"], ["Receive contact form messages", "contact"]] },
   { name: "Product", tone: "bg-cold text-white", items: [["Gather audience feedback", "feedback"], ["Receive feature requests", "feature"], ["Run user research", "research"]] },
-  { name: "Marketing", tone: "bg-warm text-white", items: [["Generate leads", "demo"], ["Register users for an event", "event"], ["Measure customer satisfaction", "feedback"]] },
+  { name: "Marketing", tone: "bg-warm", items: [["Generate leads", "demo"], ["Register users for an event", "event"], ["Measure customer satisfaction", "feedback"]] },
   { name: "HR", tone: "bg-mint", items: [["Measure employee engagement", "engagement"], ["Receive job applications", "job"], ["Run exit surveys", "exit"]] },
   { name: "Office", tone: "bg-sun", items: [["Organize team events", "team_event"], ["Receive help desk tickets", "support"], ["Collect internal suggestions", "suggestions"]] },
   { name: "Personal", tone: "bg-grape text-white", items: [["Create an online quiz", "quiz"], ["Send an RSVP form", "rsvp"], ["Organize a volunteer signup", "volunteer"]] },

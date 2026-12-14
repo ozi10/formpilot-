@@ -75,7 +75,7 @@ export function Connect() {
 
 export function Channels() {
   const items = [
-    { icon: Code2, t: "Embed it", d: "One script tag on any site: Webflow, WordPress, Framer, plain HTML.", r: "-2deg", bg: "bg-pink text-white", sub: "text-white/85" },
+    { icon: Code2, t: "Embed it", d: "One script tag on any site: Webflow, WordPress, Framer, plain HTML.", r: "-2deg", bg: "bg-pink", sub: "text-ink/80" },
     { icon: Link2, t: "Link it", d: "A hosted page for your bio, a text or an email. No website needed.", r: "1.5deg", bg: "bg-mint", sub: "text-ink/75" },
     { icon: QrCode, t: "Print it", d: "A QR code for the counter, the flyer or the side of your van.", r: "-1deg", bg: "bg-white", sub: "text-ink-2", qr: true },
   ];

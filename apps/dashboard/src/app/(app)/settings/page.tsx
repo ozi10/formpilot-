@@ -41,7 +41,7 @@ export default async function Page() {
           <div><h2 className="text-[16px]">Let your AI agent build the form</h2><p className="mt-1 text-[14px] text-ink-2">Copy this prompt and paste it into Claude, ChatGPT, Cursor or any agent. It connects to Fillin, asks what you need, builds the form and publishes it the way you choose.</p></div>
           <CopyButton text={PROMPT} label="Copy prompt" />
         </div>
-        <details className="rounded-xl border border-line bg-card">
+        <details className="rounded-2xl sticker bg-card">
           <summary className="cursor-pointer px-4 py-3 text-[13px] text-ink-2">Read the prompt</summary>
           <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap border-t border-line p-4 font-mono text-[12px] leading-5 text-ink-2">{PROMPT}</pre>
         </details>
@@ -49,7 +49,7 @@ export default async function Page() {
       <section className="space-y-3 border-t border-line pt-8">
         <h2 className="text-[16px]">Use it with Claude Desktop, Cursor or any local MCP client</h2>
         <p className="text-[14px] text-ink-2">Add this to the client’s MCP settings. Replace the token with yours. For ChatGPT or Claude on the web, use the connector address shown when you create a token.</p>
-        <pre className="overflow-x-auto rounded-xl border border-line bg-white p-4 font-mono text-[12px] leading-5">{`{
+        <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-white p-4 font-mono text-[12px] leading-5">{`{
   "mcpServers": {
     "fillin": {
       "command": "npx",

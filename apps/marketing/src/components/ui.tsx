@@ -9,10 +9,10 @@ export function Stamp({ label, className = "" }: { label: Label; className?: str
 
 export type Tone = "warm" | "sun" | "ink" | "pink" | "cold" | "mint" | "white";
 export const TONE: Record<Tone, string> = {
-  warm: "bg-warm text-white",
+  warm: "bg-warm text-ink",
   sun: "bg-sun text-ink",
   ink: "bg-ink text-white",
-  pink: "bg-pink text-white",
+  pink: "bg-pink text-ink",
   cold: "bg-cold text-white",
   mint: "bg-mint text-ink",
   white: "bg-white text-ink",

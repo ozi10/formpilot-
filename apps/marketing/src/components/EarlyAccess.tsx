@@ -39,9 +39,9 @@ export function EarlyAccess() {
   return (
     <section id="early-access" className="border-t-[2.5px] border-ink bg-pink">
       <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-6 py-28 lg:grid-cols-2">
-        <div className="text-white">
-          <h2 className="chonk text-[clamp(52px,7.5vw,112px)]">Pro and<br />Business<br /><span className="text-sun">open soon</span></h2>
-          <p className="mt-6 max-w-[32rem] text-[18px] text-white/90">The free plan is open now. Paid plans start once billing is connected. Leave your email and we’ll write to you the day they do.</p>
+        <div>
+          <h2 className="chonk text-[clamp(52px,7.5vw,112px)]">Pro and<br />Business<br /><span className="text-white [text-shadow:4px_4px_0_var(--color-ink)]">open soon</span></h2>
+          <p className="mt-6 max-w-[32rem] text-[18px] font-medium">The free plan is open now. Paid plans start once billing is connected. Leave your email and we’ll write to you the day they do.</p>
         </div>
 
         <div aria-live="polite" className="sticker rounded-2xl bg-white p-7">
@@ -71,8 +71,8 @@ export function EarlyAccess() {
               {/* Honeypot: invisible to people, tempting to bots. */}
               <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
               <div className="flex flex-wrap items-center gap-4 pt-1">
-                <button type="submit" disabled={status === "sending"} className="pill bg-warm text-white">{status === "sending" ? "Sending" : "Join the waitlist"}<ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>
-                <p id="ea-error" role="alert" className="text-[14px] font-semibold text-warm empty:hidden">{status === "error" ? message : ""}</p>
+                <button type="submit" disabled={status === "sending"} className="pill bg-warm text-ink">{status === "sending" ? "Sending" : "Join the waitlist"}<ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>
+                <p id="ea-error" role="alert" className="text-[14px] font-semibold text-[#c43d06] empty:hidden">{status === "error" ? message : ""}</p>
               </div>
             </form>
           )}

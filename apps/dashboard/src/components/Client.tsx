@@ -8,7 +8,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   return (
     <button type="button" aria-label={label}
       onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); } catch { /* clipboard blocked: the text is selectable */ } }}
-      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-[0.97]">
+      className="btn btn-ghost btn-sm text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-[0.97]">
       {done ? <Check size={14} strokeWidth={1.75} className="text-ok" /> : <Copy size={14} strokeWidth={1.5} />}
       {done ? "Copied" : label}
     </button>
@@ -35,7 +35,7 @@ export function RunButton({ action, children, doneLabel }: { action: () => Promi
   return (
     <span className="inline-flex flex-wrap items-center gap-3">
       <Btn type="button" variant="ghost" loading={pending} loadingLabel="Sending" onClick={() => start(async () => { setMsg((await action()) ?? { ok: true, message: doneLabel ?? "Done" }); })}>{children}</Btn>
-      <span role="status" aria-live="polite" className={`text-[13px] ${msg?.ok ? "text-ok" : "text-warm"}`}>{msg?.message}</span>
+      <span role="status" aria-live="polite" className={`text-[13px] ${msg?.ok ? "text-ok" : "text-warm-deep"}`}>{msg?.message}</span>
     </span>
   );
 }

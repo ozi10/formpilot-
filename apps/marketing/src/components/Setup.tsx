@@ -6,7 +6,7 @@ const TAG = "#9a95a6", KEY = "#ffd23f";
 
 const steps: [string, string, string][] = [
   ["Create a form", "Verify your email once and get an access key.", "bg-cold text-white"],
-  ["Point your form at us", "A plain HTML form or a fetch call, form-encoded or JSON.", "bg-pink text-white"],
+  ["Point your form at us", "A plain HTML form or a fetch call, form-encoded or JSON.", "bg-pink"],
   ["Read your inbox top down", "The best leads arrive first, with the reason beside the score.", "bg-mint"],
 ];
 

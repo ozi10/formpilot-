@@ -20,7 +20,7 @@ export function CookieBanner() {
   if (!open) return null;
   const choose = (accept: boolean) => { setConsent(accept); setOpen(false); };
   return (
-    <div role="dialog" aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[640px] rounded-2xl border border-line bg-white p-4 shadow-[0_8px_32px_rgba(27,26,23,0.14)] sm:p-5">
+    <div role="dialog" aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[640px] rounded-2xl sticker bg-white p-4 sm:p-5">
       <p className="text-[14px] leading-[22px] text-ink-2">
         <span className="font-medium text-ink">Your choice on cookies.</span> We always use the essential cookie that keeps you signed in. With your OK we also use privacy-friendly analytics (Umami) and error reporting (Sentry) to improve Fillin. You can change this any time from “Cookie settings” in the sidebar.
       </p>

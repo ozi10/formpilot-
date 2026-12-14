@@ -13,7 +13,7 @@ export function QrCode({ url, name }: { url: string; name: string }) {
   const downloadPng = async () => save(await (await import("qrcode")).default.toDataURL(url, { width: 1024, margin: 2, errorCorrectionLevel: "M" }), "png");
 
   return (
-    <div className="flex flex-wrap items-center gap-5 rounded-xl border border-line bg-card p-4">
+    <div className="flex flex-wrap items-center gap-5 rounded-2xl sticker bg-card p-4">
       <div role="img" aria-label={`QR code that opens ${name}`} data-testid="qr" className="size-[148px] shrink-0 overflow-hidden rounded-lg border border-line bg-white [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} />
       <div className="min-w-[14rem] flex-1">
         <p className="text-[14px] text-ink-2">Print it on a flyer, a menu, a shop window or a business card. Scanning it opens this form on any phone.</p>

@@ -111,18 +111,18 @@ export function Pricing() {
           {(["free", "pro", "business"] as PlanId[]).map((id) => {
             const featured = id === "pro";
             return (
-              <div key={id} className={`sticker relative flex flex-col rounded-2xl p-7 ${featured ? "bg-warm text-white" : "bg-white"}`}>
+              <div key={id} className={`sticker relative flex flex-col rounded-2xl p-7 ${featured ? "bg-warm text-ink" : "bg-white"}`}>
                 {featured && <span className="absolute -top-5 right-5"><span className="stamp bg-sun !text-[18px] text-ink">Most picked</span></span>}
                 <h3 className="font-chonk text-[30px] uppercase leading-none">{copy[id].name}</h3>
-                <p className={`mt-2 text-[15px] ${featured ? "text-white/85" : "text-ink-2"}`}>{copy[id].blurb}</p>
+                <p className={`mt-2 text-[15px] ${featured ? "text-ink/80" : "text-ink-2"}`}>{copy[id].blurb}</p>
                 <div className="mt-7"><Price plan={id} billing={billing} currency={currency} /></div>
                 <div className="mt-7"><Pill href={id === "free" ? SIGNUP_URL : "#early-access"} onClick={id === "free" ? undefined : () => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: id }))} tone={featured ? "ink" : id === "free" ? "sun" : "white"} arrow className="w-full">{copy[id].cta}</Pill></div>
-                <dl className={`mt-7 divide-y text-[14px] ${featured ? "divide-white/25 border-t border-white/25" : "divide-ink/10 border-t border-ink/10"}`}>
+                <dl className={`mt-7 divide-y text-[14px] ${featured ? "divide-ink/20 border-t border-ink/20" : "divide-ink/10 border-t border-ink/10"}`}>
                   {rows(id).map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-4 py-2.5"><dt className={featured ? "text-white/85" : "text-ink-2"}>{k}</dt><dd className="text-right font-semibold tnum">{v}</dd></div>
+                    <div key={k} className="flex justify-between gap-4 py-2.5"><dt className={featured ? "text-ink/80" : "text-ink-2"}>{k}</dt><dd className="text-right font-semibold tnum">{v}</dd></div>
                   ))}
                 </dl>
-                <ul className={`mt-5 space-y-2.5 pt-1 text-[14px] ${featured ? "text-white/90" : "text-ink-2"}`}>
+                <ul className={`mt-5 space-y-2.5 pt-1 text-[14px] ${featured ? "text-ink/85" : "text-ink-2"}`}>
                   {extras[id].map((e) => <li key={e} className="grid grid-cols-[16px_1fr] gap-2.5"><Check size={16} strokeWidth={2.5} className="mt-[3px]" />{e}</li>)}
                 </ul>
               </div>

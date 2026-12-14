@@ -9,7 +9,7 @@ function InboxPanel() {
     { n: "Mina Sato", m: "Do you have a student discount?", l: "cold", s: 44, t: "3h" },
     { n: "SEO Rocket", m: "Rank #1 on Google in 7 days", l: "spam", s: 2, t: "5h" },
   ];
-  const chip: Record<Label, string> = { warm: "bg-warm text-white", cold: "bg-cold text-white", spam: "bg-white/15 text-white/60" };
+  const chip: Record<Label, string> = { warm: "bg-warm text-ink", cold: "bg-cold text-white", spam: "bg-white/15 text-white/60" };
   return (
     <Panel>
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 text-[13px]">
@@ -80,7 +80,7 @@ function AgentPanel() {
 }
 
 function Row({ panel, kicker, kickerTone, title, body, cta, href, flip }: { panel: React.ReactNode; kicker: string; kickerTone: Tone; title: string; body: string; cta: string; href: string; flip?: boolean }) {
-  const kick: Record<Tone, string> = { warm: "bg-warm text-white", sun: "bg-sun", ink: "bg-ink text-white", pink: "bg-pink text-white", cold: "bg-cold text-white", mint: "bg-mint", white: "bg-white" };
+  const kick: Record<Tone, string> = { warm: "bg-warm text-ink", sun: "bg-sun", ink: "bg-ink text-white", pink: "bg-pink text-ink", cold: "bg-cold text-white", mint: "bg-mint", white: "bg-white" };
   return (
     <div className={`grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 [&>*]:min-w-0 ${flip ? "lg:[&>*:first-child]:order-2" : ""}`}>
       <div>{panel}</div>

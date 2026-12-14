@@ -69,11 +69,11 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
           <Link href={`/forms/${id}`} aria-current={filter === "all" ? "true" : undefined} className={`rounded-md px-3 py-1.5 transition-colors duration-150 ${filter === "all" ? "bg-card font-medium shadow-sm" : "text-ink-3 hover:text-ink"}`}>Inbox</Link>
           <Link href={q({ filter: "spam" })} aria-current={filter === "spam" ? "true" : undefined} className={`rounded-md px-3 py-1.5 transition-colors duration-150 ${filter === "spam" ? "bg-card font-medium shadow-sm" : "text-ink-3 hover:text-ink"}`}>Spam review <span className="tnum text-ink-3">{spam}</span></Link>
         </div>
-        <a href={`/forms/${id}/export`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-ink active:scale-[0.97]"><Download size={14} strokeWidth={1.5} />Export CSV</a>
+        <a href={`/forms/${id}/export`} className="btn btn-ghost btn-sm text-[13px] text-ink-2 transition-[background-color,color,transform] duration-150 [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-ink active:scale-[0.97]"><Download size={14} strokeWidth={1.5} />Export CSV</a>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ink/20 px-6 py-14 text-center">
+        <div className="rounded-2xl border-2 border-dashed border-ink/40 bg-white/50 px-6 py-14 text-center">
           <p className="font-medium">{filter === "spam" ? "Nothing in spam review" : "No submissions yet"}</p>
           <p className="mx-auto mt-1.5 max-w-[26rem] text-[14px] text-ink-2">{filter === "spam" ? "Submissions caught by the honeypot appear here. Nothing is deleted automatically." : <>Paste the snippet from the <Link href={`/forms/${id}?tab=setup`} className="font-medium text-ink underline underline-offset-4">Setup tab</Link> into your site, or send a test from there.</>}</p>
         </div>
@@ -115,8 +115,8 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
         <div className="mt-4 flex items-center justify-between text-[13px] text-ink-2">
           <span className="tnum">Page {page} of {pages}</span>
           <span className="flex gap-2">
-            {page > 1 && <Link className="rounded-lg border border-line bg-card px-3 py-1.5 hover:bg-white" href={q({ ...(filter === "spam" ? { filter } : {}), page: String(page - 1) })}>Previous</Link>}
-            {page < pages && <Link className="rounded-lg border border-line bg-card px-3 py-1.5 hover:bg-white" href={q({ ...(filter === "spam" ? { filter } : {}), page: String(page + 1) })}>Next</Link>}
+            {page > 1 && <Link className="btn btn-ghost btn-sm" href={q({ ...(filter === "spam" ? { filter } : {}), page: String(page - 1) })}>Previous</Link>}
+            {page < pages && <Link className="btn btn-ghost btn-sm" href={q({ ...(filter === "spam" ? { filter } : {}), page: String(page + 1) })}>Next</Link>}
           </span>
         </div>
       )}
@@ -126,7 +126,7 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
 
 function Code({ title, code }: { title: string; code: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-card">
+    <div className="overflow-hidden rounded-2xl sticker bg-card">
       <div className="flex h-11 items-center justify-between border-b border-line pl-4 pr-2"><span className="font-mono text-[12px] text-ink-3">{title}</span><CopyButton text={code} /></div>
       <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-[20px] text-ink-2"><code>{code}</code></pre>
     </div>
@@ -136,18 +136,18 @@ function Code({ title, code }: { title: string; code: string }) {
 function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
   return (
     <div className="max-w-[760px] space-y-8">
-      {fresh && <p className="rise flex items-center gap-2 rounded-xl bg-warm-soft px-4 py-3 text-[14px]"><Check size={16} strokeWidth={1.75} className="text-warm" />Form created. Copy the snippet below into your site.</p>}
+      {fresh && <p className="rise flex items-center gap-2 rounded-2xl sticker bg-mint px-4 py-3 text-[14px]"><Check size={16} strokeWidth={1.75} className="text-warm-deep" />Form created. Copy the snippet below into your site.</p>}
       <section>
         <h2 className="text-[16px]">Access key</h2>
         <p className="mb-3 mt-1 text-[14px] text-ink-2">Public by design. It only lets people send submissions to this form.</p>
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-2">
+        <div className="flex items-center justify-between gap-3 rounded-2xl sticker bg-card py-2 pl-4 pr-2">
           <code className="min-w-0 truncate font-mono text-[13px]" data-testid="access-key">{form.access_key}</code><CopyButton text={form.access_key} />
         </div>
       </section>
       <section className="space-y-4">
         <section className="space-y-3">
           <div><h2 className="text-[16px]">Share a link</h2><p className="mt-1 text-[14px] text-ink-2">A page for this form with your title, logo and colours. Use it in an Instagram bio, a text message or an email, with no website needed. Add <span className="font-mono">?utm_source=instagram</span> to see where leads come from, once you’ve added that hidden field in Build.</p></div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-2"><code className="min-w-0 truncate font-mono text-[13px]" data-testid="hosted-link">{hostedUrl(form.access_key)}</code><CopyButton text={hostedUrl(form.access_key)} /></div>
+          <div className="flex items-center justify-between gap-3 rounded-2xl sticker bg-card py-2 pl-4 pr-2"><code className="min-w-0 truncate font-mono text-[13px]" data-testid="hosted-link">{hostedUrl(form.access_key)}</code><CopyButton text={hostedUrl(form.access_key)} /></div>
         </section>
         <section className="space-y-3">
           <div><h2 className="text-[16px]">Share a QR code</h2><p className="mt-1 text-[14px] text-ink-2">The same hosted page, as a code people can scan.</p></div>
@@ -164,7 +164,7 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
         <p className="mb-3 mt-1 text-[14px] text-ink-2">Sends a real submission through the public API, the same way a visitor’s browser would.</p>
         <RunButton action={sendTest.bind(null, form.id)}>Send test submission</RunButton>
       </section>
-      <section className="rounded-xl border border-line bg-card px-4 py-3 text-[14px] text-ink-2">
+      <section className="rounded-2xl sticker bg-card px-4 py-3 text-[14px] text-ink-2">
         {form.destination_verified
           ? <p><span className="font-medium text-ink">Email alerts are on.</span> New submissions are emailed to {form.destination_email}, with the visitor’s address in Reply-To.</p>
           : <div className="space-y-3"><p><span className="font-medium text-ink">Confirm {form.destination_email} to start receiving alerts.</span> Submissions are saved either way. We emailed a confirm link when you created the form.</p><RunButton action={resendVerification.bind(null, form.id)}>Send confirmation email</RunButton></div>}

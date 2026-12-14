@@ -20,7 +20,7 @@ export function FormEditor({ action, initial, submitLabel, loadingLabel, default
       <Field label="Thank-you page" htmlFor="redirect_url" hint="Optional. Where to send visitors after a plain HTML form. Must start with https://"><input id="redirect_url" name="redirect_url" type="url" defaultValue={v("redirect_url")} className="input" placeholder="https://yoursite.com/thanks" /></Field>
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <Btn type="submit" arrow loading={pending} loadingLabel={loadingLabel}>{submitLabel}</Btn>
-        <p role="status" aria-live="polite" className={`text-[13px] ${state?.error ? "text-warm" : "text-ok"}`}>{state?.error ?? (saved ? "Saved" : "")}</p>
+        <p role="status" aria-live="polite" className={`text-[13px] ${state?.error ? "text-warm-deep" : "text-ok"}`}>{state?.error ?? (saved ? "Saved" : "")}</p>
       </div>
     </form>
   );
