@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, limitEmail, leadEmailsFromSettings, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, leadEmailsFromSettings, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
 import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -59,14 +59,6 @@ async function processLead(submissionId: string, notify: boolean) {
   if (!notify || r.label === "spam") return;
   // Owners who chose the daily summary get this lead in it instead of a single email now.
   if (leadEmailsFromSettings(r.settings) === "daily" && PLANS[r.plan]?.dailySummary) return;
-  // Free plans have a monthly cap on lead emails. The counter stops one past the cap, which is the moment to send the single "limit reached" notice.
-  const cap = PLANS[r.plan]?.leadEmails ?? null;
-  if (cap !== null) {
-    const c = await q<{ n: number }>("insert into usage_counters (workspace_id, month, lead_emails) values ($1,$2,1) on conflict (workspace_id, month) do update set lead_emails = usage_counters.lead_emails + 1 where usage_counters.lead_emails <= $3 returning lead_emails as n", [r.workspace_id, month, cap]);
-    const n = c[0]?.n ?? cap + 2; // no row back: already past the cap this month
-    if (n === cap + 1) await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, limitEmail({ to: r.destination_email, cap, dashboardUrl: `${APP_URL}/forms` }));
-    if (n > cap) return;
-  }
   await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, fixUrl: `${APP_URL}/fix/${submissionId}`, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
 }
 

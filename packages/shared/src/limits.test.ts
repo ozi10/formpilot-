@@ -52,11 +52,3 @@ describe("custom scoring criteria", () => {
     expect(PLANS.business.criteriaScores).toBeNull();
   });
 });
-
-describe("lead email cap", () => {
-  it("Free has a monthly cap, paid plans none", () => {
-    expect(PLANS.free.leadEmails).toBe(100);
-    expect(PLANS.pro.leadEmails).toBeNull();
-    expect(PLANS.business.leadEmails).toBeNull();
-  });
-});

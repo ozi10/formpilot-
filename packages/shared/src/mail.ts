@@ -137,11 +137,3 @@ export function digestEmail(d: { to: string; forms: DigestForm[]; dashboardUrl: 
     `<p style="margin:24px 0 0"><a href="${esc(d.dashboardUrl)}" style="color:#c8460a">Open your dashboard</a></p><p style="margin:8px 0 0;color:#6f6a62;font-size:13px">Change how often you get these in each form’s Settings tab.</p></div>`;
   return { to: d.to, subject, text, html };
 }
-
-/** Sent once, the moment a Free workspace uses its last monthly lead email. */
-export function limitEmail(d: { to: string; cap: number; dashboardUrl: string }): Mail {
-  const subject = `You have used all ${d.cap} lead emails for this month`;
-  const text = `Your Free plan includes ${d.cap} lead emails a month, and you have now used them.\n\nNothing is lost. New leads are still saved and scored, and you can read them in your dashboard:\n${d.dashboardUrl}\n\nEmails start again on the 1st. Pro gives you email for every lead, or one daily summary with warm leads first.\n`;
-  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Your Free plan includes ${d.cap} lead emails a month, and you have now used them.</p><p><strong>Nothing is lost.</strong> New leads are still saved and scored, and you can read them in your dashboard.</p><p><a href="${esc(d.dashboardUrl)}" style="color:#c8460a">Open your dashboard</a></p><p style="color:#6f6a62;font-size:13px">Emails start again on the 1st. Pro gives you email for every lead, or one daily summary with warm leads first.</p></div>`;
-  return { to: d.to, subject, text, html };
-}

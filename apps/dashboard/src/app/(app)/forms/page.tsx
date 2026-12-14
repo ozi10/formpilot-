@@ -21,13 +21,6 @@ export default async function FormsPage() {
         {forms.length > 0 && <BtnLink href="/forms/new" size="sm" arrow>New form</BtnLink>}
       </div>
 
-      {PLANS[ctx.plan].leadEmails !== null && usage.lead_emails > PLANS[ctx.plan].leadEmails! && (
-        <div role="status" className="mt-6 rounded-xl border-2 border-ink bg-card px-4 py-3 text-[14px] shadow-[3px_3px_0_var(--color-ink)]">
-          <p><strong>You have used all {PLANS[ctx.plan].leadEmails} lead emails for this month.</strong> New leads are still saved and scored here. Emails start again on the 1st. Pro emails every lead, or sends one daily summary.</p>
-          <a href="/account?tab=plan" className="mt-2 inline-block rounded-lg border-2 border-ink px-3 py-1.5 text-[13px] font-medium shadow-[2px_2px_0_var(--color-ink)]">See the Pro plan</a>
-        </div>
-      )}
-
       <section aria-label="Usage this month" className="mt-8 border-y border-line py-4">
         <div className="flex items-baseline justify-between text-[13px]">
           <span className="text-ink-2">Submissions this month</span>

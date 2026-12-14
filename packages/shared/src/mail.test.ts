@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { leadEmailsFromSettings } from "./fields";
-import { digestEmail, leadEmail, limitEmail, readToken, sendMail, signToken, verificationEmail } from "./mail";
+import { digestEmail, leadEmail, readToken, sendMail, signToken, verificationEmail } from "./mail";
 
 describe("tokens", () => {
   it("round-trips and rejects tampering, wrong secret and expiry", async () => {
@@ -99,14 +99,5 @@ describe("digestEmail", () => {
     expect(m.subject).toBe("Fillin daily summary: 1 new lead");
     expect(m.text).toContain("NOT SCORED");
     expect(m.text).not.toContain("Wrong label?");
-  });
-});
-
-describe("limitEmail", () => {
-  it("says what happened, that nothing is lost, and where to look", () => {
-    const m = limitEmail({ to: "o@x.in", cap: 100, dashboardUrl: "https://app.example/forms" });
-    expect(m.subject).toBe("You have used all 100 lead emails for this month");
-    expect(m.text).toContain("Nothing is lost");
-    expect(m.html).toContain("https://app.example/forms");
   });
 });

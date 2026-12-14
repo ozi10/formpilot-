@@ -83,7 +83,7 @@ export function Pricing() {
       ["AI-scored leads a month", n(p.limits.aiScores ?? 0)],
       ["Scoring criteria", p.criteriaScores === null ? "Custom per form" : `Custom for ${p.criteriaScores} leads a month`],
       ["Notification email", `${p.recipients} recipient${p.recipients > 1 ? "s" : ""}`],
-      ["Lead emails", p.leadEmails === null ? "Every lead or a daily summary" : `${p.leadEmails} a month`],
+      ["Email alerts", p.dailySummary ? "Unlimited, or a daily summary" : "Unlimited"],
       ["History", p.historyDays === null ? "Unlimited" : p.historyDays === 365 ? "1 year" : `${p.historyDays} days`],
     ];
   };

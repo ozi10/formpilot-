@@ -15,14 +15,12 @@ export interface Plan {
   criteriaScores: number | null;
   /** One summary email a day instead of an email for every lead. */
   dailySummary: boolean;
-  /** Lead alert emails a month. Leads past it are still saved and scored, just not emailed. null means no cap. */
-  leadEmails: number | null;
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { priceInr: 0, limits: { submissions: null, aiScores: 50, whatsapp: 0 }, branding: true, recipients: 1, historyDays: 30, criteriaScores: 5, dailySummary: false, leadEmails: 100 },
-  pro: { priceInr: 399, limits: { submissions: null, aiScores: 2000, whatsapp: 200 }, branding: false, recipients: 5, historyDays: 365, criteriaScores: null, dailySummary: true, leadEmails: null },
-  business: { priceInr: 1499, limits: { submissions: null, aiScores: 10000, whatsapp: 1000 }, branding: false, recipients: 10, historyDays: null, criteriaScores: null, dailySummary: true, leadEmails: null },
+  free: { priceInr: 0, limits: { submissions: null, aiScores: 50, whatsapp: 0 }, branding: true, recipients: 1, historyDays: 30, criteriaScores: 5, dailySummary: false },
+  pro: { priceInr: 399, limits: { submissions: null, aiScores: 2000, whatsapp: 200 }, branding: false, recipients: 5, historyDays: 365, criteriaScores: null, dailySummary: true },
+  business: { priceInr: 1499, limits: { submissions: null, aiScores: 10000, whatsapp: 1000 }, branding: false, recipients: 10, historyDays: null, criteriaScores: null, dailySummary: true },
 };
 
 export type Decision = { allowed: boolean; remaining: number | null; warning: null | "80%" | "100%" }; // remaining: null = unlimited

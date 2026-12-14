@@ -189,17 +189,17 @@ function Settings({ form, plan, criteriaUsed }: { form: FormRow; plan: PlanId; c
     <div className="max-w-[640px] space-y-10">
       <FormEditor action={updateForm.bind(null, form.id)} criteriaNote={<CriteriaNote plan={plan} used={criteriaUsed} />} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
       <section className="space-y-4 border-t border-line pt-8">
-        <h2 className="text-[16px]">Lead emails</h2>
+        <h2 className="text-[16px]">Email alerts</h2>
         {PLANS[plan].dailySummary ? (<>
           <p className="text-[14px] text-ink-2">{form.leadEmails === "daily"
             ? "You get one summary email a day at about 8:00 am India time, with the last 24 hours of leads, warm ones first. Nothing is sent on days with no new leads, and spam is only counted."
-            : "You get one email for every new lead, as it arrives. Spam is never emailed."} Every lead is saved in the dashboard either way.</p>
+            : "You get an email alert for every new lead, as it arrives, with no limit. Spam is never emailed."} Every lead is saved in the dashboard either way.</p>
           <form action={setLeadEmails.bind(null, form.id, form.leadEmails === "daily" ? "instant" : "daily")}>
             <Btn type="submit" variant="ghost">{form.leadEmails === "daily" ? "Email me every lead instead" : "Switch to a daily summary"}</Btn>
           </form>
         </>) : (<>
-          <p className="text-[14px] text-ink-2">You get one email for every new lead, as it arrives. Spam is never emailed. Every lead is saved in the dashboard either way.</p>
-          <p className="text-[14px] text-ink-2">Prefer one summary a day, with warm leads first? That comes with the Pro plan.</p>
+          <p className="text-[14px] text-ink-2">You get an email alert for every new lead, as it arrives, with no limit. Spam is never emailed. Every lead is saved in the dashboard either way.</p>
+          <p className="text-[14px] text-ink-2">Prefer one summary a day instead, with warm leads first? That comes with the Pro plan.</p>
           <a href="/account?tab=plan" className="inline-block rounded-lg border-2 border-ink px-4 py-2 text-[14px] font-medium shadow-[2px_2px_0_var(--color-ink)]">See the Pro plan</a>
         </>)}
       </section>

@@ -55,5 +55,5 @@ export const exportRows = (userId: string, formId: string) =>
        from submissions where form_id = $1 order by created_at desc limit 50000`, [formId])).rows);
 
 export const monthUsage = (userId: string, workspaceId: string) =>
-  withUser(userId, async (c) => (await c.query<{ submissions: number; ai_scores: number; criteria_scores: number; lead_emails: number }>(
-    `select submissions, ai_scores, criteria_scores, lead_emails from usage_counters where workspace_id = $1 and month = date_trunc('month', now())::date`, [workspaceId])).rows[0] ?? { submissions: 0, ai_scores: 0, criteria_scores: 0, lead_emails: 0 });
+  withUser(userId, async (c) => (await c.query<{ submissions: number; ai_scores: number; criteria_scores: number }>(
+    `select submissions, ai_scores, criteria_scores from usage_counters where workspace_id = $1 and month = date_trunc('month', now())::date`, [workspaceId])).rows[0] ?? { submissions: 0, ai_scores: 0, criteria_scores: 0 });

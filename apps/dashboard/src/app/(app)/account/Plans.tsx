@@ -15,8 +15,8 @@ function rows(id: PlanId): [string, string | boolean][] {
     ["Email recipients", String(p.recipients)],
     ["Submission history", p.historyDays === null ? "Unlimited" : p.historyDays >= 365 ? "1 year" : `${p.historyDays} days`],
     ["Custom scoring criteria", p.criteriaScores === null ? "Every scored lead" : `${p.criteriaScores} leads a month`],
-    ["Lead emails a month", p.leadEmails === null ? "Unlimited" : String(p.leadEmails)],
-    ["Daily lead summary email", p.dailySummary],
+    ["Email alerts for every lead", true],
+    ["Daily summary instead of alerts", p.dailySummary],
     ["No “Powered by Fillin” link", !p.branding],
   ];
 }
