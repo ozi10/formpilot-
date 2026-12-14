@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, flushReports, initReporting, leadEmail, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
+import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, limitEmail, leadEmailsFromSettings, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
 import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -21,6 +21,7 @@ interface UrlEvent {
 }
 
 initReporting({ dsn: process.env.SENTRY_DSN, environment: "production", release: process.env.AWS_LAMBDA_FUNCTION_VERSION });
+const APP_URL = (process.env.APP_URL ?? "https://app.fillinn.in").replace(/\/$/, "");
 const sql = neon(process.env.DATABASE_URL ?? "");
 const q: Query = <T>(text: string, params: unknown[] = []) => sql.query(text, params) as Promise<T[]>;
 
@@ -42,14 +43,66 @@ async function processLead(submissionId: string, notify: boolean) {
   const limit = PLANS[r.plan]?.limits.aiScores ?? 0;
   const used = paused ? Infinity : (await q<{ n: number }>("insert into usage_counters (workspace_id, month, ai_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set ai_scores = usage_counters.ai_scores + 1 returning ai_scores as n", [r.workspace_id, month]))[0]?.n ?? 1;
   if (used <= limit) {
-    const sc = await scoreLead({ apiKey: process.env.GROQ_API_KEY, formName: r.name, criteria: PLANS[r.plan].customCriteria ? r.criteria : "", entries });
+    // Owners' own criteria: unlimited within the AI allowance on paid plans, a few leads a month on Free.
+    let criteria = "";
+    if (r.criteria.trim()) {
+      const cap = PLANS[r.plan]?.criteriaScores ?? 0;
+      if (PLANS[r.plan]?.criteriaScores === null) criteria = r.criteria;
+      else if ((await q("insert into usage_counters (workspace_id, month, criteria_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set criteria_scores = usage_counters.criteria_scores + 1 where usage_counters.criteria_scores < $3 returning criteria_scores", [r.workspace_id, month, cap])).length) criteria = r.criteria;
+    }
+    const sc = await scoreLead({ apiKey: process.env.GROQ_API_KEY, formName: r.name, criteria, entries });
     if (sc) {
       r.label = sc.label; r.score = sc.score; r.reason = sc.reason;
       await q("update submissions set label=$2, score=$3, reason=$4, status=$5 where id=$1", [submissionId, sc.label, sc.score, sc.reason, sc.label === "spam" ? "spam" : "scored"]);
     }
   }
   if (!notify || r.label === "spam") return;
-  await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
+  // Owners who chose the daily summary get this lead in it instead of a single email now.
+  if (leadEmailsFromSettings(r.settings) === "daily" && PLANS[r.plan]?.dailySummary) return;
+  // Free plans have a monthly cap on lead emails. The counter stops one past the cap, which is the moment to send the single "limit reached" notice.
+  const cap = PLANS[r.plan]?.leadEmails ?? null;
+  if (cap !== null) {
+    const c = await q<{ n: number }>("insert into usage_counters (workspace_id, month, lead_emails) values ($1,$2,1) on conflict (workspace_id, month) do update set lead_emails = usage_counters.lead_emails + 1 where usage_counters.lead_emails <= $3 returning lead_emails as n", [r.workspace_id, month, cap]);
+    const n = c[0]?.n ?? cap + 2; // no row back: already past the cap this month
+    if (n === cap + 1) await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, limitEmail({ to: r.destination_email, cap, dashboardUrl: `${APP_URL}/forms` }));
+    if (n > cap) return;
+  }
+  await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, leadEmail({ formName: r.name, to: r.destination_email, entries, label: r.label, score: r.score, reason: r.reason, fixUrl: `${APP_URL}/fix/${submissionId}`, note: paused ? "AI scoring is paused for this form, so this lead has no label." : undefined }));
+}
+
+/**
+ * Sends each owner who chose "daily summary" one email with the last 24 hours of leads, grouped by form.
+ * Forms that share a notification address in one workspace go in the same email. Quiet days send nothing.
+ */
+async function sendDigests() {
+  const all = await q<{ id: string; name: string; workspace_id: string; destination_email: string; settings: unknown; plan: PlanId }>(
+    "select f.id, f.name, f.workspace_id, f.destination_email, f.settings, w.plan from forms f join workspaces w on w.id = f.workspace_id where f.destination_verified and not f.disabled and f.settings->>'leadEmails' = 'daily' order by f.created_at");
+  const forms = all.filter((f) => PLANS[f.plan]?.dailySummary); // a downgraded workspace is back on one email per lead
+  const groups = new Map<string, typeof forms>();
+  for (const f of forms) { const k = `${f.workspace_id}|${f.destination_email.toLowerCase()}`; groups.set(k, [...(groups.get(k) ?? []), f]); }
+  let sent = 0;
+  for (const [, fs] of groups) {
+    const out = [];
+    for (const f of fs) {
+      const rows = await q<{ id: string; fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; status: string }>(
+        "select id, fields, label, score, status from submissions where form_id = $1 and created_at > now() - interval '24 hours' order by created_at desc limit 300", [f.id]);
+      const leads = rows.filter((r) => r.status !== "spam" && r.label !== "spam");
+      if (!leads.length) continue;
+      const labelOf = new Map(fieldsFromSettings(f.settings as never).map((d) => [d.name, d.label]));
+      out.push({
+        name: f.name, spam: rows.length - leads.length,
+        leads: leads.map((r) => {
+          const entries = Object.entries(r.fields).map(([k, v]) => ({ label: labelOf.get(k) ?? k, value: String(v) }));
+          const who = entries.find((e) => /^(full )?name$/i.test(e.label))?.value ?? entries.find((e) => /@/.test(e.value))?.value ?? "A visitor";
+          const msg = entries.find((e) => /message|enquiry|details|need|about/i.test(e.label))?.value ?? entries.find((e) => e.value.length > 40)?.value ?? "";
+          return { name: who.slice(0, 60), label: r.label, score: r.score, snippet: msg.replace(/\s+/g, " ").slice(0, 110), fixUrl: `${APP_URL}/fix/${r.id}` };
+        }),
+      });
+    }
+    if (!out.length) continue;
+    if (await sendMail(process.env.RESEND_API_KEY, process.env.MAIL_FROM, digestEmail({ to: fs[0]!.destination_email, forms: out, dashboardUrl: `${APP_URL}/forms` }))) sent++;
+  }
+  console.log("digests sent", sent, "of", groups.size);
 }
 
 const ports: Ports = {
@@ -103,7 +156,12 @@ function depsWithCache() {
 }
 const cachedDeps = depsWithCache();
 
-export const handler = async (event: UrlEvent | { job: { submissionId: string; notify: boolean } }) => {
+export const handler = async (event: UrlEvent | { job: { submissionId: string; notify: boolean } } | { digest: true }) => {
+  if ("digest" in event) {
+    try { await sendDigests(); } catch (e) { reportError("digest", e); }
+    await flushReports();
+    return;
+  }
   if ("job" in event) {
     try { await processLead(event.job.submissionId, event.job.notify); } catch (e) { reportError("lead-job", e); }
     await flushReports();

@@ -5,7 +5,7 @@ import type { FormState } from "@/app/(app)/forms/actions";
 
 interface Initial { name?: string; destination_email?: string; criteria?: string; redirect_url?: string | null }
 
-export function FormEditor({ action, initial, submitLabel, loadingLabel, defaultEmail, top }: { top?: React.ReactNode; action: (s: FormState, fd: FormData) => Promise<FormState>; initial?: Initial; submitLabel: string; loadingLabel: string; defaultEmail?: string }) {
+export function FormEditor({ action, initial, submitLabel, loadingLabel, defaultEmail, top, criteriaNote }: { criteriaNote?: React.ReactNode; top?: React.ReactNode; action: (s: FormState, fd: FormData) => Promise<FormState>; initial?: Initial; submitLabel: string; loadingLabel: string; defaultEmail?: string }) {
   const [state, run, pending] = useActionState(action, undefined);
   const v = (k: keyof Initial, fallback = "") => state?.fields?.[k] ?? (initial?.[k] as string | undefined) ?? fallback;
   const saved = state?.fields?.saved === "1";
@@ -16,6 +16,7 @@ export function FormEditor({ action, initial, submitLabel, loadingLabel, default
       <Field label="Send notifications to" htmlFor="destination_email" hint="Stored on our side. It never appears in your site’s HTML."><input id="destination_email" name="destination_email" type="email" required defaultValue={v("destination_email", defaultEmail ?? "")} className="input" placeholder="you@company.com" /></Field>
       <Field label="What makes a good lead?" htmlFor="criteria" hint="Used to score each submission. For example: project budget over $5,000, based in the US or EU, wants a website.">
         <textarea id="criteria" name="criteria" rows={4} maxLength={2000} defaultValue={v("criteria")} className="input" placeholder="Optional" />
+        {criteriaNote}
       </Field>
       <Field label="Thank-you page" htmlFor="redirect_url" hint="Optional. Where to send visitors after a plain HTML form. Must start with https://"><input id="redirect_url" name="redirect_url" type="url" defaultValue={v("redirect_url")} className="input" placeholder="https://yoursite.com/thanks" /></Field>
       <div className="flex flex-wrap items-center gap-4 pt-1">

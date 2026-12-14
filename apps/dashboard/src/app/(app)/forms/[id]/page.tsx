@@ -9,13 +9,14 @@ import { ConfirmButton, CopyButton, RunButton } from "@/components/Client";
 import { Builder } from "@/components/Builder";
 import { FormEditor } from "@/components/FormEditor";
 import { LabelTag, ScoreRuler } from "@/components/ScoreRuler";
-import { displayValue, orderedEntries, type FormField } from "@formpilot/shared";
-import { PAGE_SIZE, getForm, listSubmissions, type FormRow } from "@/lib/forms";
+import { displayValue, orderedEntries, type FormField, type PlanId, PLANS } from "@formpilot/shared";
+import { PAGE_SIZE, getForm, listSubmissions, monthUsage, type FormRow } from "@/lib/forms";
 import { embedSnippet, fetchSnippet, htmlSnippet } from "@/lib/snippets";
 import { requireCtx } from "@/lib/session";
+import { CriteriaNote } from "@/components/CriteriaNote";
 import { hostedUrl } from "@/lib/hosted";
 import { QrCode } from "@/components/QrCode";
-import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, setScoringPaused, updateForm } from "../actions";
+import { deleteForm, deleteSubmission, regenerateKey, resendVerification, saveBuild, sendTest, setDisabled, setScoringPaused, setLeadEmails, updateForm } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; filter?: string; page?: string; new?: string }> };
 
@@ -59,7 +60,7 @@ export default async function FormPage({ params, searchParams }: Props) {
         {tab === "submissions" && <Suspense key={`${sp.filter}-${sp.page}`} fallback={<RowsSkeleton rows={6} />}><Submissions id={id} userId={ctx.userId} defs={form.fields} filter={sp.filter === "spam" ? "spam" : "all"} page={Math.max(1, Number(sp.page) || 1)} /></Suspense>}
         {tab === "build" && <Builder action={saveBuild.bind(null, form.id)} initialFields={form.fields} initialDesign={form.design} api={API} fresh={sp.new === "1"} branding={ctx.plan === "free"} />}
         {tab === "setup" && <Setup form={form} fresh={sp.new === "1"} />}
-        {tab === "settings" && <Settings form={form} />}
+        {tab === "settings" && <Settings form={form} plan={ctx.plan} criteriaUsed={(await monthUsage(ctx.userId, ctx.workspaceId)).criteria_scores} />}
       </div>
     </div>
   );
@@ -108,7 +109,10 @@ async function Submissions({ id, userId, defs, filter, page }: { id: string; use
                     </dl>
                     <div className="mt-4 flex items-center justify-between">
                       <span className="text-[12px] text-ink-3">{new Date(s.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC</span>
-                      <ConfirmButton action={deleteSubmission.bind(null, id, s.id)} confirmLabel="Delete submission">Delete</ConfirmButton>
+                      <span className="flex items-center gap-3">
+                        {s.label && <a href={`/fix/${s.id}`} target="_blank" rel="noopener" className="rounded-md px-2 py-1 text-[13px] text-ink-2 underline underline-offset-4 [@media(hover:hover)]:hover:text-ink">Change label</a>}
+                        <ConfirmButton action={deleteSubmission.bind(null, id, s.id)} confirmLabel="Delete submission">Delete</ConfirmButton>
+                      </span>
                     </div>
                   </div>
                 </details>
@@ -180,10 +184,25 @@ function Setup({ form, fresh }: { form: FormRow; fresh: boolean }) {
   );
 }
 
-function Settings({ form }: { form: FormRow }) {
+function Settings({ form, plan, criteriaUsed }: { form: FormRow; plan: PlanId; criteriaUsed: number }) {
   return (
     <div className="max-w-[640px] space-y-10">
-      <FormEditor action={updateForm.bind(null, form.id)} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
+      <FormEditor action={updateForm.bind(null, form.id)} criteriaNote={<CriteriaNote plan={plan} used={criteriaUsed} />} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
+      <section className="space-y-4 border-t border-line pt-8">
+        <h2 className="text-[16px]">Lead emails</h2>
+        {PLANS[plan].dailySummary ? (<>
+          <p className="text-[14px] text-ink-2">{form.leadEmails === "daily"
+            ? "You get one summary email a day at about 8:00 am India time, with the last 24 hours of leads, warm ones first. Nothing is sent on days with no new leads, and spam is only counted."
+            : "You get one email for every new lead, as it arrives. Spam is never emailed."} Every lead is saved in the dashboard either way.</p>
+          <form action={setLeadEmails.bind(null, form.id, form.leadEmails === "daily" ? "instant" : "daily")}>
+            <Btn type="submit" variant="ghost">{form.leadEmails === "daily" ? "Email me every lead instead" : "Switch to a daily summary"}</Btn>
+          </form>
+        </>) : (<>
+          <p className="text-[14px] text-ink-2">You get one email for every new lead, as it arrives. Spam is never emailed. Every lead is saved in the dashboard either way.</p>
+          <p className="text-[14px] text-ink-2">Prefer one summary a day, with warm leads first? That comes with the Pro plan.</p>
+          <a href="/account?tab=plan" className="inline-block rounded-lg border-2 border-ink px-4 py-2 text-[14px] font-medium shadow-[2px_2px_0_var(--color-ink)]">See the Pro plan</a>
+        </>)}
+      </section>
       <section className="space-y-4 border-t border-line pt-8">
         <h2 className="text-[16px]">AI scoring</h2>
         <form action={setScoringPaused.bind(null, form.id, !form.scoringPaused)}>

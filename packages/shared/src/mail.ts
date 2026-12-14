@@ -45,6 +45,8 @@ export interface LeadInput {
   reason?: string | null;
   /** Shown above the answers, for example when a lead is sent late. */
   note?: string;
+  /** Page where the owner can change the label without signing in. Left out when the lead is a late send. */
+  fixUrl?: string;
 }
 
 /** The lead alert. Subject carries the label when there is one; the visitor's address goes in Reply-To. */
@@ -55,11 +57,13 @@ export function leadEmail(l: LeadInput): Mail {
   const replyTo = l.entries.map((e) => e.value.trim()).find((v) => EMAIL.test(v));
   const noteTxt = l.note ? `${l.note}\n\n` : "";
   const top = noteTxt + (l.label && l.score != null ? `${l.label.toUpperCase()} · score ${l.score}${l.reason ? `\n${l.reason}` : ""}\n\n` : "");
-  const text = `${top}${l.entries.map((e) => `${e.label}: ${e.value}`).join("\n")}\n\nForm: ${l.formName}\n`;
+  const fixTxt = l.fixUrl && l.label ? `\nNot right? Change the label: ${l.fixUrl}\n` : "";
+  const text = `${top}${l.entries.map((e) => `${e.label}: ${e.value}`).join("\n")}\n\nForm: ${l.formName}\n${fixTxt}`;
   const rows = l.entries.map((e) => `<tr><td style="padding:6px 16px 6px 0;color:#6f6a62;vertical-align:top">${esc(e.label)}</td><td style="padding:6px 0;white-space:pre-wrap">${esc(e.value)}</td></tr>`).join("");
   const noteHtml = l.note ? `<p style="margin:0 0 16px;color:#6f6a62">${esc(l.note)}</p>` : "";
   const head = noteHtml + (l.label && l.score != null ? `<p style="margin:0 0 16px"><strong style="color:#c8460a">${esc(l.label.toUpperCase())}</strong> · score ${l.score}${l.reason ? `<br>${esc(l.reason)}` : ""}</p>` : "");
-  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:560px">${head}<table style="border-collapse:collapse">${rows}</table><p style="margin:24px 0 0;color:#6f6a62;font-size:13px">Form: ${esc(l.formName)}</p></div>`;
+  const fixHtml = l.fixUrl && l.label ? `<p style="margin:12px 0 0;font-size:13px;color:#6f6a62">Not right? <a href="${esc(l.fixUrl)}" style="color:#c8460a">Change the label</a></p>` : "";
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:560px">${head}<table style="border-collapse:collapse">${rows}</table><p style="margin:24px 0 0;color:#6f6a62;font-size:13px">Form: ${esc(l.formName)}</p>${fixHtml}</div>`;
   return { to: l.to, subject, text, html, replyTo };
 }
 
@@ -99,4 +103,45 @@ export function resetPasswordEmail(to: string, link: string): Mail {
   const text = `Use this link to choose a new password:\n\n${link}\n\nIt works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.\n`;
   const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Use this link to choose a new password for Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Choose a new password</a></p><p style="color:#6f6a62;font-size:13px">It works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.</p></div>`;
   return { to, subject, text, html };
+}
+
+export interface DigestLead { name: string; label: "warm" | "cold" | "spam" | null; score: number | null; snippet: string; fixUrl?: string }
+export interface DigestForm { name: string; leads: DigestLead[]; spam: number }
+
+const DIGEST_MAX = 40;
+
+/** One summary a day instead of an email per lead. Spam is only counted, never listed. */
+export function digestEmail(d: { to: string; forms: DigestForm[]; dashboardUrl: string }): Mail {
+  const all = d.forms.flatMap((f) => f.leads);
+  const warm = all.filter((l) => l.label === "warm").length;
+  const subject = oneLine(`Fillin daily summary: ${all.length} new ${all.length === 1 ? "lead" : "leads"}${warm ? `, ${warm} warm` : ""}`, 120);
+  let budget = DIGEST_MAX;
+  const order = { warm: 0, cold: 1, spam: 2 } as const;
+  const parts = d.forms.map((f) => {
+    const sorted = [...f.leads].sort((a, b) => (a.label ? order[a.label] : 3) - (b.label ? order[b.label] : 3));
+    const shown = sorted.slice(0, Math.max(0, budget)); budget -= shown.length;
+    return { f, shown, hidden: sorted.length - shown.length };
+  });
+  const line = (l: DigestLead) => `${l.label ? l.label.toUpperCase() : "NOT SCORED"}${l.score != null ? ` ${l.score}` : ""} · ${l.name}${l.snippet ? ` · ${l.snippet}` : ""}`;
+  const text = parts.map(({ f, shown, hidden }) =>
+    `${f.name}: ${f.leads.length} new ${f.leads.length === 1 ? "lead" : "leads"}${f.spam ? `, ${f.spam} filtered as spam` : ""}\n` +
+    shown.map((l) => `- ${line(l)}${l.fixUrl && l.label ? `\n  Wrong label? ${l.fixUrl}` : ""}`).join("\n") +
+    (hidden ? `\n- and ${hidden} more in your dashboard` : "")).join("\n\n") + `\n\nOpen your dashboard: ${d.dashboardUrl}\nChange how often you get these in each form's Settings tab.\n`;
+  const colour = { warm: "#c8460a", cold: "#3b5b8c", spam: "#6f6a62" } as const;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:560px">` + parts.map(({ f, shown, hidden }) =>
+    `<h2 style="font-size:16px;margin:24px 0 4px">${esc(f.name)}</h2><p style="margin:0 0 8px;color:#6f6a62;font-size:13px">${f.leads.length} new ${f.leads.length === 1 ? "lead" : "leads"}${f.spam ? `, ${f.spam} filtered as spam` : ""}</p>` +
+    `<table style="border-collapse:collapse;width:100%">` + shown.map((l) =>
+      `<tr><td style="padding:8px 12px 8px 0;vertical-align:top;white-space:nowrap"><strong style="color:${l.label ? colour[l.label] : "#6f6a62"}">${l.label ? esc(l.label.toUpperCase()) : "NOT SCORED"}</strong>${l.score != null ? ` <span style="color:#6f6a62">${l.score}</span>` : ""}</td>` +
+      `<td style="padding:8px 0;vertical-align:top"><strong>${esc(l.name)}</strong>${l.snippet ? `<br><span style="color:#6f6a62">${esc(l.snippet)}</span>` : ""}${l.fixUrl && l.label ? `<br><a href="${esc(l.fixUrl)}" style="color:#c8460a;font-size:12px">Wrong label?</a>` : ""}</td></tr>`).join("") + `</table>` +
+    (hidden ? `<p style="color:#6f6a62;font-size:13px">and ${hidden} more in your dashboard</p>` : "")).join("") +
+    `<p style="margin:24px 0 0"><a href="${esc(d.dashboardUrl)}" style="color:#c8460a">Open your dashboard</a></p><p style="margin:8px 0 0;color:#6f6a62;font-size:13px">Change how often you get these in each form’s Settings tab.</p></div>`;
+  return { to: d.to, subject, text, html };
+}
+
+/** Sent once, the moment a Free workspace uses its last monthly lead email. */
+export function limitEmail(d: { to: string; cap: number; dashboardUrl: string }): Mail {
+  const subject = `You have used all ${d.cap} lead emails for this month`;
+  const text = `Your Free plan includes ${d.cap} lead emails a month, and you have now used them.\n\nNothing is lost. New leads are still saved and scored, and you can read them in your dashboard:\n${d.dashboardUrl}\n\nEmails start again on the 1st. Pro gives you email for every lead, or one daily summary with warm leads first.\n`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Your Free plan includes ${d.cap} lead emails a month, and you have now used them.</p><p><strong>Nothing is lost.</strong> New leads are still saved and scored, and you can read them in your dashboard.</p><p><a href="${esc(d.dashboardUrl)}" style="color:#c8460a">Open your dashboard</a></p><p style="color:#6f6a62;font-size:13px">Emails start again on the 1st. Pro gives you email for every lead, or one daily summary with warm leads first.</p></div>`;
+  return { to: d.to, subject, text, html };
 }

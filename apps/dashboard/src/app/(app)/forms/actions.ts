@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { emailSchema, templateFields, isSafeRedirect, sanitizeDesign, sanitizeFields, sampleSubmission, fieldsFromSettings, softFormCap } from "@formpilot/shared";
+import { emailSchema, templateFields, isSafeRedirect, sanitizeDesign, sanitizeFields, sampleSubmission, fieldsFromSettings, softFormCap, PLANS } from "@formpilot/shared";
 import { withUser } from "@/lib/db";
 import { isUuid } from "@/lib/forms";
 import { newAccessKey } from "@/lib/keys";
@@ -106,6 +106,18 @@ export async function setScoringPaused(id: string, paused: boolean) {
     if (r.rowCount) await c.query("insert into audit_logs (workspace_id, actor, action, meta) values ($1,$2,$3,$4)", [ctx.workspaceId, ctx.userId, paused ? "form.scoring_pause" : "form.scoring_resume", JSON.stringify({ form: id })]);
   });
   revalidatePath(`/forms/${id}`); revalidatePath("/forms");
+}
+
+/** Choose between one email per lead and a single daily summary. Leads are saved either way. */
+export async function setLeadEmails(id: string, mode: "instant" | "daily") {
+  const ctx = await requireCtx();
+  if (!isUuid(id) || (mode !== "instant" && mode !== "daily")) return;
+  if (mode === "daily" && !PLANS[ctx.plan].dailySummary) return; // the daily summary is a Pro feature
+  await withUser(ctx.userId, async (c) => {
+    const r = await c.query("update forms set settings = coalesce(settings, '{}'::jsonb) || jsonb_build_object('leadEmails', $2::text) where id=$1", [id, mode]);
+    if (r.rowCount) await c.query("insert into audit_logs (workspace_id, actor, action, meta) values ($1,$2,$3,$4)", [ctx.workspaceId, ctx.userId, "form.lead_emails", JSON.stringify({ form: id, mode })]);
+  });
+  revalidatePath(`/forms/${id}`);
 }
 
 export async function regenerateKey(id: string) {

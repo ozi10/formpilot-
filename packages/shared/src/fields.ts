@@ -293,3 +293,7 @@ export function designFromSettings(settings: unknown): FormDesign {
 
 /** A form's owner can pause AI scoring. Leads are still saved and emailed, just without a label, and they don't use the monthly scoring allowance. */
 export const scoringPausedFromSettings = (settings: unknown): boolean => (settings as { scoringPaused?: unknown } | null)?.scoringPaused === true;
+
+/** How a form's owner wants lead alerts: one email per lead right away (default), or one summary a day. */
+export type LeadEmails = "instant" | "daily";
+export const leadEmailsFromSettings = (settings: unknown): LeadEmails => ((settings as { leadEmails?: unknown } | null)?.leadEmails === "daily" ? "daily" : "instant");

@@ -36,3 +36,27 @@ describe("plans", () => {
     expect(softFormCap("pro")).toBeNull();
   });
 });
+
+describe("daily summary", () => {
+  it("is a paid feature: off on Free, on for Pro and Business", () => {
+    expect(PLANS.free.dailySummary).toBe(false);
+    expect(PLANS.pro.dailySummary).toBe(true);
+    expect(PLANS.business.dailySummary).toBe(true);
+  });
+});
+
+describe("custom scoring criteria", () => {
+  it("Free gets a small monthly taste; paid plans have no separate limit", () => {
+    expect(PLANS.free.criteriaScores).toBe(5);
+    expect(PLANS.pro.criteriaScores).toBeNull();
+    expect(PLANS.business.criteriaScores).toBeNull();
+  });
+});
+
+describe("lead email cap", () => {
+  it("Free has a monthly cap, paid plans none", () => {
+    expect(PLANS.free.leadEmails).toBe(100);
+    expect(PLANS.pro.leadEmails).toBeNull();
+    expect(PLANS.business.leadEmails).toBeNull();
+  });
+});
