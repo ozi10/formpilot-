@@ -7,6 +7,7 @@ export interface Landing {
 
 const FORM = `<form action="${API_URL}/submit" method="POST">
   <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY">
+  <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
   <input type="text" name="name" required>
   <input type="email" name="email" required>
   <textarea name="message"></textarea>
