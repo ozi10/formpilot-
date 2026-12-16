@@ -26,6 +26,8 @@ export function Footer() {
           <span className="text-[18px] font-bold text-white">Fillinn</span>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="/templates" className={link}>Form templates</a>
+            <a href="/form-backend" className={link}>Form backend</a>
+            <a href="/html-form-to-email" className={link}>HTML form to email</a>
             <a href="/privacy" className={link}>Privacy</a>
             <a href="/terms" className={link}>Terms</a>
             <a href={CONTACT_URL} className={link}>Contact us</a>
