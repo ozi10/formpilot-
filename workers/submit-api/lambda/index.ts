@@ -8,7 +8,7 @@ import { makeDeps, makeWaitlistDeps, type Ports, type Query } from "../src/deps"
 import { handleSubmit } from "../src/handler";
 import { handleWaitlist } from "../src/waitlist";
 import { notFound } from "../src/respond";
-import { PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, mailLimitUntil, sendMailResult, alertPrefsFromSettings, effectiveAlerts, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
+import { FORM_DAILY_AI_CAP, PLANS, fieldsFromSettings, flushReports, initReporting, digestEmail, leadEmail, mailLimitUntil, sendMailResult, alertPrefsFromSettings, effectiveAlerts, reportError, scoreLead, scoringPausedFromSettings, sendMail, type PlanId } from "@formpilot/shared";
 import { chunkyFont, embedScript, handleFormConfig, hostedPage } from "../src/config";
 
 interface UrlEvent {
@@ -25,7 +25,7 @@ const APP_URL = (process.env.APP_URL ?? "https://app.fillinn.in").replace(/\/$/,
 const sql = neon(process.env.DATABASE_URL ?? "");
 const q: Query = <T>(text: string, params: unknown[] = []) => sql.query(text, params) as Promise<T[]>;
 
-type Row = { fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null; name: string; criteria: string; destination_email: string; settings: unknown; workspace_id: string; plan: PlanId };
+type Row = { form_id: string; fields: Record<string, string>; label: "warm" | "cold" | "spam" | null; score: number | null; reason: string | null; name: string; criteria: string; destination_email: string; settings: unknown; workspace_id: string; plan: PlanId };
 
 /** Scores the lead (within the plan's monthly allowance), saves the result, then emails the owner if the address is confirmed. */
 /** Remember that Resend refused us for quota, so the dashboard can say why alerts are late. Never lets a failed note break the job. */
@@ -37,7 +37,7 @@ async function noteMailLimit(limit: "daily" | "monthly") {
 
 async function processLead(submissionId: string, notify: boolean) {
   const r = (await q<Row>(
-    "select s.fields, s.label, s.score, s.reason, s.workspace_id, f.name, f.criteria, f.destination_email, f.settings, w.plan from submissions s join forms f on f.id = s.form_id join workspaces w on w.id = s.workspace_id where s.id = $1",
+    "select s.form_id, s.fields, s.label, s.score, s.reason, s.workspace_id, f.name, f.criteria, f.destination_email, f.settings, w.plan from submissions s join forms f on f.id = s.form_id join workspaces w on w.id = s.workspace_id where s.id = $1",
     [submissionId],
   ))[0];
   if (!r) return;
@@ -48,7 +48,11 @@ async function processLead(submissionId: string, notify: boolean) {
   const paused = scoringPausedFromSettings(r.settings);
   const month = new Date().toISOString().slice(0, 8) + "01";
   const limit = PLANS[r.plan]?.limits.aiScores ?? 0;
-  const used = paused ? Infinity : (await q<{ n: number }>("insert into usage_counters (workspace_id, month, ai_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set ai_scores = usage_counters.ai_scores + 1 returning ai_scores as n", [r.workspace_id, month]))[0]?.n ?? 1;
+  // One form can't burn the whole month: past its daily cap, new leads are saved and emailed but not scored, and nothing is counted against the allowance.
+  const scoredToday = paused ? 0 : Number((await q<{ n: string }>("select count(*) as n from submissions where form_id = $1 and label is not null and created_at > now() - interval '24 hours'", [r.form_id]))[0]?.n ?? 0);
+  const overDaily = scoredToday >= FORM_DAILY_AI_CAP;
+  if (overDaily) console.warn("daily AI cap reached for form", r.form_id);
+  const used = paused || overDaily ? Infinity : (await q<{ n: number }>("insert into usage_counters (workspace_id, month, ai_scores) values ($1,$2,1) on conflict (workspace_id, month) do update set ai_scores = usage_counters.ai_scores + 1 returning ai_scores as n", [r.workspace_id, month]))[0]?.n ?? 1;
   if (used <= limit) {
     // Owners' own criteria: unlimited within the AI allowance on paid plans, a few leads a month on Free.
     let criteria = "";
