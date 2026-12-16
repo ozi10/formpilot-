@@ -31,6 +31,7 @@ export function Setup() {
             <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-[22px]"><code>
 <Tok c={TAG}>{`<form action="${API_URL}/submit" method="POST">`}</Tok>{"\n"}
 {"  "}<Tok c={TAG}>{`<input type="hidden" name="access_key" value=`}</Tok><Tok c={KEY}>{`"YOUR_ACCESS_KEY"`}</Tok><Tok c={TAG}>{`>`}</Tok>{"\n"}
+{"  "}<Tok c={TAG}>{`<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">`}</Tok>{"\n"}
 {"  "}<Tok c={TAG}>{`<input type="text" name="name" required>`}</Tok>{"\n"}
 {"  "}<Tok c={TAG}>{`<input type="email" name="email" required>`}</Tok>{"\n"}
 {"  "}<Tok c={TAG}>{`<textarea name="message"></textarea>`}</Tok>{"\n"}

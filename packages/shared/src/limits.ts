@@ -47,3 +47,6 @@ export function enforcement(plan: PlanId, metric: Metric, usage: Usage): "procee
 export function softFormCap(plan: PlanId): number | null {
   return plan === "free" ? 50 : null;
 }
+
+/** Most AI scores one form gets in 24 hours. Stops a flood on one form from using the whole workspace's monthly allowance. Leads past it are still saved and emailed. */
+export const FORM_DAILY_AI_CAP = 300;
