@@ -23,8 +23,9 @@ export function Footer() {
       </div>
       <div className="bg-ink text-[14px] text-white/70">
         <div className="mx-auto flex max-w-[1180px] flex-col justify-between gap-4 px-6 py-7 md:flex-row md:items-center">
-          <span className="text-[18px] font-bold text-white">Fillin</span>
+          <span className="text-[18px] font-bold text-white">Fillinn</span>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="/templates" className={link}>Form templates</a>
             <a href="/privacy" className={link}>Privacy</a>
             <a href="/terms" className={link}>Terms</a>
             <a href={CONTACT_URL} className={link}>Contact us</a>

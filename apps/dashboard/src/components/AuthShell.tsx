@@ -29,7 +29,7 @@ function Panel({ side }: { side: Side }) {
         ))}
       </ul>
       <div className="relative hidden h-[240px] lg:block">
-        <Lead name="Priya Raman" line="Need a quote for 40 seats, starting next month" label="warm" score={92} rotate="-3deg" className="absolute left-0 top-2 w-[260px]" />
+        <Lead name="John Doe" line="Need a quote for 40 seats, starting next month" label="warm" score={92} rotate="-3deg" className="absolute left-0 top-2 w-[260px]" />
         <Lead name="SEO Rocket" line="Rank #1 on Google in 7 days!!!" label="spam" score={2} rotate="4deg" className="absolute left-[46%] top-8 w-56" />
       </div>
     </div>
@@ -39,8 +39,8 @@ function Panel({ side }: { side: Side }) {
       <p className="display text-[clamp(44px,6.5vw,104px)]">Your leads<br /><span className="text-sun [text-shadow:4px_4px_0_var(--color-ink)]">waited</span></p>
       <p className="-mt-4 text-[17px] font-semibold text-white max-lg:hidden">Sorted warm, cold and spam while you were away.</p>
       <div className="relative mt-auto mb-4 hidden h-58 lg:block">
-        <Lead name="Diego Alvarez" line="Can we get a demo on Thursday?" label="warm" score={84} rotate="-2deg" className="absolute left-0 top-0 w-68" />
-        <Lead name="Mina Sato" line="Do you have a student discount?" label="cold" score={44} rotate="3deg" className="absolute left-[38%] top-[96px] w-64" />
+        <Lead name="Richard Roe" line="Can we get a demo on Thursday?" label="warm" score={84} rotate="-2deg" className="absolute left-0 top-0 w-68" />
+        <Lead name="Jane Smith" line="Do you have a student discount?" label="cold" score={44} rotate="3deg" className="absolute left-[38%] top-[96px] w-64" />
       </div>
     </div>
   );
@@ -56,7 +56,7 @@ export function AuthShell({ side, title, sub, children }: { side: Side; title: s
   return (
     <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
       <header className="flex items-center justify-between px-6 py-5 lg:col-start-2 lg:row-start-1 lg:px-12 lg:py-8">
-        <a href={SITE} aria-label="Fillin home"><Logo /></a>
+        <a href={SITE} aria-label="Fillinn home"><Logo /></a>
         {side === "signup" ? <Link href="/login" className="text-[13px] font-bold uppercase tracking-[0.06em] underline-offset-4 hover:underline">Sign in</Link>
           : side === "login" ? <Link href="/signup" className="text-[13px] font-bold uppercase tracking-[0.06em] underline-offset-4 hover:underline">Create account</Link> : null}
       </header>

@@ -69,8 +69,8 @@ export function leadEmail(l: LeadInput): Mail {
 
 export function verificationEmail(to: string, formName: string, link: string): Mail {
   const subject = `Confirm ${oneLine(to, 60)} to receive leads from ${oneLine(formName, 50)}`;
-  const text = `Confirm this address to receive lead alerts from "${oneLine(formName)}" on Fillin:\n\n${link}\n\nThe link works for 7 days. If you did not create this form, ignore this email.\n`;
-  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Confirm this address to receive lead alerts from <strong>${esc(oneLine(formName))}</strong> on Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Confirm address</a></p><p style="color:#6f6a62;font-size:13px">The link works for 7 days. If you did not create this form, ignore this email.</p></div>`;
+  const text = `Confirm this address to receive lead alerts from "${oneLine(formName)}" on Fillinn:\n\n${link}\n\nThe link works for 7 days. If you did not create this form, ignore this email.\n`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Confirm this address to receive lead alerts from <strong>${esc(oneLine(formName))}</strong> on Fillinn.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Confirm address</a></p><p style="color:#6f6a62;font-size:13px">The link works for 7 days. If you did not create this form, ignore this email.</p></div>`;
   return { to, subject, text, html };
 }
 
@@ -109,16 +109,16 @@ export async function sendMail(apiKey: string | undefined, from: string | undefi
 }
 
 export function accountVerificationEmail(to: string, link: string): Mail {
-  const subject = "Confirm your email for Fillin";
-  const text = `Confirm your email to finish setting up Fillin:\n\n${link}\n\nForms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.\n`;
-  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Confirm your email to finish setting up Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Confirm email</a></p><p style="color:#6f6a62;font-size:13px">Forms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.</p></div>`;
+  const subject = "Confirm your email for Fillinn";
+  const text = `Confirm your email to finish setting up Fillinn:\n\n${link}\n\nForms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.\n`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Confirm your email to finish setting up Fillinn.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Confirm email</a></p><p style="color:#6f6a62;font-size:13px">Forms that send leads to this address will start emailing you straight away. If you did not sign up, ignore this email.</p></div>`;
   return { to, subject, text, html };
 }
 
 export function resetPasswordEmail(to: string, link: string): Mail {
-  const subject = "Reset your Fillin password";
+  const subject = "Reset your Fillinn password";
   const text = `Use this link to choose a new password:\n\n${link}\n\nIt works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.\n`;
-  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Use this link to choose a new password for Fillin.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Choose a new password</a></p><p style="color:#6f6a62;font-size:13px">It works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.</p></div>`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;color:#1b1a17;max-width:520px"><p>Use this link to choose a new password for Fillinn.</p><p><a href="${esc(link)}" style="display:inline-block;background:#c8460a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px">Choose a new password</a></p><p style="color:#6f6a62;font-size:13px">It works for 1 hour. If you did not ask for this, ignore this email and your password stays the same.</p></div>`;
   return { to, subject, text, html };
 }
 
@@ -131,7 +131,7 @@ const DIGEST_MAX = 40;
 export function digestEmail(d: { to: string; forms: DigestForm[]; dashboardUrl: string }): Mail {
   const all = d.forms.flatMap((f) => f.leads);
   const warm = all.filter((l) => l.label === "warm").length;
-  const subject = oneLine(`Fillin daily summary: ${all.length} new ${all.length === 1 ? "lead" : "leads"}${warm ? `, ${warm} warm` : ""}`, 120);
+  const subject = oneLine(`Fillinn daily summary: ${all.length} new ${all.length === 1 ? "lead" : "leads"}${warm ? `, ${warm} warm` : ""}`, 120);
   let budget = DIGEST_MAX;
   const order = { warm: 0, cold: 1, spam: 2 } as const;
   const parts = d.forms.map((f) => {

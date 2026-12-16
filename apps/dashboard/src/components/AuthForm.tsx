@@ -46,7 +46,7 @@ export function AuthForm({ mode, next = "/forms", providers = [] }: { mode: "log
       </>
     )}
     <form onSubmit={submit} className="space-y-4">
-      {signup && <Field label="Name" htmlFor="name"><input id="name" name="name" autoComplete="name" required className="input" placeholder="Jordan Raman" /></Field>}
+      {signup && <Field label="Name" htmlFor="name"><input id="name" name="name" autoComplete="name" required className="input" placeholder="John Doe" /></Field>}
       <Field label="Email" htmlFor="email"><input id="email" name="email" type="email" autoComplete="email" required className="input" placeholder="you@company.com" /></Field>
       <Field label="Password" htmlFor="password" hint={signup ? "At least 8 characters." : undefined}>
         <input id="password" name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={8} className="input" />

@@ -12,7 +12,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
     <div className="flex min-h-screen flex-col">
       <header className="border-b-[2.5px] border-ink">
         <div className="mx-auto flex max-w-[1180px] items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.02em]"><Mark size={36} />Fillin</a>
+          <a href="/" className="flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.02em]"><Mark size={36} />Fillinn</a>
           <nav aria-label="Legal" className="flex items-center gap-5 text-[14px] font-semibold">
             <a href="/privacy" aria-current={kind === "privacy" ? "page" : undefined} className={kind === "privacy" ? "underline decoration-2 underline-offset-4" : ""}>Privacy</a>
             <a href="/terms" aria-current={kind === "terms" ? "page" : undefined} className={kind === "terms" ? "underline decoration-2 underline-offset-4" : ""}>Terms</a>
@@ -47,7 +47,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
 
       <footer className="bg-ink text-[14px] text-white/70">
         <div className="mx-auto flex max-w-[1180px] flex-col justify-between gap-4 px-6 py-7 md:flex-row md:items-center">
-          <a href="/" className="text-[18px] font-bold text-white">Fillin</a>
+          <a href="/" className="text-[18px] font-bold text-white">Fillinn</a>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="/privacy" className={link}>Privacy</a>
             <a href="/terms" className={link}>Terms</a>

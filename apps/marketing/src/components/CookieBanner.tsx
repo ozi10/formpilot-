@@ -22,7 +22,7 @@ export function CookieBanner() {
   return (
     <div role="dialog" aria-label="Cookie preferences" className="sticker fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[640px] rounded-2xl bg-white p-4 sm:p-5">
       <p className="text-[14px] leading-[22px] text-ink-2">
-        <span className="font-bold text-ink">Your choice on cookies.</span> We always use essential storage to keep the site working. With your OK we also use privacy-friendly analytics (Umami) and error reporting (Sentry) to improve Fillin. Nothing else is shared, and you can change this any time from “Cookie settings” in the footer.
+        <span className="font-bold text-ink">Your choice on cookies.</span> We always use essential storage to keep the site working. With your OK we also use privacy-friendly analytics (Umami) and error reporting (Sentry) to improve Fillinn. Nothing else is shared, and you can change this any time from “Cookie settings” in the footer.
       </p>
       <div className="mt-4 flex gap-3 sm:justify-end">
         <button type="button" onClick={() => choose(false)} className={btn}>Reject</button>

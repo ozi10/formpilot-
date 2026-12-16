@@ -86,13 +86,13 @@ export const EMBED_JS = String.raw`(function () {
     if (font !== "inherit") wrap.style.fontFamily = FONT[font] || "inherit";
     root.appendChild(wrap);
 
-    // Free plans show "Powered by Fillin". The server decides, so upgrading removes it everywhere at once.
+    // Free plans show "Powered by Fillinn". The server decides, so upgrading removes it everywhere at once.
     function show(node) {
       while (wrap.lastChild) wrap.removeChild(wrap.lastChild);
       wrap.appendChild(node);
       if (cfg.branding) {
         var a = el("a", { class: "brand", href: cfg.branding.url, target: "_blank", rel: "noopener" });
-        a.appendChild(document.createTextNode("Powered by ")); a.appendChild(el("strong", { text: "Fillin" }));
+        a.appendChild(document.createTextNode("Powered by ")); a.appendChild(el("strong", { text: "Fillinn" }));
         wrap.appendChild(a);
       }
     }
@@ -253,7 +253,7 @@ export const EMBED_JS = String.raw`(function () {
   if (script.hasAttribute("data-preview")) return;
 
   var key = script.getAttribute("data-key");
-  if (!key) { console.warn("Fillin: add data-key=\"YOUR_ACCESS_KEY\" to the script tag."); return; }
+  if (!key) { console.warn("Fillinn: add data-key=\"YOUR_ACCESS_KEY\" to the script tag."); return; }
   var hosted = script.hasAttribute("data-hosted");
   var host = document.createElement("div");
   host.setAttribute("data-fillin", "");

@@ -10,6 +10,7 @@ import { BtnLink } from "@/components/ui";
 import { DeleteAccount } from "./DeleteAccount";
 import { NameForm, PasswordForm } from "./Forms";
 import { Plans } from "./Plans";
+import { billingEnabled } from "@/lib/billing";
 import { Sessions } from "./Sessions";
 
 export const metadata: Metadata = { title: "Account" };
@@ -77,10 +78,13 @@ async function Profile() {
 
 async function PlanTab() {
   const ctx = await requireCtx();
-  const [usage, forms, req] = await Promise.all([
+  const billing = billingEnabled();
+  const [usage, forms, req, paid] = await Promise.all([
     monthUsage(ctx.userId, ctx.workspaceId),
     withUser(ctx.userId, async (c) => (await c.query<{ n: number }>("select count(*)::int as n from forms")).rows[0]!.n),
     pool.query<{ plan: PlanId | null }>("select plan from waitlist where email = lower($1)", [ctx.email]).then((r) => r.rows[0]?.plan ?? null),
+    !billing ? Promise.resolve({ until: null as Date | null, payments: [] as { plan: string; amount_paise: number; paid_at: Date }[] }) : pool.query<{ until: Date | null; payments: { plan: string; amount_paise: number; paid_at: Date }[] }>(
+      "select w.plan_until as until, coalesce((select json_agg(json_build_object('plan', p.plan, 'amount_paise', p.amount_paise, 'paid_at', p.paid_at) order by p.paid_at desc) from payments p where p.workspace_id = w.id and p.status = 'paid'), '[]'::json) as payments from workspaces w where w.id = $1", [ctx.workspaceId]).then((r) => r.rows[0] ?? { until: null, payments: [] }),
   ]);
   const limit = PLANS[ctx.plan].limits.aiScores ?? 0;
   const pct = limit ? Math.min(100, Math.round((usage.ai_scores / limit) * 100)) : 0;
@@ -97,10 +101,16 @@ async function PlanTab() {
           <p className="mt-3 text-[13px] text-ink-3">Resets on {resets}. Leads past the limit are still saved and emailed to you, just not scored. {n(usage.submissions)} submissions came in this month across {n(forms)} {forms === 1 ? "form" : "forms"}.</p>
         </div>
       </Card>
-      <Card title="Plans" hint={ctx.plan === "business" ? "You’re on our top plan." : "Billing isn’t open yet. Ask for a plan and we’ll email you the moment it is. You won’t be charged now."}>
-        <Plans current={ctx.plan} requested={requested} />
+      <Card title="Plans" hint={billing ? "Pay for 30 days at a time by UPI, card or net banking. Paying again before it ends adds 30 days." : ctx.plan === "business" ? "You’re on our top plan." : "Billing isn’t open yet. Ask for a plan and we’ll email you the moment it is. You won’t be charged now."}>
+        <Plans current={ctx.plan} requested={requested} billing={billing} until={paid.until ? new Date(paid.until).toISOString() : null} name={ctx.name} email={ctx.email} />
       </Card>
-      <Card title="Invoices"><p className="rounded-2xl sticker bg-white px-5 py-4 text-[14px] text-ink-2">No invoices yet. You haven’t been charged for anything.</p></Card>
+      <Card title="Payments">
+        {paid.payments.length === 0 ? <p className="rounded-2xl sticker bg-white px-5 py-4 text-[14px] text-ink-2">No payments yet. You haven’t been charged for anything.</p> : (
+          <ul className="max-w-[640px] divide-y-2 divide-ink rounded-2xl sticker bg-white text-[14px]">
+            {paid.payments.map((p, i) => <li key={i} className="flex items-center justify-between gap-3 px-5 py-3"><span>{p.plan === "pro" ? "Pro" : "Business"}, 30 days</span><span className="tabular-nums text-ink-2">₹{n(p.amount_paise / 100)} · {new Date(p.paid_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span></li>)}
+          </ul>
+        )}
+      </Card>
     </div>
   );
 }

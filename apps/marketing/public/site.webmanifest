@@ -1,6 +1,6 @@
 {
-  "name": "Fillin",
-  "short_name": "Fillin",
+  "name": "Fillinn",
+  "short_name": "Fillinn",
   "description": "Form backend that tells you which leads to answer first",
   "start_url": "/",
   "display": "browser",

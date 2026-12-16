@@ -15,10 +15,10 @@ describe("tokens", () => {
 });
 
 describe("lead email", () => {
-  const entries = [{ label: "Full name", value: "Jordan Ellis" }, { label: "Email", value: "jordan@example.com" }, { label: "Message", value: "<b>hi</b>\nneed 40 seats" }];
+  const entries = [{ label: "Full name", value: "John Smith" }, { label: "Email", value: "jordan@example.com" }, { label: "Message", value: "<b>hi</b>\nneed 40 seats" }];
   it("puts the label in the subject, the visitor in Reply-To and escapes html", () => {
     const m = leadEmail({ formName: "Demo", to: "owner@x.co", entries, label: "warm", score: 91, reason: "Names a deadline" });
-    expect(m.subject).toBe("[WARM] New lead from Jordan Ellis");
+    expect(m.subject).toBe("[WARM] New lead from John Smith");
     expect(m.replyTo).toBe("jordan@example.com");
     expect(m.html).toContain("&lt;b&gt;hi&lt;/b&gt;");
     expect(m.html).not.toContain("<b>hi</b>");
@@ -36,9 +36,9 @@ describe("sendMail", () => {
   const mail = verificationEmail("a@b.co", "Quote form", "https://app/verify/t");
   it("posts to Resend with reply_to and never throws", async () => {
     const f = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
-    expect(await sendMail("key", "Fillin <x@y.co>", { ...mail, replyTo: "v@x.co" }, f as never)).toBe(true);
+    expect(await sendMail("key", "Fillinn <x@y.co>", { ...mail, replyTo: "v@x.co" }, f as never)).toBe(true);
     const body = JSON.parse((f.mock.calls[0]![1] as RequestInit).body as string);
-    expect(body).toMatchObject({ to: ["a@b.co"], reply_to: "v@x.co", from: "Fillin <x@y.co>" });
+    expect(body).toMatchObject({ to: ["a@b.co"], reply_to: "v@x.co", from: "Fillinn <x@y.co>" });
     expect(await sendMail("key", "f", mail, (() => Promise.reject(new Error("down"))) as never)).toBe(false);
     expect(await sendMail(undefined, "f", mail)).toBe(false);
   });
@@ -53,7 +53,7 @@ describe("late lead note", () => {
 });
 
 describe("fix-the-label link", () => {
-  const base = { formName: "F", to: "o@x.in", entries: [{ label: "Name", value: "Priya" }], label: "warm" as const, score: 80, reason: "r" };
+  const base = { formName: "F", to: "o@x.in", entries: [{ label: "Name", value: "Jane" }], label: "warm" as const, score: 80, reason: "r" };
   it("appears in both versions when the lead has a label", () => {
     const m = leadEmail({ ...base, fixUrl: "https://app.example/fix/abc" });
     expect(m.text).toContain("https://app.example/fix/abc");
@@ -97,7 +97,7 @@ describe("digestEmail", () => {
   const lead = (name: string, label: "warm" | "cold" | "spam" | null, score: number | null = 50) => ({ name, label, score, snippet: "wants a site", fixUrl: `https://app.example/fix/${name}` });
   it("counts leads and warm ones in the subject, and lists warm before cold", () => {
     const m = digestEmail({ to: "o@x.in", dashboardUrl: "https://app.example/forms", forms: [{ name: "Contact", spam: 3, leads: [lead("Cara", "cold"), lead("Wes", "warm", 90)] }] });
-    expect(m.subject).toBe("Fillin daily summary: 2 new leads, 1 warm");
+    expect(m.subject).toBe("Fillinn daily summary: 2 new leads, 1 warm");
     expect(m.text.indexOf("Wes")).toBeLessThan(m.text.indexOf("Cara"));
     expect(m.text).toContain("3 filtered as spam");
   });
@@ -114,7 +114,7 @@ describe("digestEmail", () => {
   });
   it("uses the singular for one lead and marks unscored ones", () => {
     const m = digestEmail({ to: "o@x.in", dashboardUrl: "https://app.example/forms", forms: [{ name: "F", spam: 0, leads: [lead("Solo", null, null)] }] });
-    expect(m.subject).toBe("Fillin daily summary: 1 new lead");
+    expect(m.subject).toBe("Fillinn daily summary: 1 new lead");
     expect(m.text).toContain("NOT SCORED");
     expect(m.text).not.toContain("Wrong label?");
   });

@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { PLANS, type PlanId } from "@formpilot/shared";
 import { Btn } from "@/components/ui";
+import { PayButton } from "@/components/PayButton";
 import { requestUpgrade, withdrawUpgrade } from "./actions";
 
 const ORDER: PlanId[] = ["free", "pro", "business"];
@@ -17,11 +18,11 @@ function rows(id: PlanId): [string, string | boolean][] {
     ["Custom scoring criteria", p.criteriaScores === null ? "Every scored lead" : `${p.criteriaScores} leads a month`],
     ["Email alerts for every lead", true],
     ["Daily summary instead of alerts", p.dailySummary],
-    ["No “Powered by Fillin” link", !p.branding],
+    ["No “Powered by Fillinn” link", !p.branding],
   ];
 }
 
-export function Plans({ current, requested }: { current: PlanId; requested: PlanId | null }) {
+export function Plans({ current, requested, billing, until, name, email }: { current: PlanId; requested: PlanId | null; billing: boolean; until: string | null; name: string; email: string }) {
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {ORDER.map((id) => {
@@ -42,15 +43,24 @@ export function Plans({ current, requested }: { current: PlanId; requested: Plan
               ))}
             </ul>
             <div className="mt-5">
-              {isCurrent ? <p className="text-[13px] text-ink-3">You’re on this plan.</p>
+              {isCurrent && id === "pro" && billing ? (
+                <div className="space-y-2">
+                  {until && <p className="text-[13px] text-ink-3">Active until {new Date(until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.</p>}
+                  <PayButton plan={id as "pro" | "business"} label={`Add 30 days, ₹${n(PLANS[id].priceInr)}`} name={name} email={email} />
+                </div>
+              )
+                : isCurrent ? <p className="text-[13px] text-ink-3">You’re on this plan.</p>
+                : id === "business" ? <p className="text-[14px] font-semibold text-ink-3">Coming soon</p>
                 : lower ? <p className="text-[13px] text-ink-3">Included in your plan.</p>
+                : billing ? <PayButton plan={id as "pro" | "business"} label={`Get ${NAME[id]} for ₹${n(PLANS[id].priceInr)}`} name={name} email={email} />
                 : asked ? (
                   <form action={withdrawUpgrade} className="space-y-2">
                     <p className="text-[13px] font-semibold">Requested. We’ll email you when billing opens.</p>
                     <Btn type="submit" variant="ghost" size="sm">Withdraw request</Btn>
                   </form>
                 ) : (
-                  <form action={requestUpgrade.bind(null, id as "pro" | "business")}><Btn type="submit" variant="primary" arrow>{`Request ${NAME[id]}`}</Btn></form>
+                  <div className="space-y-2"><p className="text-[14px] font-semibold text-ink-3">Coming soon</p>
+                  <form action={requestUpgrade.bind(null, id as "pro" | "business")}><Btn type="submit" variant="primary" arrow>{`Request ${NAME[id]}`}</Btn></form></div>
                 )}
             </div>
           </section>

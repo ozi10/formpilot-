@@ -6,11 +6,12 @@ export const SITE = "https://www.fillinn.in";
 export const homeJsonLd = () => ({
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Fillin", alternateName: ["Fillinn", "fillinn.in"], url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: "owais@fillinn.in", areaServed: "IN" },
-    { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "Fillin", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en" },
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Fillinn", alternateName: ["Fillin", "fillinn.in", "fillinn.ai"], url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: "owais@fillinn.in", areaServed: "IN", sameAs: ["https://www.instagram.com/fillinn.ai/", "https://www.npmjs.com/package/fillin-mcp"] },
+    { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: "Fillinn", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en" },
     {
-      "@type": "SoftwareApplication", "@id": `${SITE}/#app`, name: "Fillin", url: `${SITE}/`, applicationCategory: "BusinessApplication", operatingSystem: "Web",
+      "@type": "SoftwareApplication", "@id": `${SITE}/#app`, name: "Fillinn", url: `${SITE}/`, applicationCategory: "BusinessApplication", operatingSystem: "Web",
       description: "A form backend that saves every submission, scores it warm, cold or spam with AI, and emails it to you with the label in the subject.",
+      featureList: ["Saves every form submission", "AI label for each lead: warm, cold or spam, with a score and a one-line reason", "Plain-English scoring criteria per form", "Spam goes to a review folder and is never emailed", "Email alert for every lead", "Hosted form builder with templates and QR codes", "REST API and MCP server (fillin-mcp)"],
       offers: { "@type": "Offer", name: "Free plan", price: "0", priceCurrency: "INR", url: "https://app.fillinn.in/signup" },
       publisher: { "@id": `${SITE}/#org` },
     },

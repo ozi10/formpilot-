@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 export type Result = { content: { type: "text"; text: string }[]; isError?: boolean };
-/** Sends one request to the Fillin REST API as the token's owner. */
+/** Sends one request to the Fillinn REST API as the token's owner. */
 export type Call = (method: string, path: string, body?: unknown) => Promise<Result>;
 
 const FIELD_HELP =

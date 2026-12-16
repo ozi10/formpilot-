@@ -30,7 +30,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!l) return gone();
   if (!l.label) return page("Not scored yet", "<p>This lead has no label yet, so there is nothing to change.</p>");
   return page("Change this lead’s label",
-    `<p style="margin:0 0 16px;color:#6f6a62">${l.name ? `<strong style="color:#1b1a17">${text(l.name).slice(0, 60)}</strong> on ` : "A lead on "}${text(l.form).slice(0, 80)}. Fillin called it <strong style="color:#1b1a17">${l.label}</strong>. What should it be?</p><form method="post">${LABELS.map((x) => btn(x, l.label)).join("")}</form>`);
+    `<p style="margin:0 0 16px;color:#6f6a62">${l.name ? `<strong style="color:#1b1a17">${text(l.name).slice(0, 60)}</strong> on ` : "A lead on "}${text(l.form).slice(0, 80)}. Fillinn called it <strong style="color:#1b1a17">${l.label}</strong>. What should it be?</p><form method="post">${LABELS.map((x) => btn(x, l.label)).join("")}</form>`);
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {

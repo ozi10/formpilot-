@@ -34,7 +34,7 @@ export default async function FormsPage() {
           <div className="h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out)]" style={{ width: `${Math.min(100, (usage.ai_scores / limit) * 100)}%`, background: d.warning ? "var(--color-warm)" : "var(--color-ink)" }} />
         </div>
         {d.warning && <p className="mt-3 text-[13px] text-ink-2">You’ve used {d.warning === "100%" ? "all" : "80%"} of this month’s AI scoring. Nothing is lost: every lead is still saved and shown here. Only scoring pauses until the month resets or you upgrade.</p>}
-        {ctx.plan === "free" && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-3">Your forms show a small “Powered by Fillin” link. Paid plans remove it.</p>}
+        {ctx.plan === "free" && <p className="mt-3 border-t border-line pt-3 text-[13px] text-ink-3">Your forms show a small “Powered by Fillinn” link. Paid plans remove it.</p>}
       </section>
 
       {forms.length === 0 ? (

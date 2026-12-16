@@ -1,4 +1,4 @@
-/** The Fillin icon: a tiny pixel form being filled in, on a rounded orange tile. Same artwork as the favicon (brand/fillin-icon.svg). */
+/** The Fillinn icon: a tiny pixel form being filled in, on a rounded orange tile. Same artwork as the favicon (brand/fillin-icon.svg). */
 export function Mark({ size = 36, className = "" }: { size?: number; className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" width={size} height={size} className={className}>

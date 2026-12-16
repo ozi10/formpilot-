@@ -1,0 +1,11 @@
+Comment FORM for the link to a free form that sorts 50 enquiries into warm, cold or spam.
+
+Most contact forms treat a buyer and a spam bot the same. Fillinn is a form builder with AI lead scoring. Someone writes "need 5 pages, live by March" and gets stamped WARM. Someone writes "just looking" and gets COLD. Every stamp comes with the reason in one line.
+
+It works for anyone who collects enquiries. Real estate teams, course sellers, web designers, coaches. You write what a good lead looks like for your form, and the stamps follow.
+
+And it doesn't have to look boring. Gradients, mesh, aurora, moving backgrounds, glass cards. Setup takes about a minute.
+
+Free forever, with 50 AI-scored leads a month.
+
+#formbuilder #leadgeneration #contactform

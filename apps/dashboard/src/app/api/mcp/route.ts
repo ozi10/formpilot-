@@ -30,7 +30,7 @@ async function handle(req: Request) {
       });
       return { content: [{ type: "text", text: await res.text() }], isError: !res.ok };
     } catch (e) {
-      return { content: [{ type: "text", text: `Fillin API unreachable: ${String(e)}` }], isError: true };
+      return { content: [{ type: "text", text: `Fillinn API unreachable: ${String(e)}` }], isError: true };
     }
   };
 

@@ -51,7 +51,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 const copy: Record<PlanId, { name: string; blurb: string; cta: string }> = {
   free: { name: "Free", blurb: "Everything you need to collect and rank leads.", cta: "Start free" },
   pro: { name: "Pro", blurb: "For a business that lives on enquiries.", cta: "Join the waitlist" },
-  business: { name: "Business", blurb: "For a team sharing one inbox.", cta: "Join the waitlist" },
+  business: { name: "Business", blurb: "For a team sharing one inbox.", cta: "Coming soon" },
 };
 
 function Price({ plan, billing, currency }: { plan: PlanId; billing: Billing; currency: Currency }) {
@@ -88,8 +88,8 @@ export function Pricing() {
     ];
   };
   const extras: Record<PlanId, string[]> = {
-    free: ["Hosted form link and script embed", "Conditional logic and hidden fields", "Spam filter with review folder", "A small “Powered by Fillin” link on your forms"],
-    pro: ["Everything in Free, with no Fillin branding", "Custom domain for form links (soon)", "Webhooks and Google Sheets (soon)", "Slack alerts for warm leads (soon)"],
+    free: ["Hosted form link and script embed", "Conditional logic and hidden fields", "Spam filter with review folder", "A small “Powered by Fillinn” link on your forms"],
+    pro: ["Everything in Free, with no Fillinn branding", "Custom domain for form links (soon)", "Webhooks and Google Sheets (soon)", "Slack alerts for warm leads (soon)"],
     business: ["Everything in Pro", "Team seats and priority support (soon)", "Slack alerts for warm leads (soon)", "Verified visitor emails, data retention controls and EU data processing terms (soon)"],
   };
 
@@ -99,7 +99,7 @@ export function Pricing() {
         <div className="flex flex-col gap-8">
           <div>
             <h2 className="chonk text-[clamp(52px,8.5vw,124px)]">Free.<br /><span className="text-pink">Then cheap.</span></h2>
-            <p className="mt-6 max-w-[38rem] text-[18px] text-ink-2">Every plan has unlimited forms and submissions. Free forms carry a small “Powered by Fillin” link. Paid plans remove it and add more AI scoring.</p>
+            <p className="mt-6 max-w-[38rem] text-[18px] text-ink-2">Every plan has unlimited forms and submissions. Free forms carry a small “Powered by Fillinn” link. Paid plans remove it and add more AI scoring.</p>
           </div>
           <div className="flex flex-wrap gap-4">
             <Segmented label="Billing" value={billing} onChange={setBilling} options={[{ v: "monthly", t: "Monthly" }, { v: "yearly", t: "Yearly" }]} />
@@ -117,7 +117,7 @@ export function Pricing() {
                 <h3 className="font-chonk text-[30px] uppercase leading-none">{copy[id].name}</h3>
                 <p className={`mt-2 text-[15px] ${featured ? "text-ink/80" : "text-ink-2"}`}>{copy[id].blurb}</p>
                 <div className="mt-7"><Price plan={id} billing={billing} currency={currency} /></div>
-                <div className="mt-7"><Pill href={id === "free" ? SIGNUP_URL : "#early-access"} onClick={id === "free" ? undefined : () => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: id }))} tone={featured ? "ink" : id === "free" ? "sun" : "white"} arrow className="w-full">{copy[id].cta}</Pill></div>
+                <div className="mt-7">{id === "business" ? <span aria-disabled="true" className="pill w-full cursor-default justify-center bg-paper-2 text-ink-3">Coming soon</span> : <Pill href={id === "free" ? SIGNUP_URL : "#early-access"} onClick={id === "free" ? undefined : () => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: id }))} tone={featured ? "ink" : id === "free" ? "sun" : "white"} arrow className="w-full">{copy[id].cta}</Pill>}</div>
                 <dl className={`mt-7 divide-y text-[14px] ${featured ? "divide-ink/20 border-t border-ink/20" : "divide-ink/10 border-t border-ink/10"}`}>
                   {rows(id).map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4 py-2.5"><dt className={featured ? "text-ink/80" : "text-ink-2"}>{k}</dt><dd className="text-right font-semibold tnum">{v}</dd></div>

@@ -1,10 +1,10 @@
-/** A prompt people paste into Claude, ChatGPT, Cursor or any agent so it can build and publish a Fillin form on its own. */
+/** A prompt people paste into Claude, ChatGPT, Cursor or any agent so it can build and publish a Fillinn form on its own. */
 export function agentPrompt(baseUrl: string): string {
   const base = baseUrl.replace(/\/$/, "");
-  return `You are helping me create and publish a form with Fillin, a form backend that scores each lead warm, cold or spam. Work through the steps below. Ask me only what you need, then act.
+  return `You are helping me create and publish a form with Fillinn, a form backend that scores each lead warm, cold or spam. Work through the steps below. Ask me only what you need, then act.
 
-## 1. Connect to Fillin
-Use the Fillin MCP server. If it is not available, add this to your MCP settings (Claude Desktop, Cursor and similar), then ask me to restart if required:
+## 1. Connect to Fillinn
+Use the Fillinn MCP server. If it is not available, add this to your MCP settings (Claude Desktop, Cursor and similar), then ask me to restart if required:
 
 {
   "mcpServers": {

@@ -3,10 +3,10 @@ import { Panel, Pill, type Label, type Tone } from "./ui";
 
 function InboxPanel() {
   const rows: { n: string; m: string; l: Label; s: number; t: string }[] = [
-    { n: "Priya Raman", m: "40 seats, starting next month", l: "warm", s: 92, t: "2m" },
-    { n: "Diego Alvarez", m: "Can we get a demo on Thursday?", l: "warm", s: 84, t: "18m" },
-    { n: "Tom Becker", m: "Just looking around for now", l: "cold", s: 31, t: "1h" },
-    { n: "Mina Sato", m: "Do you have a student discount?", l: "cold", s: 44, t: "3h" },
+    { n: "John Doe", m: "40 seats, starting next month", l: "warm", s: 92, t: "2m" },
+    { n: "Richard Roe", m: "Can we get a demo on Thursday?", l: "warm", s: 84, t: "18m" },
+    { n: "Joe Bloggs", m: "Just looking around for now", l: "cold", s: 31, t: "1h" },
+    { n: "Jane Smith", m: "Do you have a student discount?", l: "cold", s: 44, t: "3h" },
     { n: "SEO Rocket", m: "Rank #1 on Google in 7 days", l: "spam", s: 2, t: "5h" },
   ];
   const chip: Record<Label, string> = { warm: "bg-warm text-ink", cold: "bg-cold text-white", spam: "bg-white/15 text-white/60" };
@@ -99,7 +99,7 @@ export function Features() {
     <section id="product" className="mx-auto max-w-[1180px] space-y-28 px-6 py-28">
       <Row panel={<InboxPanel />} kicker="AI lead triage" kickerTone="warm" title="Your inbox, sorted before you open it." body="Every answer is saved and read by AI, then stamped warm, cold or spam with a one-line reason. You see who’s ready to buy at a glance. Spam goes to a review folder, never deleted." cta="Start sorting" href={SIGNUP_URL} />
       <Row flip panel={<BuilderPanel />} kicker="Form builder" kickerTone="pink" title="Looks like you, not like a form tool." body="Twenty field types, conditional logic and hidden fields. Then pick a wallpaper: gradients, mesh, aurora, moving flows, a glass card. It looks like a designer spent a week. You spent a minute." cta="Design a form" href={SIGNUP_URL} />
-      <Row panel={<AgentPanel />} kicker="Works with AI agents" kickerTone="cold" title="Or don’t touch it. Ask your agent." body="Fillin speaks MCP. Claude, ChatGPT or Cursor can build the form, publish it and hand you the link. Copy one prompt and get on with your day." cta="See how" href="#connect" />
+      <Row panel={<AgentPanel />} kicker="Works with AI agents" kickerTone="cold" title="Or don’t touch it. Ask your agent." body="Fillinn speaks MCP. Claude, ChatGPT or Cursor can build the form, publish it and hand you the link. Copy one prompt and get on with your day." cta="See how" href="#connect" />
     </section>
   );
 }

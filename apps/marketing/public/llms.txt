@@ -1,6 +1,6 @@
-# Fillin
+# Fillinn
 
-> Fillin (fillinn.in) is a form backend with AI lead scoring. You point an HTML form, or a hosted Fillin form, at it. Every submission is saved, scored warm, cold or spam, and emailed to the owner with the label in the subject. Spam is never emailed. It is built in India and is free to start.
+> Fillinn (fillinn.in) is a form backend with AI lead scoring. You point an HTML form, or a hosted Fillinn form, at it. Every submission is saved, scored warm, cold or spam, and emailed to the owner with the label in the subject. Spam is never emailed. It is built in India and is free to start.
 
 ## What it does
 - Saves every form submission, with a dashboard and CSV export.
@@ -13,11 +13,14 @@
 
 ## Plans
 - Free: no card needed. 50 AI-scored leads a month, unlimited saved submissions, email alerts.
-- Pro (₹399 a month) and Business (₹1,499 a month): waitlist only for now.
+- Pro (₹399 a month): waitlist, opens once billing is connected.
+- Business (₹1,499 a month): coming soon.
 
 ## Links
 - [Home](https://www.fillinn.in/)
 - [Sign up free](https://app.fillinn.in/signup)
+- [Free form templates](https://www.fillinn.in/templates): ready-made forms for enquiries, bookings, feedback, hiring and events, each with its own page
+- [fillin-mcp on npm](https://www.npmjs.com/package/fillin-mcp): the MCP server for Claude, Cursor and other agents
 - [Privacy Policy](https://www.fillinn.in/privacy)
 - [Terms of Service](https://www.fillinn.in/terms)
 

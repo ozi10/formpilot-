@@ -4,12 +4,12 @@ import { LOGIN_URL, SIGNUP_URL } from "./app-url";
 import { Mark } from "./Mark";
 import { Pill } from "./ui";
 
-const links: [string, string][] = [["Product", "#product"], ["How it works", "#how"], ["Agents", "#connect"], ["Pricing", "#pricing"], ["FAQ", "#faq"]];
+const links: [string, string][] = [["Product", "#product"], ["How it works", "#how"], ["Agents", "#connect"], ["Pricing", "#pricing"], ["FAQ", "#faq"], ["Templates", "/templates"]];
 
 export function Logo() {
   return (
     <a href="#top" className="flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.02em]">
-      <Mark size={36} />Fillin
+      <Mark size={36} />Fillinn
     </a>
   );
 }

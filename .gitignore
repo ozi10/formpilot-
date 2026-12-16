@@ -17,3 +17,6 @@ next-env.d.ts
 
 # e2e screenshots
 e2e/out/
+
+# Private growth work: lead lists and outreach plans (repo is public)
+growth/

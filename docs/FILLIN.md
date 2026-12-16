@@ -1,4 +1,4 @@
-# Fillin: Project Spec and Build Plan
+# Fillinn: Project Spec and Build Plan
 
 Context file for Claude Code. Read fully before writing code. Prices and model names were checked in December 2026; re-verify before committing to any provider.
 
@@ -6,11 +6,11 @@ Context file for Claude Code. Read fully before writing code. Prices and model n
 
 ## 1. Product
 
-**Fillin** is a Web3Forms-style form backend with **AI lead scoring**.
+**Fillinn** is a Web3Forms-style form backend with **AI lead scoring**.
 
 A site owner pastes an HTML form (or uses fetch) pointing at our endpoint with a public access key. No server code on their side. Each submission is saved, classified by a small cheap AI model as **spam / warm / cold** (plus a score and a one-line reason), and emailed to the owner with the label in the subject. Slack alerts for warm leads come on paid tiers, later.
 
-**Differentiator:** Web3Forms delivers submissions. Fillin tells the owner which ones are worth replying to first.
+**Differentiator:** Web3Forms delivers submissions. Fillinn tells the owner which ones are worth replying to first.
 
 **Scope decision:** "Just the form and AI lead scoring." No file uploads, payments-as-a-product, analytics, or full DR program in v1.
 
@@ -128,7 +128,7 @@ Competitor reference (Web3Forms): Free 250 subs/mo; paid plans from about $5/mo.
 | Scoring criteria | Basic | Custom per form | Custom per form |
 | Notifications | Email | Email + Slack | Email + Slack |
 | Recipients | 1 | up to 5 | up to 10 |
-| Branding | "Powered by Fillin" link on forms (free advertising) | Removed | Removed |
+| Branding | "Powered by Fillinn" link on forms (free advertising) | Removed | Removed |
 | Extras | Spam filter, hosted link, conditional logic | Custom domain, webhooks, Sheets | Team seats, priority support, data retention |
 | History | 30 days | 1 year | Unlimited |
 

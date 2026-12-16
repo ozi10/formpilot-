@@ -1,7 +1,6 @@
 import { API_URL } from "./api-url";
 import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { Segmented } from "./Pricing";
 import { PLAN_EVENT } from "./plan-event";
 
 type Plan = "pro" | "business";
@@ -40,8 +39,8 @@ export function EarlyAccess() {
     <section id="early-access" className="border-t-[2.5px] border-ink bg-pink">
       <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-6 py-28 lg:grid-cols-2">
         <div>
-          <h2 className="chonk text-[clamp(52px,7.5vw,112px)]">Pro and<br />Business<br /><span className="text-white [text-shadow:4px_4px_0_var(--color-ink)]">open soon</span></h2>
-          <p className="mt-6 max-w-[32rem] text-[18px] font-medium">The free plan is open now. Paid plans start once billing is connected. Leave your email and we’ll write to you the day they do.</p>
+          <h2 className="chonk text-[clamp(52px,7.5vw,112px)]">Pro plan<br /><span className="text-white [text-shadow:4px_4px_0_var(--color-ink)]">opens soon</span></h2>
+          <p className="mt-6 max-w-[32rem] text-[18px] font-medium">The free plan is open now. Pro starts once billing is connected, and Business is coming soon. Leave your email and we’ll write to you the day Pro opens.</p>
         </div>
 
         <div aria-live="polite" className="sticker rounded-2xl bg-white p-7">
@@ -63,10 +62,6 @@ export function EarlyAccess() {
                   aria-invalid={status === "error"} aria-describedby={status === "error" ? "ea-error" : undefined}
                   className="field placeholder:text-ink-3"
                 />
-              </div>
-              <div>
-                <span className="mb-2 block text-[14px] font-bold uppercase tracking-[0.06em]">Plan you’re interested in</span>
-                <Segmented label="Plan" value={plan} onChange={setPlan} options={[{ v: "pro", t: "Pro" }, { v: "business", t: "Business" }]} />
               </div>
               {/* Honeypot: invisible to people, tempting to bots. */}
               <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />

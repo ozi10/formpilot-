@@ -228,21 +228,21 @@ await part("5. Hosted link: every block works", async () => {
   await h.goto(`${hostedLink}?utm_source=instagram&evil=<script>`); await f.ready();
   check("Page title and intro from Design", (await h.title()) === "Get a car insurance quote" && (await f.q("h1").textContent()) === "Get a car insurance quote");
   check("Accent colour applied to the button", (await f.q("button[type=submit]").evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgb(37, 99, 235)");
-  check("Free plan shows “Powered by Fillin”", (await f.q("a.brand").count()) === 1);
+  check("Free plan shows “Powered by Fillinn”", (await f.q("a.brand").count()) === 1);
   // Required fields block an empty submit.
   await f.q("button[type=submit]").click(); await h.waitForTimeout(400);
   check("Required fields stop an empty submit", (await f.q(".panel").count()) === 0 && !(await f.eval((r) => r.querySelector("form").checkValidity())));
   const vis = (label) => f.eval((r, l) => !([...r.querySelectorAll(".row, fieldset")].find((x) => x.textContent.includes(l))?.hidden), label);
   check("“Vehicle number” hidden until Motor", !(await vis("Vehicle number")));
   check("“What went wrong?” hidden until unhappy", !(await vis("What went wrong?")));
-  await fillAll(f, { name: "Sam Rivera", email: "sam@example.com" });
+  await fillAll(f, { name: "Alex Sample", email: "sam@example.com" });
   check("Rules reveal both follow-ups", (await vis("Vehicle number")) && (await vis("What went wrong?")));
   await h.screenshot({ path: `${OUT}hosted-filled.png`, fullPage: true });
   await f.q("button[type=submit]").click(); await f.done();
   check("Custom thank-you message shown", (await f.q(".panel").innerText()).includes("An advisor will call you within the hour"));
   check("Branding still shown after sending", (await f.q("a.brand").count()) === 1);
 
-  const dl = await inboxEntry("Sam Rivera");
+  const dl = await inboxEntry("Alex Sample");
   const want = ["sam@example.com", "Need cover for a 2022 Honda Civic", "+1 415 555 0132", "https://northstar.example", "3", "2027-01-15", "Comprehensive", "Motor", "Rental car cover, Key cover", "7ABC123", "4 of 5 ★", "9 of 10", "🙁 Unhappy", "Last claim took 3 weeks", "Yes", "instagram"];
   const missing = want.filter((w) => !dl?.includes(w));
   check("Inbox shows all 14 answers and the utm_source", missing.length === 0, `missing: ${missing.join(", ")}`);
@@ -251,9 +251,9 @@ await part("5. Hosted link: every block works", async () => {
   // Second visitor: Health and happy. Hidden required questions must not block, and must not be sent.
   const h2 = await page(); const f2 = sh(h2);
   await h2.goto(hostedLink); await f2.ready();
-  await fillAll(f2, { motor: false, unhappy: false, name: "Taylor Brooks", email: "taylor@example.com" });
+  await fillAll(f2, { motor: false, unhappy: false, name: "Pat Sample", email: "taylor@example.com" });
   await f2.q("button[type=submit]").click(); await f2.done();
-  const dl2 = await inboxEntry("Taylor Brooks");
+  const dl2 = await inboxEntry("Pat Sample");
   check("Hidden questions are not sent", !!dl2 && !dl2.includes("Vehicle number") && !dl2.includes("What went wrong"));
   await h.close(); await h2.close();
 });
@@ -306,7 +306,7 @@ await part("8. JavaScript fetch snippet", async () => {
   await p.goto(`${API}/f/${key}`); // any page; the snippet runs in a browser
   const res = await p.evaluate(async (code) => { const fn = new Function(`return (async () => { ${code}; return success; })()`); return fn(); }, fetchCode);
   check("The copied JS code runs and returns success", res === true);
-  check("It arrives in the inbox", !!(await inboxEntry("Jordan Ellis")));
+  check("It arrives in the inbox", !!(await inboxEntry("John Smith")));
   await p.close();
 });
 
@@ -351,7 +351,7 @@ await part("11. Settings: redirect, pause, new key, export", async () => {
   const csv = await (await dash.request.get(`${formUrl}/export`)).text();
   const head = csv.split("\n")[0];
   check("CSV export has a column per question, in order", ["Name", "Email", "Phone number", "Policy type", "How would you rate us?", "utm_source"].every((c) => head.includes(c)), head.slice(0, 160));
-  check("CSV includes every saved lead", csv.includes("Sam Rivera") && csv.includes("Bulk 39") && csv.includes("Embed Visitor"));
+  check("CSV includes every saved lead", csv.includes("Alex Sample") && csv.includes("Bulk 39") && csv.includes("Embed Visitor"));
 
   // New key.
   await dash.click("button:has-text('Regenerate key')"); await dash.click("button:has-text('Replace key')"); await dash.waitForTimeout(1500);
@@ -364,7 +364,7 @@ await part("11. Settings: redirect, pause, new key, export", async () => {
 await part("12. Paid plans remove the branding", async () => {
   await db.query(`update workspaces set plan = 'pro' where id = (select workspace_id from members where user_id = (select id from "user" where email = $1))`, [owner]);
   const h = await page(); const f = sh(h); await h.goto(hostedLink); await f.ready();
-  check("Pro: no “Powered by Fillin”", (await f.q("a.brand").count()) === 0);
+  check("Pro: no “Powered by Fillinn”", (await f.q("a.brand").count()) === 0);
   await dash.goto(`${DASH}/forms`);
   check("Pro: AI scoring allowance is 2,000", (await dash.innerText("main")).includes("of 2,000"));
   await db.query(`update workspaces set plan = 'free' where id = (select workspace_id from members where user_id = (select id from "user" where email = $1))`, [owner]);

@@ -26,6 +26,10 @@ export async function createWorkspaceFor(userId: string, name: string) {
 
 export const auth = betterAuth({
   database: pool,
+  // The Account page lists sessions on every load, and Better Auth refuses that on a session older than
+  // freshAge (default 1 day), which crashed the page for anyone signed in a while. 0 turns the check off;
+  // password changes still ask for the current password.
+  session: { freshAge: 0 },
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   // The Amplify address keeps working next to the custom domain, so existing links, sessions and connectors do not break.

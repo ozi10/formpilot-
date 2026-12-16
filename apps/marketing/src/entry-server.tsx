@@ -5,3 +5,4 @@ import Root from "./Root";
 export const render = (path = "/") => renderToString(<Root path={path} />);
 
 export { homeJsonLd, SITE } from "./seo";
+export { extraPages } from "./pages/registry";

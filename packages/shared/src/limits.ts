@@ -7,7 +7,7 @@ export interface Plan {
   priceInr: number;
   /** null means unlimited. Saving a lead costs almost nothing, so submissions are never capped; AI scoring is the real limit. */
   limits: Record<Metric, number | null>;
-  /** Free forms carry a small "Powered by Fillin" link. Paid plans remove it. */
+  /** Free forms carry a small "Powered by Fillinn" link. Paid plans remove it. */
   branding: boolean;
   recipients: number;
   historyDays: number | null;

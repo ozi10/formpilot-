@@ -208,7 +208,7 @@ function Settings({ form, plan, criteriaUsed }: { form: FormRow; plan: PlanId; c
       <FormEditor action={updateForm.bind(null, form.id)} criteriaNote={<CriteriaNote plan={plan} used={criteriaUsed} />} initial={form} submitLabel="Save changes" loadingLabel="Saving" />
       <section className="space-y-4 border-t border-line pt-8">
         <h2 className="text-[16px]">Email alerts</h2>
-        <p className="text-[14px] text-ink-2">Pick how Fillin tells you about new leads. The two switches work separately, so you can keep both on, either one, or neither. Every lead is saved in your dashboard either way, and spam is never emailed.</p>
+        <p className="text-[14px] text-ink-2">Pick how Fillinn tells you about new leads. The two switches work separately, so you can keep both on, either one, or neither. Every lead is saved in your dashboard either way, and spam is never emailed.</p>
         <div className="space-y-3">
           <AlertToggle on={form.alerts.instant} title="Email for every lead" body="One email per new lead, as it arrives, with its label and score. No limit." action={setAlert.bind(null, form.id, "instant", !form.alerts.instant)} />
           <AlertToggle on={form.alerts.daily && PLANS[plan].dailySummary} locked={!PLANS[plan].dailySummary} title="Daily summary" body="A single email with the last 24 hours of leads, warm ones first. Spam is counted, not listed." action={setAlert.bind(null, form.id, "daily", !form.alerts.daily)} />

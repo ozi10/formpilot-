@@ -88,7 +88,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
   }, [api]);
   useEffect(() => {
     if (!ready || !previewHost.current || !window.FillinEmbed) return;
-    window.FillinEmbed.render(previewHost.current, { fields: lastGood.current, hidden: design.hidden, theme: { ...design.theme, css: themeCss(design.theme) }, page: design.page, branding: branding ? { text: "Powered by Fillin", url: "#" } : null }, { preview: true, hosted: mode === "page" });
+    window.FillinEmbed.render(previewHost.current, { fields: lastGood.current, hidden: design.hidden, theme: { ...design.theme, css: themeCss(design.theme) }, page: design.page, branding: branding ? { text: "Powered by Fillinn", url: "#" } : null }, { preview: true, hosted: mode === "page" });
   }, [ready, build, mode, design, branding]);
   useEffect(() => { if (focusKey !== null) { document.querySelector<HTMLInputElement>(`[data-label="${focusKey}"]`)?.focus(); setFocusKey(null); } }, [focusKey]);
 
@@ -295,7 +295,7 @@ export function Builder({ action, initialFields, initialDesign, api, fresh, bran
                 </div>}
               </div>
             </div>
-            {branding && <p className="rounded-lg bg-raised px-3 py-2 text-[12px] text-ink-2">Forms on the Free plan show a small “Powered by Fillin” link under the form. Paid plans remove it.</p>}
+            {branding && <p className="rounded-lg bg-raised px-3 py-2 text-[12px] text-ink-2">Forms on the Free plan show a small “Powered by Fillinn” link under the form. Paid plans remove it.</p>}
             <p className="text-[12px] text-ink-3">The font and colour apply to the hosted link and the script embed. “Match my site” uses your page’s own font. Background and title show on the hosted link only.</p>
             <div>
               <span className="mb-1 block text-[13px] font-medium">Hidden fields</span>

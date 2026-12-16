@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ozi10/fillin-mcp",
+  "description": "Create Fillinn forms and read warm, cold or spam AI-scored leads from Claude, Cursor or any client.",
+  "repository": {
+    "url": "https://github.com/ozi10/formpilot-",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.1.1",
+  "websiteUrl": "https://www.fillinn.in",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "fillin-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "FILLIN_API_TOKEN",
+          "description": "API token from the Fillinn dashboard, under API access.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "FILLIN_BASE_URL",
+          "description": "Your Fillinn dashboard address, for example https://app.fillinn.in.",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

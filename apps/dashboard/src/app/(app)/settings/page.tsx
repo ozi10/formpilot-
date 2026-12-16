@@ -38,7 +38,7 @@ export default async function Page() {
       </section>
       <section className="space-y-3 border-t border-line pt-8">
         <div className="flex items-start justify-between gap-4">
-          <div><h2 className="text-[16px]">Let your AI agent build the form</h2><p className="mt-1 text-[14px] text-ink-2">Copy this prompt and paste it into Claude, ChatGPT, Cursor or any agent. It connects to Fillin, asks what you need, builds the form and publishes it the way you choose.</p></div>
+          <div><h2 className="text-[16px]">Let your AI agent build the form</h2><p className="mt-1 text-[14px] text-ink-2">Copy this prompt and paste it into Claude, ChatGPT, Cursor or any agent. It connects to Fillinn, asks what you need, builds the form and publishes it the way you choose.</p></div>
           <CopyButton text={PROMPT} label="Copy prompt" />
         </div>
         <details className="rounded-2xl sticker bg-card">

@@ -23,7 +23,7 @@ export function Connect() {
     <section id="connect" className="border-t-[2.5px] border-ink bg-cold text-white">
       <div className="mx-auto max-w-[1180px] px-6 py-28">
         <h2 className="chonk text-[clamp(52px,8.5vw,124px)]">Let your AI<br /><span className="text-sun">run your forms</span></h2>
-        <p className="mt-6 max-w-[40rem] text-[19px] text-white">Fillin ships an MCP server and a plain REST API. Ask Claude or Cursor to build a form, hand you the link, then tell you which leads are worth a reply.</p>
+        <p className="mt-6 max-w-[40rem] text-[19px] text-white">Fillinn ships an MCP server and a plain REST API. Ask Claude or Cursor to build a form, hand you the link, then tell you which leads are worth a reply.</p>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
           <div className="sticker rounded-2xl bg-white p-6 text-ink">
@@ -37,7 +37,7 @@ export function Connect() {
               </div>
               <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-white">Any warm leads this week?</p>
               <div className="max-w-[92%] rounded-2xl rounded-bl-md border-2 border-ink/10 bg-paper px-4 py-2.5 text-ink-2">
-                <p><span className="font-semibold text-ink">2 warm.</span> Jordan Ellis, 88: storm damage, wants a quote before Friday. Priya Nair, 76: full replacement, budget stated.</p>
+                <p><span className="font-semibold text-ink">2 warm.</span> John Smith, 88: storm damage, wants a quote before Friday. Jane Doe, 76: full replacement, budget stated.</p>
               </div>
             </div>
           </div>

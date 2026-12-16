@@ -5,7 +5,7 @@ import { sha256Hex } from "./spam";
 import { designFromSettings, fieldsFromSettings } from "@formpilot/shared";
 
 export interface Env {
-  /** Where the "Powered by Fillin" link points. */
+  /** Where the "Powered by Fillinn" link points. */
   SITE_URL?: string;
   /** Neon connection string for the restricted `worker` role. Never the owner role. */
   DATABASE_URL: string;

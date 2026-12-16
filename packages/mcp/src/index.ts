@@ -19,7 +19,7 @@ async function call(method: string, path: string, body?: unknown): Promise<Resul
     const text = await res.text();
     return { content: [{ type: "text", text }], isError: !res.ok };
   } catch (e) {
-    return { content: [{ type: "text", text: `Could not reach Fillin at ${base}: ${String(e)}` }], isError: true };
+    return { content: [{ type: "text", text: `Could not reach Fillinn at ${base}: ${String(e)}` }], isError: true };
   }
 }
 

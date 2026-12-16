@@ -1,13 +1,18 @@
 import App from "./App";
 import { LegalPage } from "./legal/LegalPage";
+import { TemplatePage } from "./pages/TemplatePage";
+import { TemplatesHub } from "./pages/TemplatesHub";
+import { pageKind } from "./pages/registry";
 
-/** One bundle, three pages. The build prerenders each path so it arrives as plain HTML. */
-export function pageKind(path: string): "privacy" | "terms" | "home" {
-  const p = path.replace(/\/+$/, "");
-  return p === "/privacy" ? "privacy" : p === "/terms" ? "terms" : "home";
-}
+export { pageKind };
 
+/** One bundle, every page. The build prerenders each path so it arrives as plain HTML. */
 export default function Root({ path }: { path: string }) {
   const k = pageKind(path);
-  return k === "home" ? <App /> : <LegalPage kind={k} />;
+  switch (k.kind) {
+    case "privacy": case "terms": return <LegalPage kind={k.kind} />;
+    case "templates": return <TemplatesHub />;
+    case "template": return <TemplatePage id={k.id} />;
+    default: return <App />;
+  }
 }

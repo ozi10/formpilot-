@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
 [vars]
-SITE_URL = "https://fillin.so"
+SITE_URL = "https://www.fillinn.in"
 
 # Secrets (set with `wrangler secret put`): DATABASE_URL, TURNSTILE_SECRET
 

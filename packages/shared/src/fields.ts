@@ -161,7 +161,7 @@ export function sampleSubmission(fields: FormField[], email: string): Record<str
   const out: Record<string, string | string[]> = {};
   for (const f of fields) {
     out[f.name] = ({
-      text: f.name === "name" ? "Jordan Ellis" : "Sample text", email, tel: "+1 415 555 0132", number: "42", date: "2026-12-10", url: "https://example.com",
+      text: f.name === "name" ? "John Smith" : "Sample text", email, tel: "+1 415 555 0132", number: "42", date: "2026-12-10", url: "https://example.com",
       textarea: "Need a quote for a 12-page site, launch in March", select: f.options?.[0] ?? "", radio: f.options?.[0] ?? "", checkbox: "Yes",
       checkboxes: f.options?.slice(0, 2) ?? [],
       rating: String(scaleOf(f).max - 1), scale: String(scaleOf(f).max - 1), smiley: "Happy",
@@ -238,7 +238,7 @@ export function themeCss(theme: FormDesign["theme"]): { wall: string; size: stri
   const glassCss = g.on
     ? `background:rgba(255,255,255,${g.opacity / 100});backdrop-filter:blur(${g.blur}px) saturate(160%);-webkit-backdrop-filter:blur(${g.blur}px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 40px rgba(0,0,0,.12)`
     : "";
-  // Bold: a thick ink outline and a solid offset shadow, as on the Fillin website. Works with or without glass.
+  // Bold: a thick ink outline and a solid offset shadow, as on the Fillinn website. Works with or without glass.
   const card = theme.bold ? [glassCss, "border:2.5px solid #17150f;box-shadow:8px 8px 0 #17150f"].filter(Boolean).join(";") : glassCss;
   return { wall: withGrain, size: wall.grain && wall.kind !== "solid" ? `auto, ${size}` : size, animate, card };
 }

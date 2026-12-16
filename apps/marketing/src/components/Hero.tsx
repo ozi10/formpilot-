@@ -2,8 +2,8 @@ import { SIGNUP_URL } from "./app-url";
 import { Pill, Stamp, type Label } from "./ui";
 
 const LEADS: { name: string; line: string; label: Label; score: number; rot: string; bg: string; delay: number }[] = [
-  { name: "Priya Raman", line: "Need a quote for 40 seats, starting next month", label: "warm", score: 92, rot: "-2deg", bg: "bg-white", delay: 700 },
-  { name: "Tom Becker", line: "Just looking around for now, thanks", label: "cold", score: 31, rot: "1.5deg", bg: "bg-white", delay: 1000 },
+  { name: "John Doe", line: "Need a quote for 40 seats, starting next month", label: "warm", score: 92, rot: "-2deg", bg: "bg-white", delay: 700 },
+  { name: "Joe Bloggs", line: "Just looking around for now, thanks", label: "cold", score: 31, rot: "1.5deg", bg: "bg-white", delay: 1000 },
   { name: "SEO Rocket", line: "We can rank you #1 on Google in 7 days!!!", label: "spam", score: 2, rot: "-1deg", bg: "bg-white", delay: 1300 },
 ];
 
@@ -23,6 +23,8 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-12 pt-10 lg:grid-cols-[1fr_340px] lg:pt-16">
         <h1 className="chonk rise text-[clamp(84px,15vw,220px)]">
+          {/* Small visible kicker inside the H1, so the heading names what this is for search engines and AI answers. */}
+          <span className="mb-4 block font-sans text-[15px] font-bold normal-case leading-snug tracking-normal text-ink-2 sm:text-[17px]">Form backend with AI lead scoring</span>
           Who’s <br /><span className="text-warm">warm</span><span className="text-pink">?</span>
         </h1>
         <div className="rise flex flex-col justify-end gap-6 lg:pb-6" style={{ animationDelay: "120ms" }}>

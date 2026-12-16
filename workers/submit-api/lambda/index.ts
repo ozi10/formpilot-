@@ -106,6 +106,12 @@ async function sendDigests() {
   console.log("digests sent", sent, "of", groups.size);
 }
 
+/** Paid plans last 30 days per payment. Once one has ended, the workspace goes back to Free. The database function can only do that and nothing else. */
+async function expirePlans() {
+  const r = await q<{ n: number }>("select expire_plans() as n");
+  console.log("plans expired", r[0]?.n ?? 0);
+}
+
 const ports: Ports = {
   async verifyTurnstile(token, ip) {
     const secret = process.env.TURNSTILE_SECRET;
@@ -159,6 +165,7 @@ const cachedDeps = depsWithCache();
 
 export const handler = async (event: UrlEvent | { job: { submissionId: string; notify: boolean } } | { digest: true }) => {
   if ("digest" in event) {
+    try { await expirePlans(); } catch (e) { reportError("expire", e); }
     try { await sendDigests(); } catch (e) { reportError("digest", e); }
     await flushReports();
     return;

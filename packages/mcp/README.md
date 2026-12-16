@@ -1,8 +1,8 @@
 # fillin-mcp
 
-MCP server for Fillin. Lets Claude, Cursor or any MCP client create forms, share them and read leads.
+MCP server for Fillinn. Lets Claude, Cursor or any MCP client create forms, share them and read leads.
 
-1. In the Fillin dashboard open **API access** and create a token.
+1. In the Fillinn dashboard open **API access** and create a token.
 2. Add this to your MCP client settings:
 
 ```json
@@ -11,7 +11,7 @@ MCP server for Fillin. Lets Claude, Cursor or any MCP client create forms, share
     "fillin": {
       "command": "npx",
       "args": ["-y", "fillin-mcp"],
-      "env": { "FILLIN_API_TOKEN": "fpk_...", "FILLIN_BASE_URL": "https://your-dashboard-address" }
+      "env": { "FILLIN_API_TOKEN": "fpk_...", "FILLIN_BASE_URL": "https://app.fillinn.in" }
     }
   }
 }

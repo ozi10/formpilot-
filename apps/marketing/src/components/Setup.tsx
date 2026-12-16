@@ -53,7 +53,7 @@ function Triage() {
         <div className="sticker relative rounded-2xl bg-white text-ink" style={{ boxShadow: "7px 7px 0 var(--color-pink)", borderColor: "var(--color-pink)" }}>
           <span className="absolute -top-5 right-6"><Stamp label="warm" className="!text-[24px]" /></span>
           <dl className="grid grid-cols-[76px_1fr] gap-x-4 gap-y-2 border-b-2 border-ink/10 px-6 py-5 text-[14px]">
-            <dt className="text-ink-3">From</dt><dd>Fillin &lt;notifications@fillinn.in&gt;</dd>
+            <dt className="text-ink-3">From</dt><dd>Fillinn &lt;notifications@fillinn.in&gt;</dd>
             <dt className="text-ink-3">Reply-To</dt><dd>jordan@ellisdesign.co</dd>
             <dt className="text-ink-3">Subject</dt><dd className="font-semibold"><span className="text-warm-ink">[WARM]</span> New lead from Jordan</dd>
           </dl>

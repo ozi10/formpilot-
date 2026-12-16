@@ -18,7 +18,7 @@ describe("GET /form/:key", () => {
   });
   it("free forms carry the branding link, paid forms do not", async () => {
     const free = await (await get(`/form/${KEY}`)).json() as { branding: { text: string; url: string } | null };
-    expect(free.branding).toEqual({ text: "Powered by Fillin", url: "https://fillin.so/?ref=powered-by" });
+    expect(free.branding).toEqual({ text: "Powered by Fillinn", url: "https://www.fillinn.in/?ref=powered-by" });
     const pro = await (await get(`/form/${KEY}`, { ...FORM, plan: "pro" })).json() as { branding: unknown };
     expect(pro.branding).toBeNull();
     const custom = await (await handleFormConfig(new Request(`https://a.example/form/${KEY}`), { findForm: async () => FORM }, "http://localhost:5173")).json() as { branding: { url: string } };
