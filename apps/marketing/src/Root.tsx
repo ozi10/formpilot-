@@ -1,5 +1,6 @@
 import App from "./App";
 import { LegalPage } from "./legal/LegalPage";
+import { LandingPage } from "./pages/LandingPage";
 import { TemplatePage } from "./pages/TemplatePage";
 import { TemplatesHub } from "./pages/TemplatesHub";
 import { pageKind } from "./pages/registry";
@@ -12,6 +13,7 @@ export default function Root({ path }: { path: string }) {
   switch (k.kind) {
     case "privacy": case "terms": return <LegalPage kind={k.kind} />;
     case "templates": return <TemplatesHub />;
+    case "landing": return <LandingPage path={k.path} />;
     case "template": return <TemplatePage id={k.id} />;
     default: return <App />;
   }

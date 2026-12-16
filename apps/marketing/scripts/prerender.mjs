@@ -60,7 +60,7 @@ for (const pg of extras) {
 
 // The sitemap lists every prerendered page, so a new page can never be forgotten.
 const today = new Date().toISOString().slice(0, 10);
-const urls = [["/", "1.0", "weekly"], ["/templates", "0.8", "weekly"], ...extras.filter((p) => p.path.startsWith("/templates/")).map((p) => [p.path, "0.6", "monthly"]), ["/privacy", "0.3", "yearly"], ["/terms", "0.3", "yearly"]];
+const urls = [["/", "1.0", "weekly"], ["/templates", "0.8", "weekly"], ["/form-backend", "0.9", "weekly"], ["/html-form-to-email", "0.8", "weekly"], ...extras.filter((p) => p.path.startsWith("/templates/")).map((p) => [p.path, "0.6", "monthly"]), ["/privacy", "0.3", "yearly"], ["/terms", "0.3", "yearly"]];
 await writeFile(path.join(root, "dist/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr, cf]) => `  <url><loc>${SITE}${u === "/" ? "/" : u}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join("\n")}\n</urlset>\n`);
 await rm(path.join(root, "dist-ssr"), { recursive: true, force: true });
 console.log(`prerendered dist/index.html, privacy, terms and ${extras.length} more pages, plus sitemap.xml`);
